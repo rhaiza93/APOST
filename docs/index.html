@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APOST en vidéo</title>
+<meta name="description" content="APOST en 4 min 25 : des robots lisent les offres de 14 sites d'emploi, l'IA les note avec ton CV et postule.">
+<style>
+  body { margin: 0; background: #f4f7fc; color: #16233a; font: 17px/1.55 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
+  h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.15; text-wrap: balance; }
+  p { margin: 0 0 20px; max-width: 65ch; }
+  video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; background: #16233a; }
+  h2 { margin: 28px 0 10px; font-size: 19px; }
+  ul { list-style: none; margin: 0 0 28px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; }
+  button { width: 100%; padding: 11px 14px; border: 1px solid #cfdaeb; border-radius: 8px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  button:hover { border-color: #2557a7; }
+  button span { display: inline-block; min-width: 3em; color: #2557a7; font-variant-numeric: tabular-nums; }
+  a { color: #2557a7; }
+  :focus-visible { outline: 3px solid #2557a7; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>APOST en vidéo</h1>
+  <p>Chaque écran et chaque option, en 4 min 25. La personne, les entreprises et les offres montrées sont fictives.</p>
+  <video id="v" controls playsinline preload="metadata" poster="vues/accueil.webp" src="presentation.mp4"></video>
+  <h2>Aller directement à</h2>
+  <ul id="chapitres"></ul>
+  <p><a href="https://github.com/rhaiza93/APOST">Installer APOST depuis GitHub</a></p>
+</main>
+<script>
+  const v = document.getElementById('v');
+  [[10, 'Le tableau de bord'], [16, "L'installation"], [35, 'Les réglages'], [50, 'Les 14 sites'], [67, 'Choisir le CV envoyé'], [78, 'Un robot au travail'],
+   [90, 'Les passages programmés'], [99, 'Le suivi des candidatures'], [120, 'Le rapport'], [137, 'Les outils IA'], [199, "Préparer l'entretien"], [225, 'Réviser le poste'], [246, 'Tes données']]
+    .forEach(([s, nom]) => {
+      const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span');
+      b.type = 'button';
+      t.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      b.append(t, nom);
+      b.onclick = () => { v.currentTime = s; v.play(); v.scrollIntoView({ block: 'center' }); };
+      li.append(b); document.getElementById('chapitres').append(li);
+    });
+</script>
+</body>
+</html>

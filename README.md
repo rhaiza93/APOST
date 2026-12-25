@@ -1,111 +1,299 @@
-# APOST : ta recherche d'emploi, postée pour toi
+<p align="center"><img src="docs/banniere.webp" alt="APOST : 14 sites d'emploi lus, notés avec ton CV, et tes candidatures postées pour toi"></p>
 
-Des robots lisent les offres de 14 sites, une IA les note par rapport à **ton** CV et à **tes** critères, et les candidatures partent avec une lettre écrite pour chaque offre. Tout tourne sur ton PC Windows. Gratuit, open source.
+<p align="center">
+  <a href="https://github.com/rhaiza93/APOST/actions/workflows/tests.yml"><img src="https://github.com/rhaiza93/APOST/actions/workflows/tests.yml/badge.svg" alt="État des tests"></a>
+  <img src="https://img.shields.io/badge/Windows-10%20et%2011-0a6cff" alt="Windows 10 et 11">
+  <img src="https://img.shields.io/badge/prix-gratuit-12836b" alt="Gratuit">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-16233a" alt="Licence MIT"></a>
+</p>
 
-[![Voir la vidéo de présentation](docs/apercu.webp)](docs/presentation.mp4)
+<p align="center">
+  <a href="#guide-de-départ"><b>Guide de départ</b></a> ·
+  <a href="#les-14-sites">Les 14 sites</a> ·
+  <a href="#ce-que-tu-peux-faire">Ce que tu peux faire</a> ·
+  <a href="#réglages-utiles">Réglages</a> ·
+  <a href="#en-cas-de-souci">En cas de souci</a> ·
+  <a href="#tes-données">Tes données</a>
+</p>
 
-**[▶ La présentation complète, en vidéo](docs/presentation.mp4)** : 4 min 25, chaque écran et chaque option. La personne, les entreprises et les offres montrées sont inventées.
+APOST lit les offres d'emploi à ta place. Une IA note chacune sur 100 par rapport à **ton** CV et à **tes** critères. Si la note dépasse ton seuil, le robot écrit une lettre pour cette offre et postule. Tout tourne sur ton PC.
 
-## Ce que fait l'appli
+[![Aperçu animé d'APOST](docs/apercu.webp)](https://rhaiza93.github.io/APOST/)
 
-**Postuler**
-- **12 robots postulent** : FreeWork, LinkedIn, Indeed, France Travail, La Sécu Recrute, Le Hibou, Apec, Kicklox, HelloWork, Les Jeudis, Meteojob, Freelance.com.
-- **2 repèrent sans envoyer** : Welcome to the Jungle et Choisir le service public (candidature sur un site externe ou par dossier).
-- **Note sur 100** pour chaque offre, avec la raison. Sous ton seuil, rien ne part : l'offre est gardée dans le suivi.
-- **Ton barème**, écrit par l'IA après un questionnaire (salaire plancher, trajet, métiers refusés, lignes rouges), relisible et modifiable.
-- **Ton CV, ou un CV réécrit pour chaque annonce** : 10 modèles, une page A4 contrôlée avant l'envoi. S'il échoue au contrôle, ton CV habituel part à la place.
-- **Lancement programmé** : choisis l'heure et les jours, Windows s'en charge.
-- Quand une offre renvoie vers le site du recruteur, elle est notée et rangée dans « à faire à la main », avec le lien.
+<p align="center"><b><a href="https://rhaiza93.github.io/APOST/">▶ Regarder la présentation complète (4 min 25, avec les chapitres)</a></b><br>
+<sub>La personne, les entreprises et les offres montrées sont inventées.</sub></p>
 
-**Suivre**
-- **Candidatures** : ce qui est parti, la note, la lettre exacte, avec filtres par période, région, secteur et métier.
-- **Entretiens** : salaire, trajet, pour et contre. **Réponses des recruteurs** lues dans Gmail et triées.
-- **Rapport** : sites qui te réussissent, salaires réels de ton marché, compétences qui te manquent.
+## Comment ça marche
 
-**Préparer et décrocher**, avec dix outils IA
-- Analyser une offre, comparer des offres, adapter le CV, lettre de motivation, score ATS, candidature spontanée, portfolio, réponse au recruteur, préparation et simulation d'entretien à voix haute.
-- **Révision** : une annonce devient un cours, des schémas, des BD, un quiz, des cartes mémoire, des questions d'entretien et un pitch chronométré.
+```mermaid
+flowchart LR
+  A["Ta recherche<br>sur un site"] --> B["Le robot lit<br>chaque offre"]
+  B --> C{"L'IA la note<br>sur 100"}
+  C -- "sous ton seuil" --> D["Gardée dans le suivi,<br>rien n'est envoyé"]
+  C -- "au-dessus" --> E["Lettre écrite<br>et contrôlée"]
+  E --> F["Candidature envoyée"]
+  E -- "site du recruteur" --> G["À finir à la main,<br>lettre prête"]
+```
 
-| Le tableau de bord | Le choix du CV |
+## Guide de départ
+
+Six étapes, à faire une seule fois. Ensuite, un double-clic suffit.
+
+### 1. Installe APOST
+
+Il te faut **Windows 10 ou 11**, **Microsoft Edge**, **Google Chrome** et **[Node.js](https://nodejs.org)** en version LTS (garde les choix par défaut à l'installation).
+
+Récupère ensuite APOST, au choix :
+
+- **Sans rien connaître à Git** : bouton vert **Code** en haut de cette page, puis **Download ZIP**. Clic droit sur le fichier, **Extraire tout**.
+- **Avec Git** : `git clone https://github.com/rhaiza93/APOST.git`
+
+Ouvre le dossier et double-clique sur **`lancer-launcher.bat`**. La première fois, les modules s'installent tout seuls. Ton navigateur s'ouvre ensuite sur `http://localhost:4173`.
+
+![Installation : un double-clic, les modules s'installent, la page s'ouvre](docs/vues/installer.webp)
+
+> [!NOTE]
+> Garde la fenêtre noire ouverte pendant que tu utilises APOST : la fermer arrête l'appli.
+
+### 2. Suis le guide intégré
+
+Il s'ouvre tout seul au premier démarrage. Chaque étape ouvre le bon réglage et se coche une fois faite.
+
+![Le guide de démarrage et ses six étapes](docs/vues/guide.webp)
+
+### 3. Colle une clé IA gratuite
+
+C'est elle qui lit les offres. **Une seule suffit pour commencer** ; avec plusieurs, elles se relaient quand l'une atteint sa limite du jour.
+
+| Service | Où créer la clé |
 |---|---|
-| ![Tableau de bord](docs/accueil.webp) | ![Choix du CV](docs/choix-cv.webp) |
-| **Les candidatures** | **La révision** |
-| ![Candidatures](docs/candidatures.webp) | ![Révision](docs/revision.webp) |
+| **Mistral** | [console.mistral.ai](https://console.mistral.ai/api-keys) |
+| **Groq** | [console.groq.com](https://console.groq.com/keys) |
+| **Gemini** | [aistudio.google.com](https://aistudio.google.com/apikey) |
+| OpenRouter, Z.ai, SiliconFlow | en renfort, sur leur site |
+
+Dans APOST : **Réglages › IA & services**, colle la clé, enregistre.
+
+### 4. Dépose ton CV et écris ton barème
+
+Dans **Réglages › Profil & fichiers** :
+
+1. **Dépose ton CV en PDF.** Il doit venir d'un éditeur (Word, Canva…) : un scan est une image, l'IA ne peut pas le lire.
+2. Clique sur **Générer mes règles avec l'IA**. Un questionnaire te demande ton salaire plancher, ton trajet maximum, le télétravail, les métiers que tu refuses et tes lignes rouges.
+3. **Relis le résultat et corrige-le.** C'est ce texte qui décide de la note de chaque offre.
+
+![Le barème, écrit par l'IA et modifiable](docs/vues/bareme.webp)
+
+### 5. Prépare un premier site
+
+Commence par **un seul**, celui que tu utilises déjà.
+
+1. **Réglages › Comptes** : tes identifiants pour ce site.
+2. Va sur le site, fais ta recherche avec tes filtres (métier, lieu, contrat), puis **copie l'adresse de la page de résultats**.
+3. **Réglages › Plateformes & seuils** : colle cette adresse et choisis ton seuil. **70** est un bon départ, **85** ne garde que les offres très proches de ton profil.
+
+Pour LinkedIn, pas d'adresse à coller : tape simplement le métier et le lieu.
+
+![Les réglages de chaque site : recherches et seuil](docs/vues/sites.webp)
+
+### 6. Lance ton premier robot
+
+Clique sur **Lancer**. Selon le site, APOST te demande quel CV envoyer, puis une fenêtre s'ouvre et tu suis tout en direct.
+
+![Un robot au travail : note, raison, candidature envoyée](docs/vues/robot.webp)
+
+> [!TIP]
+> Reste devant la première fois. Certains sites demandent de te connecter une fois à la main dans la fenêtre du robot. Lis les premières lettres dans **Mes candidatures** : si une note te surprend, ajuste ton barème.
+
+**Pour arrêter un robot**, ferme sa fenêtre. S'il était en plein envoi, l'offre est notée « À vérifier » et ne repart jamais toute seule.
+
+## Les 14 sites
+
+| Site | Compte à renseigner | Ce que fait le robot |
+|---|---|---|
+| **Apec** | Apec | Postule, avec ton CV et un mot court |
+| **FreeWork** | FreeWork | Postule, avec le CV de ton compte |
+| **France Travail** | France Travail et Gmail | Postule, et lit lui-même le code de connexion reçu par e-mail |
+| **Freelance.com** | Freelance.com | Postule, avec ton tarif et ta disponibilité |
+| **HelloWork** | LinkedIn | Postule, CV et lettre joints |
+| **Indeed** | Gmail | Postule. Un test anti-robot peut apparaître : tu le résous, ou ta clé 2Captcha (payante) s'en charge |
+| **Kicklox** | LinkedIn | Postule, avec CV, tarif et message |
+| **La Sécu Recrute** | aucun | Postule quand l'offre le permet |
+| **Le Hibou** | LinkedIn | Postule, lettre et questions comprises |
+| **Les Jeudis** | LinkedIn | Postule, CV et lettre joints |
+| **LinkedIn** | LinkedIn | « Candidature simplifiée », avec un plafond par jour |
+| **Meteojob** | LinkedIn | Postule sur les offres « Candidature facile » |
+| **Welcome to the Jungle** | LinkedIn | Repère, note et prépare la lettre. Tu envoies |
+| **Choisir le service public** | aucun | Repère et note. Tu envoies |
+
+« LinkedIn » dans la colonne du compte veut dire que le robot utilise le bouton « Se connecter avec LinkedIn » du site.
+
+Beaucoup d'offres renvoient vers le site du recruteur. APOST ne postule pas là-bas : il garde l'offre, le lien et la lettre dans **À postuler à la main**.
+
+## Ce que tu peux faire
+
+### Choisir le CV envoyé
+
+Le tien, ou un CV réécrit avec les mots de chaque annonce : dix modèles, avec aperçu. Il tient sur une page A4, contrôlée avant l'envoi. Au moindre doute, c'est ton CV habituel qui part.
+
+![Le choix du CV avant un lancement](docs/vues/choix-cv.webp)
+
+### Programmer un passage
+
+L'horloge à côté d'un site règle l'heure et les jours. Windows lance le robot, à condition que l'ordinateur soit allumé et ta session ouverte.
+
+![Programmer un robot le matin](docs/vues/planifier.webp)
+
+### Suivre tes candidatures
+
+| Ce qui est parti, avec la lettre exacte | Ce qu'il reste à finir à la main |
+|---|---|
+| ![Candidatures envoyées](docs/vues/candidatures.webp) | ![Offres à postuler à la main](docs/vues/a-la-main.webp) |
+| **Les réponses des recruteurs, lues dans Gmail et triées** | **Le rapport : sites efficaces, salaires de ton marché** |
+| ![Réponses des recruteurs](docs/vues/reponses.webp) | ![Le rapport](docs/vues/rapport.webp) |
+
+### Préparer la suite, avec dix outils IA
+
+| Étudier une offre | Préparer ta candidature | Décrocher l'entretien |
+|---|---|---|
+| Analyser une offre et ses signaux d'alerte | Adapter ton CV | Répondre à un recruteur |
+| Comparer deux ou trois offres | Lettre de motivation | Préparer l'entretien |
+| | Score ATS, le tri automatique des CV | Simuler l'entretien à voix haute |
+| | Candidature spontanée | |
+| | Portfolio en ligne | |
+
+<details>
+<summary><b>Voir les outils en images</b></summary>
+<br>
+
+| | |
+|---|---|
+| ![Analyser une offre](docs/vues/analyser.webp) | ![Lettre de motivation](docs/vues/lettre.webp) |
+| ![Score ATS](docs/vues/ats.webp) | ![Simulation d'entretien](docs/vues/simulation.webp) |
+
+</details>
+
+### Réviser le poste
+
+Colle une annonce : elle devient un cours, des schémas, des BD de mise en situation, un quiz, des cartes mémoire, des questions d'entretien et un pitch chronométré.
+
+![La révision : questions d'entretien](docs/vues/revision.webp)
 
 ## L'IA n'a pas le droit d'inventer
 
-Les modèles gratuits brodent volontiers (« j'ai réduit les coûts de 30 % »). La consigne ne suffit pas, donc le programme vérifie :
+Les modèles gratuits brodent volontiers (« j'ai réduit les coûts de 30 % »). Le leur interdire ne suffit pas, donc le programme vérifie :
 
-- **Lettres** : une phrase qui cite un chiffre ou des coordonnées absents du CV et de l'annonce est retirée avant l'envoi.
-- **CV adapté** : employeur, diplôme ou date inconnus du CV d'origine, et c'est ton CV habituel qui part.
-- **Formulaires** : une question sans réponse sûre arrête la candidature.
-- **Révision et entretien** : les chiffres non vérifiés sont surlignés.
+| Où | Ce qui est contrôlé |
+|---|---|
+| **Lettres** | Une phrase qui cite un chiffre ou des coordonnées absents du CV et de l'annonce est retirée |
+| **CV adapté** | Employeur, diplôme ou date inconnus : ton CV habituel part à la place |
+| **Formulaires** | Pas de réponse sûre à une question : la candidature t'est laissée |
+| **Révision, entretien** | Les chiffres non vérifiés sont surlignés |
 
 Ce contrôle porte surtout sur les chiffres et les noms. Une phrase vague mais flatteuse peut passer : relis les premières lettres.
 
-## Installer
+## Réglages utiles
 
-Il faut Windows 10 ou 11, [Node.js](https://nodejs.org) (version LTS), Microsoft Edge et Google Chrome.
+| Réglage | Où | À savoir |
+|---|---|---|
+| **Seuil** | Plateformes & seuils | Trop de candidatures hors sujet ? Monte-le. Presque rien ne part ? Baisse-le de 5 |
+| **Trois recherches par site** | Plateformes & seuils | Un métier par recherche donne de meilleurs résultats qu'une recherche fourre-tout |
+| **Plafond LinkedIn** | Plateformes & seuils | 25 par jour au départ, 50 au maximum. Reste raisonnable, ton compte est en jeu |
+| **Téléphone** | Profil & fichiers | Demandé par beaucoup de formulaires |
+| **Tarif et disponibilité** | Plateformes & seuils | Pour les sites freelance |
+| **Gmail** | Comptes | Il faut un [mot de passe d'application](https://myaccount.google.com/apppasswords), pas ton mot de passe habituel |
 
-```bash
-git clone https://github.com/rhaiza93/APOST.git
-```
+**Mettre à jour** : avec le ZIP, bouton **Mettre à jour depuis un zip** dans les Réglages. Avec Git, `git pull` puis `npm install`. Tes réglages, ton CV et ton suivi sont conservés.
 
-Double-clique sur **`lancer-launcher.bat`**. La première fois, il installe les modules et crée une configuration vierge ; ensuite, la page `http://localhost:4173` s'ouvre directement. En cas de souci : `log/installation.log`.
+## En cas de souci
 
-Le **guide de démarrage** s'ouvre tout seul et déroule six étapes :
+<details>
+<summary><b>La fenêtre noire se ferme ou affiche une erreur au démarrage</b></summary>
+<br>
+Vérifie que Node.js est installé en version LTS, puis relance. Le détail est dans <code>log/installation.log</code>.
+</details>
 
-1. **Une clé IA gratuite** : [Mistral](https://console.mistral.ai/api-keys), [Groq](https://console.groq.com/keys), [Gemini](https://aistudio.google.com/apikey), OpenRouter, Z.ai ou SiliconFlow. Une seule suffit ; avec plusieurs, elles se relaient quand un quota est atteint.
-2. **Ton CV en PDF**, exporté d'un éditeur (pas un scan).
-3. **Tes règles de notation**, avec le questionnaire.
-4. **Le compte** d'au moins un site.
-5. **Ta recherche** : fais-la sur le site avec tes filtres, colle son adresse (jusqu'à trois par site) et choisis ton seuil. 70 est un bon départ.
-6. **Le premier lancement.** Reste devant : c'est le moment de vérifier les notes et les lettres.
+<details>
+<summary><b>Le robot n'arrive pas à se connecter</b></summary>
+<br>
+Relance-le et connecte-toi à la main dans la fenêtre qu'il ouvre, y compris un éventuel code. La session est gardée pour les fois suivantes. Vérifie aussi tes identifiants dans <b>Réglages › Comptes</b>.
+</details>
 
-Pour Gmail, il faut un [mot de passe d'application](https://myaccount.google.com/apppasswords), pas ton mot de passe habituel.
+<details>
+<summary><b>« Aucune nouvelle annonce à traiter »</b></summary>
+<br>
+Toutes les offres de ta recherche sont déjà dans ton suivi. Élargis tes filtres sur le site et colle la nouvelle adresse, ou ajoute une deuxième recherche.
+</details>
+
+<details>
+<summary><b>Rien ne part, tout est « sous le seuil »</b></summary>
+<br>
+Lis la raison donnée sous chaque note. Si elle est injuste, corrige ton barème ; si elle est juste, change ta recherche ou baisse un peu ton seuil.
+</details>
+
+<details>
+<summary><b>« Toutes tes IA ont atteint leur limite »</b></summary>
+<br>
+Les offres gratuites ont un quota par jour. Relance demain, ou ajoute une deuxième clé : elles se relaient.
+</details>
+
+<details>
+<summary><b>Une candidature est « À vérifier »</b></summary>
+<br>
+Le robot a cliqué sur envoyer mais n'a pas vu de confirmation. Ouvre l'offre pour regarder. APOST ne la renverra pas, pour éviter un doublon.
+</details>
+
+<details>
+<summary><b>Un site ne marche plus du tout</b></summary>
+<br>
+Il a sans doute changé ses pages. Ouvre une <a href="https://github.com/rhaiza93/APOST/issues">issue</a> avec son nom et les dernières lignes affichées. <b>Relis-les avant de coller</b> : elles peuvent contenir ton adresse.
+</details>
 
 ## Avant de t'en servir
 
-- **Les conditions de certains sites interdisent l'automatisation**, LinkedIn et Indeed notamment. Ton compte peut être limité ou fermé. Garde des volumes raisonnables ; les plafonds quotidiens sont là pour ça.
+> [!WARNING]
+> **Les conditions de certains sites interdisent l'automatisation**, LinkedIn et Indeed notamment. Ton compte peut être limité ou fermé. Garde des volumes raisonnables.
+
 - **Les candidatures partent en ton nom.** Tu réponds de ce qui est envoyé.
-- **Les sites changent.** Un robot peut cesser de fonctionner du jour au lendemain : il s'arrête et le dit.
-- **L'ordinateur doit être allumé** à l'heure programmée.
+- **Les sites changent.** Un robot peut cesser de fonctionner du jour au lendemain.
+- **La même offre sur deux sites n'est pas détectée** : tu peux postuler deux fois chez le même employeur.
 
 ## Tes données
 
 Aucun serveur APOST : rien n'est collecté. Voici ce qui sort de ton PC, parce que l'outil ne peut pas faire sans :
 
-- le texte de ton CV, de tes règles et des annonces, vers **les IA dont tu as collé la clé** (les offres gratuites peuvent utiliser ces textes pour s'entraîner : lis leurs conditions) ;
-- ton CV et tes lettres, vers **les sites où tu postules** ;
-- tes identifiants, vers le site concerné, pour s'y connecter ;
-- le nom d'une entreprise ou d'un lieu, vers **DuckDuckGo** et **Google Maps**, quand un outil fait une recherche ;
-- les CAPTCHA d'Indeed, vers **2Captcha**, seulement si tu as rempli cette clé.
+| Donnée | Part vers |
+|---|---|
+| Texte de ton CV, tes règles, les annonces | **Les IA dont tu as collé la clé.** Les offres gratuites peuvent s'en servir pour s'entraîner : lis leurs conditions |
+| Ton CV et tes lettres | Les sites où tu postules |
+| Tes identifiants | Le site concerné, pour s'y connecter |
+| Le nom d'une entreprise ou d'un lieu | DuckDuckGo et Google Maps, quand un outil fait une recherche |
+| Les CAPTCHA d'Indeed | 2Captcha, seulement si tu as rempli cette clé |
 
-Mots de passe et clés sont dans `config/config.json`, **non chiffré**. Ce fichier, tes sessions, ton CV et ton suivi sont exclus du dépôt par `.gitignore`. Détails et signalement d'une faille : [SECURITY.md](SECURITY.md).
+> [!IMPORTANT]
+> Mots de passe et clés sont dans `config/config.json`, **non chiffré**. N'utilise pas APOST sur un ordinateur partagé et n'envoie jamais ce fichier à quelqu'un.
 
-## Sous le capot
+Ce fichier, tes sessions, ton CV et ton suivi sont exclus du dépôt. Détails et signalement d'une faille : [SECURITY.md](SECURITY.md).
 
-Node.js et Playwright, sans framework ni étape de compilation. Serveur local sur `127.0.0.1` uniquement.
+## Pour les développeurs
+
+Node.js et Playwright, sans framework ni étape de compilation. Le serveur n'écoute que `127.0.0.1`.
 
 | Dossier | Contenu |
 |---|---|
 | `launcher/` | le serveur local et les pages |
-| `scripts/` | un robot par site, plus la lecture des réponses et le rapport |
-| `config/noyau.js` | ce que les robots partagent : IA et relais, formulaires, sessions, journal, suivi |
+| `scripts/` | un robot par site, la lecture des réponses et le rapport |
+| `config/noyau.js` | ce que les robots partagent : IA et relais, formulaires, sessions, preuve d'envoi, suivi |
 | `config/lettre-sure.js`, `config/cv-cible.js` | les contrôles avant l'envoi |
 | `assets/ui/` | thème, modèles de CV, éléments communs |
-
-## Tests
 
 ```bash
 npm test
 ```
 
-Lecture du suivi, console, contrôle du CV et des lettres, noyau. GitHub Actions les lance à chaque envoi, avec la syntaxe de tous les scripts et les failles connues des dépendances. Les robots eux-mêmes ne sont pas testés automatiquement : il faudrait de vrais comptes.
+GitHub Actions lance ces tests à chaque envoi, avec la syntaxe des scripts et les failles connues des dépendances. Les robots ne sont pas testés automatiquement : il faudrait de vrais comptes. Pour en essayer un sans vider toute une recherche, `APOST_ESSAI=1` l'arrête après une candidature, **réellement envoyée**.
 
-## Contribuer
-
-Une issue avec le nom du site et les dernières lignes affichées par le robot suffit souvent. **Relis-les avant de coller** : elles peuvent contenir ton adresse. Pour un nouveau site, pars du robot le plus proche dans `scripts/`.
+Pour ajouter un site, pars du robot le plus proche dans `scripts/`.
 
 ## Licence
 
