@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APOST en vidéo</title>
-<meta name="description" content="APOST en 4 min 25 : des robots lisent les offres de 14 sites d'emploi, l'IA les note avec ton CV et postule.">
+<meta name="description" content="APOST en 4 min 52 : des robots lisent les offres de 14 sites d'emploi, l'IA les note avec ton CV et postule.">
 <style>
   body { margin: 0; background: #f4f7fc; color: #16233a; font: 17px/1.55 "Segoe UI", system-ui, sans-serif; }
   main { max-width: 1080px; margin: 0 auto; padding: 32px 20px 56px; }
@@ -23,7 +23,7 @@
 <body>
 <main>
   <h1>APOST en vidéo</h1>
-  <p>Chaque écran et chaque option, en 4 min 25. La personne, les entreprises et les offres montrées sont fictives.</p>
+  <p>Chaque écran et chaque option, en 4 min 52. La personne, les entreprises et les offres montrées sont fictives.</p>
   <video id="v" controls playsinline preload="metadata" poster="vues/accueil.webp" src="presentation.mp4"></video>
   <h2>Aller directement à</h2>
   <ul id="chapitres"></ul>
@@ -31,8 +31,8 @@
 </main>
 <script>
   const v = document.getElementById('v');
-  [[10, 'Le tableau de bord'], [16, "L'installation"], [35, 'Les réglages'], [50, 'Les 14 sites'], [67, 'Choisir le CV envoyé'], [78, 'Un robot au travail'],
-   [90, 'Les passages programmés'], [99, 'Le suivi des candidatures'], [120, 'Le rapport'], [137, 'Les outils IA'], [199, "Préparer l'entretien"], [225, 'Réviser le poste'], [246, 'Tes données']]
+  [[0, "La recherche d'emploi, avant"], [13, 'Le tableau de bord'], [19, 'Le tri des offres'], [29, "L'installation"], [49, 'Les réglages'], [68, 'Chaque site a ses règles'], [80, 'Lancer un robot'],
+   [98, 'Un robot au travail'], [110, 'Les passages programmés'], [116, 'Le suivi des candidatures'], [143, 'Le rapport'], [153, 'Les dix outils IA'], [216, "Préparer l'entretien"], [244, 'Réviser le poste'], [263, 'Tes données'], [270, '100 % gratuit']]
     .forEach(([s, nom]) => {
       const li = document.createElement('li'), b = document.createElement('button'), t = document.createElement('span');
       b.type = 'button';
