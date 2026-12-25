@@ -1,0 +1,27 @@
+{
+  "name": "apost",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Lit les offres d'emploi, les note avec ton CV et prépare ou envoie tes candidatures, depuis ton PC.",
+  "main": "launcher/demarrage.js",
+  "engines": {
+    "node": ">=20.16 <21 || >=22.3"
+  },
+  "scripts": {
+    "start": "node launcher/demarrage.js",
+    "test": "node config/csv.test.js && node config/cli.test.js && node config/cv-cible.test.js && node config/noyau.test.js && node config/chiffres.test.js && node config/lettre-sure.test.js && node config/prompts.test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.1.1",
+    "@fortawesome/fontawesome-free": "^6.7.2",
+    "imapflow": "^1.4.7",
+    "nodemailer": "^10.6.0",
+    "pdf-parse": "^2.4.5",
+    "pdfkit": "^0.19.1",
+    "playwright": "^1.61.1"
+  }
+}

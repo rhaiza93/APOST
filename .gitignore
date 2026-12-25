@@ -1,0 +1,63 @@
+# ══════════════════════════════════════════════════════════════════════
+#  APOST : fichiers exclus du dépôt
+#
+#  Règle : tout le code est publié pour que le projet fonctionne après
+#  un simple clone. Seules tes données personnelles restent chez toi.
+# ══════════════════════════════════════════════════════════════════════
+
+# ── Identifiants et clés API ──
+# config.example.json est publié comme modèle vierge
+config.json
+config/config.json
+# La sauvegarde et le fichier temporaire de l'enregistrement portent le MÊME
+# contenu : mots de passe des plateformes et clés API. Sans ces deux lignes,
+# un config.json.bak partait sur le dépôt au premier commit après un
+# enregistrement des Réglages.
+config/config.json.bak
+config/config.json.tmp
+config.json.bak
+config.json.tmp
+
+# ── Sessions de navigateur : cookies et jetons de connexion ──
+auth.json
+auth*.json
+config/auth*.json
+# Profils Edge persistants (cookies/sessions sur disque : jamais sur le dépôt)
+profils/
+
+# ── Ton CV et tes documents personnels ──
+*.pdf
+# On ignore le contenu d'assets/ (CV, PDF déposés) SAUF les visuels d'UI
+# du launcher (assets/ui/*.webp), qui font partie du site publié.
+assets/*
+!assets/ui/
+# Regles.txt contient ton CV en texte : le modèle vierge est publié
+Regles.txt
+config/Regles.txt
+config/Regles.avant-*.txt
+config/Regles.proposition.txt
+
+# ── Tout ce que les robots produisent ──
+output/
+
+# ── Dépendances : réinstallées au premier lancement ──
+node_modules/
+
+# ── Node embarqué : trop lourd pour un dépôt ──
+Node/
+
+# ── Outillage Claude Code (non lié à l'app) ──
+.claude/
+MEMORY.md
+
+# ── Système et éditeurs ──
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.log
+
+# Journaux d'execution des robots (un fichier par robot et par jour)
+log/

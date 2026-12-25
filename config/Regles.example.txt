@@ -1,0 +1,60 @@
+REGLES DE CALCUL DU POURCENTAGE DE CONCORDANCE CV / OFFRE
+===========================================================
+
+Objectif : evaluer les chances reelles d'etre retenu sur une offre, de facon
+volontairement plus exigeante qu'un simple ATS (Applicant Tracking System).
+
+BAREME (100 points)
+--------------------
+
+1. EXPERIENCE DEMANDEE (20 pts)
+   - Experience conforme ou superieure : 20
+   - Ecart de 1 a 2 ans : 16-18
+   - Ecart important (>3 ans) : 8-15
+   - Tres eloigne : 0-7
+
+2. METIER RECHERCHE (20 pts)
+   Est-ce que le metier actuel du candidat correspond ?
+   Si oui : 20/20
+   Si le poste est tres eloigne : 5-10/20
+
+3. COMPETENCES TECHNIQUES (25 pts)
+   Comparaison competence par competence entre l'offre et le CV.
+   Ne pas compter uniquement les mots-cles : verifier si l'experience du
+   candidat rend ces competences credibles.
+
+4. MISSIONS REALISEES (15 pts)
+   Verifier si le candidat a deja realise des missions similaires.
+
+5. SECTEUR (5 pts)
+   Bonus si le candidat connait deja le secteur de l'offre.
+
+6. SOFT SKILLS (5 pts)
+   Verifier si le CV montre : leadership, communication, animation,
+   autonomie, prise de decision.
+
+7. CONTRAINTES (10 pts, en deduction)
+   Points retires pour :
+     - Langue obligatoire non maitrisee
+     - Deplacements permanents
+     - Competence indispensable absente
+     - Diplome specifique
+     - Certification obligatoire
+
+SEUILS DE DECISION
+-----------------------------------------
+  - 95-100 % : candidature evidente.
+  - 90-94 %  : tres forte chance d'entretien.
+  - 85-89 %  : candidature pertinente.
+  - 80-84 %  : ca se tente.
+  - <80 %    : deconseille.
+
+
+===========================================================
+CV DE REFERENCE
+===========================================================
+(Colle ici ton CV complet en texte brut.
+ Tu peux aussi utiliser le bouton "Copier le prompt pour
+ generer mes regles" dans les Reglages du launcher :
+ il te donne un prompt a coller dans Claude, ChatGPT ou
+ Mistral pour generer ce fichier automatiquement.)

@@ -1,0 +1,132 @@
+{
+  "freework": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdLettre": 70
+  },
+  "linkedin": {
+    "email": "",
+    "password": "",
+    "telephone": "",
+    "motsCles": "",
+    "lieu": "",
+    "scoreThresholdCandidature": 80,
+    "maxCandidaturesParJour": 25
+  },
+  "ia": {
+    "geminiApiKey": "",
+    "geminiModel": "gemini-3.1-flash-lite",
+    "groqApiKey": "",
+    "groqModel": "openai/gpt-oss-120b",
+    "mistralApiKey": "",
+    "mistralModel": "ministral-14b-latest",
+    "openrouterApiKey": "",
+    "openrouterModel": "openrouter/free",
+    "zaiApiKey": "",
+    "zaiModel": "glm-4.5-flash",
+    "siliconflowApiKey": "",
+    "siliconflowModel": "Qwen/Qwen3-8B"
+  },
+  "fichiers": {
+    "csv": "output/Suivi.csv",
+    "regles": "config/Regles.txt",
+    "cvPdf": "assets/CV.pdf",
+    "rapportHtml": "output/rapport.html"
+  },
+  "wttj": {
+    "scoreThresholdLettre": 70
+  },
+  "servicepublic": {
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdLettre": 70,
+    "maxOffresParPassage": 60
+  },
+  "gmail": {
+    "email": "",
+    "appPassword": ""
+  },
+  "indeed": {
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdLettre": 85,
+    "captchaApiKey": "",
+    "captchaAttenteAuto": 3
+  },
+  "francetravail": {
+    "identifiant": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70
+  },
+  "lasecu": {
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 85
+  },
+  "lehibou": {
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 85
+  },
+  "apec": {
+    "identifiant": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70
+  },
+  "kicklox": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70,
+    "tjmPropose": ""
+  },
+  "hellowork": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70
+  },
+  "lesjeudis": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70
+  },
+  "meteojob": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "scoreThresholdCandidature": 70
+  },
+  "freelancecom": {
+    "email": "",
+    "password": "",
+    "jobsUrl": "",
+    "jobsUrl2": "",
+    "jobsUrl3": "",
+    "tjmPropose": "",
+    "disponibilite": "",
+    "scoreThresholdCandidature": 70
+  }
+}

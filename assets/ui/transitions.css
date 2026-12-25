@@ -1,0 +1,81 @@
+/* ============================================================
+   APOST — continuité entre les pages
+   Chargée par les QUATRE pages (dashboard, Utilitaires IA, Entretiens,
+   Mes candidatures). Elle ne contient aucune mise en page : uniquement la
+   chorégraphie de navigation, pour qu'un seul fichier la décrive.
+
+   Le parti pris : passer du dashboard aux candidatures n'est pas un
+   rechargement, c'est un déplacement à l'intérieur d'un même outil. Ce qui
+   encadre — le rail et la barre du haut — ne doit donc pas bouger d'un pixel.
+   Seul le contenu change, et le filet bleu du rail accompagne l'œil du lien
+   qu'on quitte vers celui qu'on rejoint.
+   ============================================================ */
+
+@view-transition { navigation: auto; }
+
+/* ── Ce qui persiste ────────────────────────────────────────────────────────
+   Nommer un élément le sort du fondu global : il est transporté d'une page à
+   l'autre au lieu d'être redessiné. Les deux barres gardent les noms déjà
+   employés par le dashboard et par app-shell.css. */
+.sidebar, .appnav { view-transition-name: apost-sidebar; }
+.topbar { view-transition-name: apost-topbar; }
+
+/* Le rail est identique des deux côtés : le faire fondre ne produirait qu'un
+   scintillement. On le remplace d'un coup, sous le repère qui, lui, glisse. */
+::view-transition-old(apost-sidebar),
+::view-transition-new(apost-sidebar),
+::view-transition-old(apost-topbar),
+::view-transition-new(apost-topbar) { animation: none; mix-blend-mode: normal; }
+
+/* ── Le repère de page courante ─────────────────────────────────────────────
+   Le filet vertical du lien actif porte son propre nom : il est donc extrait
+   du rail et animé seul. Résultat : il descend du lien quitté vers le lien
+   rejoint, au lieu de disparaître ici pour réapparaître là.
+   C'est le seul geste autorisé sur le chrome, et il dit quelque chose :
+   « tu es passé d'ici à là ». */
+.side-link.active, .appnav-link.active { view-transition-name: apost-repere; }
+
+::view-transition-group(apost-repere) {
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(.16, 1, .3, 1);
+}
+
+/* ── Le contenu ─────────────────────────────────────────────────────────────
+   Il arrive de légèrement plus bas, comme une page qu'on remonte. La sortie
+   est deux fois plus rapide que l'entrée : une transition qui traîne sur le
+   départ se lit comme de la latence, pas comme du soin. */
+main { view-transition-name: apost-contenu; }
+
+::view-transition-old(apost-contenu) {
+  animation: apost-sortie 150ms cubic-bezier(.4, 0, 1, 1) both;
+}
+::view-transition-new(apost-contenu) {
+  animation: apost-entree 320ms cubic-bezier(.16, 1, .3, 1) both;
+}
+@keyframes apost-sortie {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes apost-entree {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+/* ── Le reste de la page ────────────────────────────────────────────────────
+   Tout ce qui n'est pas nommé tombe dans le calque « root » : le fond, et sur
+   le dashboard le panneau de profil, que profil-panel.js ajoute au <body> et
+   qui n'existe nulle part ailleurs. Un fondu court lui suffit — laissé à sa
+   durée par défaut, il se superposait à l'animation du contenu et les deux
+   mouvements se brouillaient. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 200ms; }
+
+/* ── Respect du réglage système ─────────────────────────────────────────────
+   Mouvement coupé, mais la transition reste : le fondu par défaut suffit à
+   relier les deux écrans sans rien déplacer. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(apost-repere) { animation: none; }
+  ::view-transition-old(apost-contenu),
+  ::view-transition-new(apost-contenu) { animation-name: apost-fondu; animation-duration: 140ms; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation-duration: 140ms; }
+  @keyframes apost-fondu { from { opacity: 0; } to { opacity: 1; } }
+}

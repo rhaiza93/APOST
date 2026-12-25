@@ -1,0 +1,1495 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APOST : Suivi des entretiens</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071E3'/%3E%3Cpath d='M10 50 L52 32 L10 14 L20 32 Z' fill='%23FFFFFF'/%3E%3Cpath d='M10 50 L30 36' stroke='%230071E3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/vendor/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/fonts.css">
+<link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+<script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
+<link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
+<link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
+<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--sans);
+  font-size: 14px; line-height: 1.5; min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Socle de qualite */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px;
+}
+
+/* ── Barre du haut ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 60px; border-bottom: 1px solid var(--line);
+  background: rgba(251,251,253,.92); position: sticky; top: 0; z-index: 50;
+}
+.logo { font-family: var(--sans); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; }
+.logo em { color: var(--accent); font-style: normal; font-weight: 600; }
+.back-btn {
+  font-size: 13px; font-weight: 500; color: var(--ink); text-decoration: none;
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px;
+  border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface-2);
+  transition: background var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.back-btn:hover { background: var(--line); transform: translateX(-2px); }
+.back-btn:active { transform: scale(.97); }
+
+/* ── Page ── */
+.page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 90px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+h1 { font-family: var(--sans); font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+h1 em { color: var(--accent); font-style: normal; }
+.head p { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent); color: #FFFFFF; border: none; border-radius: var(--r-pill);
+  padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer;
+  font-family: var(--sans); transition: background var(--dur) var(--ease), transform 100ms;
+}
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:active { transform: scale(.97); }
+
+/* ── Filtres : c'est ca, "suivre" ── */
+.filtres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+.filtre {
+  display: inline-flex; align-items: center; gap: 7px;
+  background: var(--surface); border: 1px solid var(--line);
+  color: var(--muted); border-radius: var(--r-pill); padding: 8px 15px;
+  font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--sans);
+  transition: all var(--dur) var(--ease);
+}
+.filtre:hover { background: var(--surface-2); color: var(--ink); }
+.filtre.on { background: var(--accent-soft); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
+.filtre .n {
+  font-family: var(--mono); font-size: 12px; padding: 1px 7px; border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--muted);
+}
+/* Fond opaque plutot que translucide : compose sur --accent-soft, le bleu a
+   16% ne laissait que 4,3:1 au compteur, sous le minimum AA. */
+.filtre.on .n { background: #D3D8F8; color: var(--accent-fg); }
+
+/* ── Liste ── */
+.liste { display: flex; flex-direction: column; gap: 12px; }
+
+.item {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.item:hover { border-color: var(--line-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+
+.item-head {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  cursor: pointer; user-select: none;
+}
+.statut-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.statut-dot.attente { background: var(--amber); }
+.statut-dot.positif { background: var(--green); }
+.statut-dot.refus   { background: var(--red); }
+.statut-dot.offre   { background: var(--purple); }
+
+.item-id { flex: 1; min-width: 0; }
+.item-entreprise { font-family: var(--sans); font-size: 17px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.item-poste { font-size: 13px; color: var(--muted); margin-top: 1px; }
+
+.item-tags { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.tag {
+  font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: var(--r-pill); white-space: nowrap;
+}
+.tag.type { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.tag.statut.attente { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid rgba(224,138,0,.3); }
+.tag.statut.positif { background: var(--green-soft); color: var(--green-fg); border: 1px solid rgba(31,157,87,.3); }
+.tag.statut.refus   { background: var(--red-soft); color: var(--red-fg); border: 1px solid rgba(216,50,31,.28); }
+.tag.statut.offre   { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid rgba(42,53,201,.28); }
+.item-date { font-family: var(--mono); font-size: 12px; color: var(--muted-2); white-space: nowrap; }
+.chevron { color: var(--muted-2); transition: transform var(--dur) var(--ease); flex-shrink: 0; display: inline-flex; align-items: center; }
+.item.ouvert .chevron { transform: rotate(180deg); }
+
+@media (max-width: 640px) {
+  .item-head { flex-wrap: wrap; }
+  .item-id { flex-basis: 100%; order: -1; }
+}
+
+/* Corps deplie */
+.item-corps { display: none; padding: 0 18px 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+.item.ouvert .item-corps { display: block; animation: ouvre 0.22s var(--ease); }
+@keyframes ouvre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.faits { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.fait {
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-md); padding: 10px 14px; min-width: 120px;
+}
+.fait-lab { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted-2); font-family: var(--mono); }
+.fait-val { font-size: 14px; font-weight: 600; color: var(--ink); }
+.fait-val.vert { color: var(--green-fg); }
+.fait-val.orange { color: var(--amber-fg); }
+.fait-val.rouge { color: var(--red-fg); }
+
+.deux-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+@media (max-width: 560px) { .deux-cols { grid-template-columns: 1fr; } }
+.bloc h4 {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+  margin-bottom: 8px; font-family: var(--mono); font-weight: 600;
+}
+.bloc.plus h4 { color: var(--green-fg); }
+.bloc.moins h4 { color: var(--red-fg); }
+.bloc ul { list-style: none; display: flex; flex-direction: column; gap: 5px; }
+.bloc li { font-size: 13px; padding-left: 16px; position: relative; line-height: 1.45; color: var(--ink); }
+.bloc.plus li::before { content: '+'; position: absolute; left: 0; color: var(--green-fg); font-weight: 700; }
+.bloc.moins li::before { content: '\2212'; position: absolute; left: 0; color: var(--red-fg); font-weight: 700; }
+
+.notes {
+  font-size: 13px; color: var(--muted); line-height: 1.6; white-space: pre-wrap;
+  background: var(--surface-2); border-radius: var(--r-md); padding: 13px 15px; margin-bottom: 16px;
+}
+.item-vide {
+  font-size: 13px; color: var(--muted); line-height: 1.6;
+  background: var(--surface-2); border-radius: var(--r-md);
+  padding: 13px 15px; margin-bottom: 16px;
+}
+.item-actions { display: flex; gap: 8px; }
+.btn-ghost {
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+  border-radius: var(--r-pill); padding: 9px 18px; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: background var(--dur) var(--ease), transform 100ms;
+}
+.btn-ghost:hover { background: var(--line); }
+.btn-ghost:active { transform: scale(.97); }
+.btn-ghost.danger:hover { background: var(--red-soft); border-color: rgba(216,50,31,.3); color: var(--red-fg); }
+
+/* ── Vide ── */
+.vide { text-align: center; padding: 70px 20px; }
+.vide-img { display: block; max-width: 220px; width: 100%; height: auto; border-radius: 16px; opacity: .9; margin: 0 auto 20px; }
+.vide-ico { font-size: 34px; margin-bottom: 14px; opacity: 0.7; color: var(--muted-2); display: flex; align-items: center; justify-content: center; }
+.vide h3 { font-family: var(--sans); font-size: 19px; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+.vide p { color: var(--muted); font-size: 14px; }
+
+
+/* ── Onglets ── */
+.onglets { display: flex; gap: 6px; margin-bottom: 20px; border-bottom: 1px solid var(--line); }
+.onglet {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted); padding: 10px 16px; font-size: 14px; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: color var(--dur), border-color var(--dur);
+  display: inline-flex; align-items: center; gap: 8px; margin-bottom: -1px;
+}
+.onglet:hover { color: var(--ink); }
+.onglet.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.pastille {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: var(--r-pill);
+  background: var(--accent); color: #FFFFFF; font-family: var(--mono);
+  font-size: 11px; font-weight: 600; display: none; align-items: center; justify-content: center;
+}
+.pastille.on { display: inline-flex; }
+
+/* ── Bandeau d'analyse ── */
+.bandeau-mail {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--accent-soft); border: 1px solid rgba(42,53,201,.18);
+  border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 20px;
+}
+.bandeau-txt b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
+.bandeau-txt span { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* ── Bloc a confirmer ── */
+/* Un encadre ambre contenant des cartes blanches empilait trois surfaces pour
+   dire une seule chose. Un titre de section suffit, et la carte porte elle-meme
+   son statut par un lisere. */
+.a-confirmer { margin-bottom: 26px; }
+.a-confirmer > h3 {
+  font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--amber-fg);
+  margin-bottom: 3px; display: flex; align-items: center; gap: 7px;
+}
+.a-confirmer > p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+
+/* ── Carte mail ── */
+.mail {
+  position: relative;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--shadow-sm); padding: 15px 17px; margin-bottom: 10px;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+/* Toute la carte ouvre le mail : la zone cliquable doit se voir. */
+.mail.ouvrable { cursor: pointer; }
+.mail.ouvrable:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--line-strong); }
+.mail.ouvrable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* La carte en attente se teinte sur tout son contour plutot que de porter un
+   onglet lateral epais : le regroupement sous le titre de section fait deja
+   l'essentiel du travail. */
+.mail.attente { border-color: rgba(224,138,0, .38); }
+/* En position absolue, ce badge se posait sur la date. Place dans le flux, il
+   reserve sa largeur en permanence : il apparait au survol sans rien deplacer
+   ni recouvrir. */
+.mail-lire {
+  font-size: 11.5px; font-weight: 600; color: var(--accent-fg);
+  display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0;
+  opacity: 0; transition: opacity var(--dur) var(--ease);
+}
+.mail.ouvrable:hover .mail-lire, .mail.ouvrable:focus-visible .mail-lire { opacity: 1; }
+.mail-tete { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 7px; }
+.mail-entreprise { font-family: var(--sans); font-size: 15px; font-weight: 600; flex: 1; min-width: 0; color: var(--ink); }
+.mail-date { font-family: var(--mono); font-size: 11px; color: var(--muted-2); }
+.type-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); white-space: nowrap; }
+.type-tag.entretien { background: var(--green-soft); color: var(--green-fg); border: 1px solid rgba(31,157,87,.3); }
+.type-tag.refus { background: var(--red-soft); color: var(--red-fg); border: 1px solid rgba(216,50,31,.28); }
+.type-tag.accuse_reception { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid rgba(42,53,201,.28); }
+.type-tag.demande_info { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid rgba(224,138,0,.28); }
+.type-tag.autre { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.mail-filtres { margin-bottom: 18px; }
+.mail-search {
+  width: 100%; box-sizing: border-box; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); padding: 10px 14px;
+  font-family: var(--sans); font-size: 14px; color: var(--ink);
+}
+.mail-search:focus { outline: none; border-color: var(--accent); }
+.chips-mail { display: flex; gap: 7px; flex-wrap: wrap; }
+.chip-mail {
+  font-size: 12px; font-weight: 600; padding: 5px 12px;
+  border-radius: var(--r-pill); border: 1px solid var(--line);
+  background: var(--surface-2); color: var(--muted); cursor: pointer;
+  transition: all .15s;
+}
+.chip-mail:hover { color: var(--ink); border-color: var(--line-strong); }
+.chip-mail.on { background: var(--accent-soft); color: var(--accent-fg); border-color: transparent; }
+.chip-mail.entretien.on { background: var(--green-soft); color: var(--green-fg); }
+.chip-mail.refus.on { background: var(--red-soft); color: var(--red-fg); }
+.chip-mail.accuse_reception.on { background: var(--purple-soft); color: var(--purple-fg); }
+.chip-mail.demande_info.on { background: var(--amber-soft); color: var(--amber-fg); }
+.mail-poste { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+.mail-sujet { font-size: 13px; font-weight: 600; margin-bottom: 5px; color: var(--ink); }
+.mail-resume { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.mail-rdv {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
+  font-size: 12px; font-weight: 600; color: var(--green-fg);
+  background: var(--green-soft); border: 1px solid rgba(31,157,87,.25);
+  border-radius: var(--r-sm); padding: 6px 11px;
+}
+/* Le detail des indices etait en monospace 10px : illisible, et il criait plus
+   fort que le score qui, lui, sert vraiment a decider. */
+.mail-indices {
+  font-size: 11.5px; color: var(--muted-2); margin-top: 10px;
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+}
+.mail-indices b { font-weight: 600; color: var(--muted); }
+.mail-choix {
+  display: flex; gap: 7px; flex-wrap: wrap; margin-top: 12px;
+  padding-top: 12px; border-top: 1px solid var(--line);
+}
+.mail-choix .choix-label {
+  width: 100%; font-size: 11.5px; color: var(--muted-2); margin-bottom: 2px;
+}
+/* Le type devine par l'IA est propose en premier : c'est la reponse la plus
+   probable, les autres restent a un clic. */
+.mail-choix button.suggere {
+  background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600;
+}
+.mail-choix button.suggere:hover { background: var(--accent-hover); }
+.mail-choix button {
+  background: var(--surface-2); border: 1px solid var(--line); color: var(--ink);
+  border-radius: var(--r-sm); padding: 7px 13px; font-size: 12px; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: all 0.18s;
+}
+.mail-choix button:hover { background: var(--line); }
+.mail-choix button.rejeter { color: var(--muted); }
+.mail-choix button.rejeter:hover { background: var(--red-soft); border-color: rgba(216,50,31,.3); color: var(--red-fg); }
+
+/* ── Formulaire ── */
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.35);
+  display: none; align-items: flex-start; justify-content: center;
+  padding: 4vh 16px; z-index: 100; overflow-y: auto;
+}
+.overlay.on { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 20px;
+  max-width: 560px; width: 100%; padding: 26px;
+  box-shadow: var(--shadow-lg);
+  animation: entre 200ms var(--ease);
+}
+@keyframes entre { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
+.modal h2 { font-family: var(--sans); font-size: 21px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.modal .sous { color: var(--muted); font-size: 13px; margin: 4px 0 20px; }
+
+/* ── Relance groupee ── */
+/* Dans le flux, en tete de ligne : hors du flux elle se posait sur la date des
+   que la fenetre retrecissait. */
+.mail-sel { display: inline-flex; align-items: center; cursor: pointer; flex-shrink: 0; }
+.mail-sel input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+
+/* Barre d'action : n'apparait que lorsqu'une selection existe, pour ne pas
+   encombrer la page le reste du temps. */
+.relance-barre {
+  position: sticky; bottom: 16px; z-index: 30; margin-top: 16px;
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--accent);
+  border-radius: var(--r-lg); padding: 12px 16px; box-shadow: var(--shadow-md);
+}
+.relance-barre[hidden] { display: none; }
+.relance-barre-nb { font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.relance-barre .btn-annuler { margin-left: auto; }
+
+.modal.relances { max-width: 720px; }
+.rel-intro { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.55; }
+.rel-liste { display: flex; flex-direction: column; gap: 16px; max-height: 52vh; overflow-y: auto; }
+.rel-item { border: 1px solid var(--line); border-radius: var(--r-md); padding: 14px 16px; }
+.rel-item-tete {
+  display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 4px;
+}
+.rel-item-tete b { font-size: 14px; }
+.rel-item-tete span { font-size: 12.5px; color: var(--muted-2); }
+.rel-objet {
+  width: 100%; margin-bottom: 8px; font-family: var(--sans); font-size: 13px; font-weight: 500;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 8px 11px; color: var(--ink);
+}
+.rel-corps {
+  width: 100%; min-height: 130px; resize: vertical;
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 10px 12px;
+  font-family: var(--sans); font-size: 13px; line-height: 1.6; color: var(--ink);
+}
+.rel-objet:focus, .rel-corps:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42,53,201,.12);
+}
+.rel-etat { font-size: 12.5px; margin-top: 6px; }
+.rel-etat.ok { color: var(--green-fg); }
+.rel-etat.ko { color: var(--red-fg); }
+.rel-item.envoye { opacity: .6; }
+
+/* ── Lecteur de mail ── */
+.modal.lecteur { max-width: 680px; }
+.lect-tete { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+.lect-tete h2 { flex: 1; min-width: 0; }
+.lect-meta {
+  display: grid; grid-template-columns: auto 1fr; gap: 5px 12px;
+  font-size: 12.5px; margin: 16px 0 4px;
+  padding: 12px 14px; background: var(--surface-2); border-radius: var(--r-md);
+}
+.lect-meta dt { color: var(--muted-2); }
+.lect-meta dd { color: var(--ink); margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lect-objet {
+  font-size: 15px; font-weight: 600; color: var(--ink);
+  margin: 20px 0 10px; line-height: 1.35;
+}
+/* Le mail est du texte brut : on garde ses retours a la ligne, et on borne la
+   hauteur pour que le bloc de reponse reste atteignable sans longue descente. */
+.lect-corps {
+  white-space: pre-wrap; overflow-wrap: anywhere;
+  font-size: 13.5px; line-height: 1.6; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 14px 16px; max-height: 320px; overflow-y: auto;
+}
+.lect-tronque { font-size: 11.5px; color: var(--muted-2); margin-top: 6px; line-height: 1.5; }
+.lect-tronque.abime {
+  color: var(--amber-fg); background: var(--amber-soft);
+  border-radius: var(--r-sm); padding: 8px 11px;
+}
+.lect-vide { font-size: 13px; color: var(--muted); font-style: italic; }
+
+.rep-ia { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.rep-ia-tete { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.rep-ia-tete h3 {
+  font-family: var(--sans); font-size: 14px; font-weight: 600; color: var(--ink);
+  display: flex; align-items: center; gap: 7px;
+}
+.rep-ia-sous { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+.rep-ia textarea {
+  width: 100%; min-height: 190px; resize: vertical;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 12px 14px; font-family: var(--sans); font-size: 13.5px; line-height: 1.6; color: var(--ink);
+}
+.rep-ia textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+.rep-ia-pied { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
+.rep-ia-etat { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 120px; }
+.rep-ia-etat.ko { color: var(--red-fg); }
+
+.champ { display: flex; flex-direction: column; gap: 7px; margin-bottom: 14px; }
+.champ label { font-size: 13px; font-weight: 600; color: var(--ink); }
+.champ .aide { font-size: 12px; color: var(--muted-2); font-weight: 400; }
+.champ input, .champ textarea, .champ select {
+  background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--r-md); padding: 10px 14px; color: var(--ink);
+  font-family: var(--sans); font-size: 14px; width: 100%;
+  transition: border-color 0.18s, box-shadow 0.18s;
+}
+.champ textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
+.champ input:focus, .champ textarea:focus, .champ select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12);
+}
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 480px) { .duo { grid-template-columns: 1fr; } }
+
+.choix { display: flex; gap: 7px; flex-wrap: wrap; }
+.choix button {
+  flex: 1; min-width: 88px; background: var(--surface-2);
+  border: 1px solid var(--line); color: var(--muted); border-radius: var(--r-md);
+  padding: 10px 8px; font-size: 13px; font-weight: 500; cursor: pointer;
+  font-family: var(--sans); transition: all 0.18s;
+}
+.choix button:hover { color: var(--ink); background: var(--line); }
+.choix button.on { color: #FFFFFF; background: var(--accent); border-color: transparent; }
+.choix.statuts button.on { background: var(--amber); }
+.choix.statuts button[data-v="positif"].on { background: var(--green); }
+.choix.statuts button[data-v="refus"].on   { background: var(--red); }
+.choix.statuts button[data-v="offre"].on   { background: var(--purple); }
+
+details.details-sup { margin-top: 4px; border-top: 1px solid var(--line); padding-top: 14px; }
+details.details-sup summary {
+  cursor: pointer; font-size: 13px; font-weight: 600; color: var(--muted);
+  list-style: none; display: flex; align-items: center; gap: 7px; padding: 4px 0;
+  transition: color 0.18s;
+}
+details.details-sup summary:hover { color: var(--ink); }
+details.details-sup summary::-webkit-details-marker { display: none; }
+details.details-sup summary::before { content: '+'; font-size: 15px; color: var(--accent-fg); font-weight: 700; }
+details.details-sup[open] summary::before { content: '\2212'; }
+details.details-sup > div { padding-top: 14px; }
+
+.modal-pied { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.btn-annuler {
+  background: transparent; border: 1px solid var(--line-strong); color: var(--muted);
+  border-radius: var(--r-pill); padding: 11px 18px; font-size: 13px; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: all 0.2s;
+}
+.btn-annuler:hover { color: var(--ink); background: var(--surface-2); }
+
+::-webkit-scrollbar { width: 9px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+</style>
+<link rel="stylesheet" href="/assets/ui/theme.css?v=1">
+<script src="/assets/ui/don.js?v=3" defer></script>
+</head>
+<body>
+
+<main class="page">
+  <div class="head">
+    <div>
+      <h1>Mes entretiens</h1>
+      <p>Où en est chaque candidature, et ce que vaut vraiment le poste.</p>
+    </div>
+    <button class="btn-primary" onclick="ouvrirFormulaire()"><i class="fa-solid fa-plus"></i> Ajouter un entretien</button>
+  </div>
+
+  <div class="onglets">
+    <button class="onglet on" data-vue="entretiens" onclick="setVue('entretiens')">Entretiens</button>
+    <button class="onglet" data-vue="mails" onclick="setVue('mails')">Retours mail<span class="pastille" id="pastille-mails"></span></button>
+  </div>
+
+  <div id="vue-entretiens">
+    <div style="margin-bottom:14px">
+      <input id="recherche-entretiens" aria-label="Rechercher dans les entretiens" placeholder="Rechercher : entreprise, poste, contact, notes…"
+        oninput="setRecherche(this.value)"
+        style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md,12px);padding:10px 14px;font-family:var(--sans);font-size:14px;color:var(--ink)">
+    </div>
+    <div class="filtres" id="filtres"></div>
+    <div id="liste"></div>
+  </div>
+
+  <div id="vue-mails" style="display:none">
+    <div class="bandeau-mail">
+      <div class="bandeau-txt">
+        <b>Les réponses des recruteurs, lues dans ta boîte Gmail</b>
+        <span id="mail-maj">Aucune analyse effectuée pour le moment.</span>
+      </div>
+      <button class="btn-primary" onclick="lancerAnalyseMails(this)">Analyser mes mails</button>
+    </div>
+    <div id="mails-confirmer"></div>
+    <div id="mails-liste"></div>
+      <div class="relance-barre" id="relance-barre" hidden></div>
+  </div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h2 id="modal-titre">Ajouter un entretien</h2>
+    <p class="sous">Seul le nom de l'entreprise est obligatoire. Le reste peut attendre.</p>
+
+    <div class="champ">
+      <label for="f-entreprise">Entreprise</label>
+      <input id="f-entreprise" placeholder="Dupont SA">
+    </div>
+
+    <div class="duo">
+      <div class="champ">
+        <label for="f-poste">Poste</label>
+        <input id="f-poste" placeholder="Responsable logistique">
+      </div>
+      <div class="champ">
+        <label for="f-date">Date</label>
+        <input id="f-date" type="date">
+      </div>
+    </div>
+
+    <div class="champ">
+      <label for="f-lien">Lien vers l'annonce <span class="aide">pour retrouver l'offre d'origine</span></label>
+      <input id="f-lien" type="url" placeholder="https://…">
+    </div>
+
+    <div class="champ">
+      <label>Type d'entretien</label>
+      <div class="choix" id="choix-type">
+        <button type="button" data-v="visio">Visio</button>
+        <button type="button" data-v="tel">Téléphone</button>
+        <button type="button" data-v="reel">Sur place</button>
+      </div>
+    </div>
+
+    <div class="champ">
+      <label>Où en est-on ?</label>
+      <div class="choix statuts" id="choix-statut">
+        <button type="button" data-v="attente">En attente</button>
+        <button type="button" data-v="positif">Ça avance</button>
+        <button type="button" data-v="offre">Offre reçue</button>
+        <button type="button" data-v="refus">Refusé</button>
+      </div>
+    </div>
+
+    <details class="details-sup" id="details-sup">
+      <summary>Ajouter les détails du poste</summary>
+      <div>
+        <div class="duo">
+          <div class="champ">
+            <label for="f-salaire">Salaire évoqué</label>
+            <input id="f-salaire" placeholder="55 000">
+          </div>
+          <div class="champ">
+            <label for="f-unite">Unité</label>
+            <select id="f-unite">
+              <option>€ brut / an</option>
+              <option>€ net / mois</option>
+              <option>€ / jour (TJM)</option>
+              <option>pas encore abordé</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="duo">
+          <div class="champ">
+            <label for="f-trajet">Trajet <span class="aide">en minutes</span></label>
+            <input id="f-trajet" type="number" min="0" placeholder="45">
+          </div>
+          <div class="champ">
+            <label for="f-interlocuteur">Interlocuteur</label>
+            <input id="f-interlocuteur" placeholder="Marie, DRH">
+          </div>
+        </div>
+
+        <div class="champ">
+          <label for="f-avantages">Ce qui donne envie <span class="aide">un par ligne</span></label>
+          <textarea id="f-avantages" placeholder="Télétravail 3 jours&#10;Équipe soudée"></textarea>
+        </div>
+
+        <div class="champ">
+          <label for="f-inconvenients">Ce qui refroidit <span class="aide">un par ligne</span></label>
+          <textarea id="f-inconvenients" placeholder="Astreintes le week-end"></textarea>
+        </div>
+
+        <div class="champ">
+          <label for="f-notes">Notes</label>
+          <textarea id="f-notes" placeholder="Questions posées, prochaine étape, ressenti général…"></textarea>
+        </div>
+      </div>
+    </details>
+
+    <div class="modal-pied">
+      <button class="btn-annuler" onclick="fermerFormulaire()">Annuler</button>
+      <button class="btn-primary" onclick="enregistrer()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Relance groupee : selection, relecture, envoi -->
+<div class="overlay" id="overlay-relances">
+  <div class="modal relances" role="dialog" aria-modal="true" aria-labelledby="rel-titre">
+    <div class="lect-tete">
+      <h2 id="rel-titre">Relancer</h2>
+      <button class="btn-annuler" onclick="fermerRelances()">Fermer</button>
+    </div>
+    <p class="rel-intro">
+      Relis chaque message avant l'envoi : ils partiront depuis ta boîte Gmail, à l'adresse
+      qui t'avait écrit, <strong id="rel-pj">avec ton CV en pièce jointe</strong>.
+      Tu peux corriger l'objet et le texte.
+    </p>
+    <div class="rel-liste" id="rel-liste"></div>
+    <div class="modal-pied">
+      <span class="rep-ia-etat" id="rel-global"></span>
+      <button class="btn-annuler" onclick="fermerRelances()">Annuler</button>
+      <button class="btn-primary" id="rel-envoyer" onclick="envoyerRelances()">Envoyer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lecture d'un retour recruteur, et brouillon de reponse -->
+<div class="overlay" id="overlay-mail">
+  <div class="modal lecteur" role="dialog" aria-modal="true" aria-labelledby="lect-titre">
+    <div class="lect-tete">
+      <h2 id="lect-titre"></h2>
+      <button class="btn-annuler" onclick="fermerMail()" aria-label="Fermer">Fermer</button>
+    </div>
+    <p class="sous" id="lect-poste"></p>
+
+    <dl class="lect-meta" id="lect-meta"></dl>
+
+    <div class="lect-objet" id="lect-objet"></div>
+    <div id="lect-zone-corps"></div>
+
+    <div class="rep-ia">
+      <div class="rep-ia-tete">
+        <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Répondre avec l'IA</h3>
+      </div>
+      <p class="rep-ia-sous">
+        Le brouillon reprend ce mail et ton profil. Relis-le, corrige, puis copie-le dans ta boîte :
+        APOST n'envoie rien à ta place.
+      </p>
+      <textarea id="rep-texte" placeholder="Le brouillon apparaîtra ici." aria-label="Brouillon de réponse"></textarea>
+      <div class="rep-ia-pied">
+        <button class="btn-primary" id="rep-generer" onclick="genererReponse()">Écrire un brouillon</button>
+        <button class="btn-annuler" id="rep-copier" onclick="copierReponse()">Copier</button>
+        <span class="rep-ia-etat" id="rep-etat"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPES   = { visio: 'Visio', tel: 'Téléphone', reel: 'Sur place' };
+const STATUTS = { attente: 'En attente', positif: 'Ça avance', offre: 'Offre reçue', refus: 'Refusé' };
+
+let entretiens = [];
+let editionId  = null;
+let type       = 'visio';
+let statut     = 'attente';
+let filtre     = 'tous';
+let recherche  = '';
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+// Tant que la lecture n'a pas abouti, on s'interdit d'ecrire : repartir d'une
+// liste vide puis sauvegarder effacerait tout le fichier.
+let chargementOk = false;
+
+async function charger() {
+  try {
+    const rep = await fetch('/api/entretiens');
+    if (!rep.ok) throw new Error('HTTP ' + rep.status);
+    const r = await rep.json();
+    entretiens = r.entretiens || [];
+    chargementOk = true;
+    effacerEchec();
+  } catch (e) {
+    entretiens = [];
+    chargementOk = false;
+    signalerEchec("Impossible de lire tes entretiens. La liste affichée est vide mais tes données sont intactes sur le disque : ne saisis rien avant d'avoir rechargé la page.");
+  }
+  afficher();
+}
+// Un enregistrement qui echoue en silence fait disparaitre des notes que
+// l'utilisateur croit sauvegardees. On le dit, et le bandeau reste tant que
+// le probleme dure.
+let _sourceEchec = '';
+function signalerEchec(message, source) {
+  _sourceEchec = source || '';
+  let el = document.getElementById('bandeau-echec');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'bandeau-echec';
+    el.setAttribute('role', 'alert');
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;'
+      + 'max-width:520px;padding:12px 18px;border-radius:10px;background:#FFECEB;color:#C4291D;'
+      + 'border:1px solid #F5C6C2;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)';
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
+  el.hidden = false;
+}
+function effacerEchec(source) {
+  // Un mail bien classe ne doit pas effacer l'alerte d'un entretien non enregistre.
+  if ((source || '') !== _sourceEchec) return;
+  const el = document.getElementById('bandeau-echec');
+  if (el) el.hidden = true;
+}
+
+async function persister() {
+  if (!chargementOk) {
+    signalerEchec("Sauvegarde bloquée : tes entretiens n'ont pas pu être lus au chargement. Recharge la page avant de modifier quoi que ce soit, sinon le fichier serait écrasé.");
+    return false;
+  }
+  try {
+    const r = await fetch('/api/entretiens', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ entretiens })
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    effacerEchec();
+    return true;
+  } catch (e) {
+    signalerEchec("Enregistrement impossible : le launcher ne répond pas. Ne ferme pas cette page, tes saisies sont encore à l'écran.");
+    return false;
+  }
+}
+
+function niveauTrajet(min) {
+  const n = parseInt(min, 10);
+  if (!n) return '';
+  if (n < 40) return 'vert';
+  if (n <= 60) return 'orange';
+  return 'rouge';
+}
+function texteTrajet(min) {
+  const n = parseInt(min, 10);
+  if (!n) return '';
+  return n >= 60 ? Math.floor(n / 60) + ' h ' + String(n % 60).padStart(2, '0') : n + ' min';
+}
+function dateCourte(d) {
+  if (!d) return '';
+  return new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+}
+
+function afficher() {
+  // Filtres avec compteurs
+  const compte = { tous: entretiens.length };
+  Object.keys(STATUTS).forEach(k => compte[k] = entretiens.filter(e => (e.statut || 'attente') === k).length);
+  const ordre = ['tous', 'attente', 'positif', 'offre', 'refus'];
+  document.getElementById('filtres').innerHTML = ordre
+    .filter(k => k === 'tous' || compte[k] > 0)
+    .map(k => '<button class="filtre' + (filtre === k ? ' on' : '') + '" onclick="setFiltre(\'' + k + '\')">'
+      + (k === 'tous' ? 'Tous' : STATUTS[k]) + '<span class="n">' + compte[k] + '</span></button>')
+    .join('');
+
+  const q = recherche.trim().toLowerCase();
+  const visibles = entretiens
+    .filter(e => filtre === 'tous' || (e.statut || 'attente') === filtre)
+    .filter(e => {
+      if (!q) return true;
+      // Recherche sur tous les champs texte pertinents
+      const foin = [e.entreprise, e.poste, e.interlocuteur, e.notes,
+                    e.avantages, e.inconvenients, e.salaire, e.lien]
+        .map(x => String(x || '').toLowerCase()).join(' ');
+      return foin.includes(q);
+    })
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+  const liste = document.getElementById('liste');
+
+  if (entretiens.length === 0) {
+    liste.innerHTML = '<div class="vide"><img class="vide-img" src="/assets/ui/glass-shapes.webp" alt="">'
+      + '<div class="vide-ico"><i class="fa-regular fa-calendar"></i></div>'
+      + '<h3>Aucun entretien enregistré</h3>'
+      + '<p>Ajoute ton premier entretien pour commencer le suivi.</p></div>';
+    return;
+  }
+  if (visibles.length === 0) {
+    liste.innerHTML = '<div class="vide"><div class="vide-ico"><i class="fa-solid fa-magnifying-glass"></i></div>'
+      + '<h3>' + (q ? 'Aucun résultat pour « ' + esc(recherche) + ' »' : 'Rien dans cette catégorie') + '</h3>'
+      + '<p>' + (q ? 'Essaie d\'autres mots ou efface la recherche.' : 'Change de filtre pour voir les autres entretiens.') + '</p></div>';
+    return;
+  }
+
+  liste.innerHTML = '<div class="liste">' + visibles.map(e => {
+    const st  = e.statut || 'attente';
+    const av  = (e.avantages || '').split('\n').filter(Boolean);
+    const inc = (e.inconvenients || '').split('\n').filter(Boolean);
+    const nt  = niveauTrajet(e.trajet);
+
+    const faits = [];
+    if (e.salaire)  faits.push('<div class="fait"><span class="fait-lab">Salaire</span><span class="fait-val">' + esc(e.salaire) + '</span><span class="fait-lab">' + esc(e.unite || '') + '</span></div>');
+    if (e.trajet)   faits.push('<div class="fait"><span class="fait-lab">Trajet</span><span class="fait-val ' + nt + '">' + texteTrajet(e.trajet) + '</span></div>');
+    if (e.interlocuteur) faits.push('<div class="fait"><span class="fait-lab">Contact</span><span class="fait-val">' + esc(e.interlocuteur) + '</span></div>');
+
+    const corps = [
+      faits.length ? '<div class="faits">' + faits.join('') + '</div>' : '',
+      (av.length || inc.length) ? '<div class="deux-cols">'
+        + (av.length  ? '<div class="bloc plus"><h4>Ce qui donne envie</h4><ul>' + av.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
+        + (inc.length ? '<div class="bloc moins"><h4>Ce qui refroidit</h4><ul>' + inc.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' : '')
+        + '</div>' : '',
+      e.notes ? '<div class="notes">' + esc(e.notes) + '</div>' : '',
+      // Sans ce mot, deplier un entretien encore vide n'affiche que deux
+      // boutons gris : rien n'indique qu'il reste des choses a remplir.
+      (!faits.length && !av.length && !inc.length && !e.notes)
+        ? '<p class="item-vide">Rien de noté sur cet entretien. Ajoute le contact, le salaire, '
+          + 'le trajet et tes impressions pour pouvoir comparer les postes plus tard.</p>'
+        : '',
+      '<div class="item-actions">'
+        + (/^https?:\/\//i.test(e.lien || '') ? '<a class="btn-ghost" href="' + esc(e.lien) + '" target="_blank" rel="noopener" style="text-decoration:none"><i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:6px"></i>Voir l\'annonce</a>' : '')
+        + '<button class="btn-ghost" onclick="modifier(\'' + e.id + '\')">Modifier</button>'
+        + '<button class="btn-ghost danger" onclick="supprimer(\'' + e.id + '\')">Supprimer</button>'
+      + '</div>'
+    ].join('');
+
+    return '<article class="item" id="i-' + e.id + '">'
+      + '<div class="item-head" onclick="basculer(\'' + e.id + '\')">'
+        + '<span class="statut-dot ' + st + '"></span>'
+        + '<div class="item-id">'
+          + '<div class="item-entreprise">' + (esc(e.entreprise) || 'Sans nom') + '</div>'
+          + (e.poste ? '<div class="item-poste">' + esc(e.poste) + '</div>' : '')
+        + '</div>'
+        + '<div class="item-tags">'
+          + (e.date ? '<span class="item-date">' + dateCourte(e.date) + '</span>' : '')
+          + '<span class="tag type">' + (TYPES[e.type] || '') + '</span>'
+          + '<span class="tag statut ' + st + '">' + STATUTS[st] + '</span>'
+          + '<svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>'
+        + '</div>'
+      + '</div>'
+      + '<div class="item-corps">' + corps + '</div>'
+    + '</article>';
+  }).join('') + '</div>';
+}
+
+function setFiltre(f) { filtre = f; afficher(); }
+function setRecherche(v) { recherche = v; afficher(); }
+function basculer(id) { document.getElementById('i-' + id).classList.toggle('ouvert'); }
+
+function setChoix(groupe, valeur) {
+  document.querySelectorAll('#choix-' + groupe + ' button').forEach(b =>
+    b.classList.toggle('on', b.dataset.v === valeur));
+  if (groupe === 'type') type = valeur; else statut = valeur;
+}
+document.querySelectorAll('#choix-type button').forEach(b =>
+  b.onclick = () => setChoix('type', b.dataset.v));
+document.querySelectorAll('#choix-statut button').forEach(b =>
+  b.onclick = () => setChoix('statut', b.dataset.v));
+
+function ouvrirFormulaire() {
+  editionId = null;
+  document.getElementById('modal-titre').textContent = 'Ajouter un entretien';
+  ['entreprise','poste','interlocuteur','salaire','trajet','avantages','inconvenients','notes','lien']
+    .forEach(f => document.getElementById('f-' + f).value = '');
+  document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  document.getElementById('f-unite').selectedIndex = 0;
+  document.getElementById('details-sup').open = false;
+  setChoix('type', 'visio');
+  setChoix('statut', 'attente');
+  document.getElementById('overlay').classList.add('on');
+  document.getElementById('f-entreprise').focus();
+}
+function fermerFormulaire() { document.getElementById('overlay').classList.remove('on'); }
+document.getElementById('overlay').onclick = e => { if (e.target.id === 'overlay') fermerFormulaire(); };
+document.getElementById('overlay-mail').onclick = e => { if (e.target.id === 'overlay-mail') fermerMail(); };
+document.getElementById('overlay-relances').onclick = e => { if (e.target.id === 'overlay-relances') fermerRelances(); };
+// Echap ferme la fenetre du dessus, pas les deux a la fois.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('overlay-relances').classList.contains('on')) fermerRelances();
+  else if (document.getElementById('overlay-mail').classList.contains('on')) fermerMail();
+  else fermerFormulaire();
+});
+
+function modifier(id) {
+  const e = entretiens.find(x => x.id === id);
+  if (!e) return;
+  editionId = id;
+  document.getElementById('modal-titre').textContent = 'Modifier l\u2019entretien';
+  document.getElementById('f-entreprise').value    = e.entreprise || '';
+  document.getElementById('f-poste').value         = e.poste || '';
+  document.getElementById('f-date').value          = e.date || '';
+  document.getElementById('f-interlocuteur').value = e.interlocuteur || '';
+  document.getElementById('f-salaire').value       = e.salaire || '';
+  document.getElementById('f-unite').value         = e.unite || '€ brut / an';
+  document.getElementById('f-trajet').value        = e.trajet || '';
+  document.getElementById('f-avantages').value     = e.avantages || '';
+  document.getElementById('f-inconvenients').value = e.inconvenients || '';
+  document.getElementById('f-notes').value         = e.notes || '';
+  document.getElementById('f-lien').value          = e.lien || '';
+  document.getElementById('details-sup').open =
+    !!(e.salaire || e.trajet || e.avantages || e.inconvenients || e.notes || e.interlocuteur);
+  setChoix('type', e.type || 'visio');
+  setChoix('statut', e.statut || 'attente');
+  document.getElementById('overlay').classList.add('on');
+}
+
+async function enregistrer() {
+  const v = id => document.getElementById('f-' + id).value.trim();
+  if (!v('entreprise')) {
+    const champ = document.getElementById('f-entreprise');
+    champ.style.borderColor = 'var(--red)';
+    champ.focus();
+    setTimeout(() => champ.style.borderColor = '', 1800);
+    return;
+  }
+  const donnees = {
+    type, statut,
+    entreprise: v('entreprise'), poste: v('poste'),
+    date: document.getElementById('f-date').value,
+    interlocuteur: v('interlocuteur'),
+    salaire: v('salaire'), unite: document.getElementById('f-unite').value,
+    trajet: v('trajet'),
+    avantages: v('avantages'), inconvenients: v('inconvenients'), notes: v('notes'),
+    lien: v('lien'),
+  };
+  // On garde de quoi revenir en arriere : si le serveur refuse la sauvegarde,
+  // la liste en memoire ne doit pas pretendre le contraire.
+  const avant = entretiens.map(x => Object.assign({}, x));
+  if (editionId) {
+    const i = entretiens.findIndex(x => x.id === editionId);
+    if (i >= 0) entretiens[i] = Object.assign(entretiens[i], donnees);
+  } else {
+    donnees.id = 'e' + Date.now();
+    entretiens.push(donnees);
+  }
+  if (!await persister()) {
+    entretiens = avant;   // la fiche reste ouverte : rien n'est perdu
+    return;
+  }
+  afficher();
+  fermerFormulaire();
+}
+
+async function supprimer(id) {
+  const e = entretiens.find(x => x.id === id);
+  if (!confirm('Supprimer l\u2019entretien chez ' + (e && e.entreprise ? e.entreprise : 'cette entreprise') + ' ?')) return;
+  const avant = entretiens;
+  entretiens = entretiens.filter(x => x.id !== id);
+  if (!await persister()) {
+    entretiens = avant;   // suppression non enregistree : on la reprend
+    afficher();
+    return;
+  }
+  afficher();
+}
+
+// ══════════ Retours mail ══════════
+const TYPES_MAIL = {
+  entretien: 'Entretien proposé', refus: 'Refus',
+  accuse_reception: 'Accusé de réception', demande_info: "Demande d'info", autre: 'Autre',
+};
+let mails = { reponses: [], aConfirmer: [], derniereAnalyse: null };
+let filtreMailType = 'tous';
+let rechercheMail = '';
+
+function setVue(v) {
+  document.querySelectorAll('.onglet').forEach(b => b.classList.toggle('on', b.dataset.vue === v));
+  document.getElementById('vue-entretiens').style.display = v === 'entretiens' ? '' : 'none';
+  document.getElementById('vue-mails').style.display = v === 'mails' ? '' : 'none';
+  if (v === 'mails') chargerMails();
+}
+
+async function chargerMails() {
+  try {
+    mails = await fetch('/api/reponses').then(r => r.json());
+  } catch (e) { mails = { reponses: [], aConfirmer: [] }; }
+  afficherMails();
+}
+
+function afficherMails() {
+  const coches = new Set(idsSelectionnes());
+  const nb = (mails.aConfirmer || []).length;
+  const past = document.getElementById('pastille-mails');
+  past.textContent = nb; past.classList.toggle('on', nb > 0);
+
+  document.getElementById('mail-maj').textContent = mails.derniereAnalyse
+    ? 'Dernière analyse le ' + new Date(mails.derniereAnalyse).toLocaleString('fr-FR')
+    : 'Aucune analyse effectuée pour le moment.';
+
+  // Bloc a confirmer
+  const zoneC = document.getElementById('mails-confirmer');
+  if (nb) {
+    zoneC.innerHTML = '<div class="a-confirmer">'
+      + '<h3>' + nb + ' réponse' + (nb > 1 ? 's' : '') + ' à vérifier</h3>'
+      + '<p>Le rapprochement avec ta candidature est probable mais pas certain. Confirme ou écarte.</p>'
+      + (mails.aConfirmer || []).map(m => carteMail(m, true)).join('')
+      + '</div>';
+  } else zoneC.innerHTML = '';
+
+  // Reponses confirmees
+  const zone = document.getElementById('mails-liste');
+  const toutes = (mails.reponses || []).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+  if (!toutes.length) {
+    zone.innerHTML = nb ? '' : '<div class="vide"><div class="vide-ico"><i class="fa-regular fa-envelope-open"></i></div>'
+      + '<h3>Aucune réponse identifiée</h3>'
+      + '<p>Lance une analyse pour aller lire les retours des recruteurs dans ta boîte Gmail.</p></div>';
+    return;
+  }
+
+  // Compteur par type (sur l'ensemble, pour les chips de filtre)
+  const parType = {};
+  toutes.forEach(m => parType[m.type] = (parType[m.type] || 0) + 1);
+
+  // Chips de filtre cliquables : "Tous" + un par type présent
+  const chips = ['<button class="chip-mail' + (filtreMailType === 'tous' ? ' on' : '') + '" '
+      + 'onclick="setFiltreMail(\'tous\')">Tous · ' + toutes.length + '</button>']
+    .concat(Object.keys(parType).map(t =>
+      '<button class="chip-mail ' + t + (filtreMailType === t ? ' on' : '') + '" '
+        + 'onclick="setFiltreMail(\'' + t + '\')">' + (TYPES_MAIL[t] || t) + ' · ' + parType[t] + '</button>'))
+    .join('');
+
+  // Application des filtres (type + recherche texte)
+  const q = rechercheMail.trim().toLowerCase();
+  const liste = toutes.filter(m => {
+    if (filtreMailType !== 'tous' && m.type !== filtreMailType) return false;
+    if (q) {
+      const foin = [m.employeur, m.poste, m.sujet, m.resume].map(x => String(x || '').toLowerCase()).join(' ');
+      if (!foin.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const barre = '<div class="mail-filtres">'
+    + '<input id="recherche-mail" class="mail-search" placeholder="Rechercher : entreprise, poste, objet…" '
+      + 'value="' + esc(rechercheMail) + '" oninput="setRechercheMail(this.value)">'
+    + '<div class="chips-mail">' + chips + '</div>'
+    + '</div>';
+
+  const corps = liste.length
+    ? liste.map(m => carteMail(m, false)).join('')
+    : '<div class="vide" style="padding:30px 0"><div class="vide-ico"><i class="fa-solid fa-filter"></i></div>'
+      + '<h3>Aucune réponse dans ce filtre</h3><p>Change de catégorie ou efface la recherche.</p></div>';
+
+  const saisie = document.activeElement && document.activeElement.id === 'recherche-mail';
+  zone.innerHTML = barre + corps;
+  document.querySelectorAll('.mail-sel input').forEach((c) => { c.checked = coches.has(c.value); });
+  majSelectionRelance();
+
+  // Restaure le focus si l'utilisateur était en train de taper
+  const inp = document.getElementById('recherche-mail');
+  if (inp && document.activeElement !== inp && (rechercheMail || saisie)) {
+    inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
+  }
+}
+
+function setFiltreMail(t) { filtreMailType = t; afficherMails(); }
+function setRechercheMail(v) { rechercheMail = v; afficherMails(); }
+
+function carteMail(m, aConfirmer) {
+  const d = m.date ? new Date(m.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+  // Les boutons de classement vivent dans la carte : un clic dessus ne doit pas
+  // ouvrir le lecteur par-dessus, d'ou le stopPropagation sur chacun.
+  const stop = 'event.stopPropagation();';
+  const classes = 'mail ouvrable' + (aConfirmer ? ' attente' : '');
+  return '<div class="' + classes + '" tabindex="0" role="button"'
+    + ' aria-label="Lire le mail de ' + esc(m.employeur) + '"'
+    + ' onclick="ouvrirMail(\'' + escAttr(m.id) + '\')"'
+    + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ouvrirMail(\'' + escAttr(m.id) + '\');}">'
+    + '<div class="mail-tete">'
+      + (m.expediteur
+          ? '<label class="mail-sel" onclick="event.stopPropagation()" title="Sélectionner pour relance">'
+            + '<input type="checkbox" value="' + escAttr(m.id) + '" onchange="majSelectionRelance()">'
+            + '</label>'
+          : '')
+      + '<span class="mail-entreprise">' + esc(m.employeur) + '</span>'
+      + '<span class="type-tag ' + m.type + '">' + (TYPES_MAIL[m.type] || m.type) + '</span>'
+      + '<span class="mail-date">' + d + '</span>'
+      + '<span class="mail-lire"><i class="fa-regular fa-envelope-open"></i> Lire</span>'
+    + '</div>'
+    + (m.poste ? '<div class="mail-poste">' + esc(m.poste) + '</div>' : '')
+    + '<div class="mail-sujet">' + esc(m.sujet) + '</div>'
+    + (m.resume ? '<div class="mail-resume">' + esc(m.resume) + '</div>' : '')
+    + (m.dateEntretien ? '<div class="mail-rdv"><i class="fa-regular fa-calendar"></i> ' + esc(m.dateEntretien) + '</div>' : '')
+    + (aConfirmer
+        ? '<div class="mail-indices"><b>Correspondance ' + esc(m.score) + '/100</b> · '
+            + esc((m.indices || []).join(', ')) + '</div>'
+          + '<div class="mail-choix" onclick="' + stop + '">'
+          + '<span class="choix-label">De quoi s\'agit-il ?</span>'
+          + Object.keys(TYPES_MAIL).map(t =>
+              '<button class="' + (t === m.type ? 'suggere' : '') + '"'
+                + ' onclick="' + stop + 'confirmerMail(\'' + escAttr(m.id) + '\', \'' + t + '\')">'
+                + TYPES_MAIL[t] + '</button>').join('')
+          + '<button class="rejeter" onclick="' + stop + 'rejeterMail(\'' + escAttr(m.id) + '\')">Sans rapport</button>'
+          + '</div>'
+        : '')
+  + '</div>';
+}
+
+// ══════════ Lecture d'un mail et brouillon de reponse ══════════
+// Les identifiants de message contiennent < > et des apostrophes : sans
+// echappement ils cassent l'attribut onclick qui les transporte.
+function escAttr(s) {
+  return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+let mailOuvert = null;
+
+function tousLesMails() {
+  return (mails.aConfirmer || []).concat(mails.reponses || []);
+}
+
+function ouvrirMail(id) {
+  const m = tousLesMails().find(x => x.id === id);
+  if (!m) return;
+  mailOuvert = m;
+
+  document.getElementById('lect-titre').textContent = m.employeur || 'Retour recruteur';
+  document.getElementById('lect-poste').textContent = m.poste || '';
+
+  const d = m.date ? new Date(m.date).toLocaleString('fr-FR') : '';
+  const lignes = [
+    ['De', m.expediteur],
+    ['Reçu le', d],
+    ['Candidature', [m.source, m.dateCandidature].filter(Boolean).join(' · ')],
+    ['Classé', TYPES_MAIL[m.type] || m.type],
+  ].filter(l => l[1]);
+  document.getElementById('lect-meta').innerHTML = lignes
+    .map(l => '<dt>' + esc(l[0]) + '</dt><dd>' + esc(l[1]) + '</dd>').join('');
+
+  document.getElementById('lect-objet').textContent = m.sujet || '(sans objet)';
+
+  const corps = (m.extrait || '').trim();
+  const zone = document.getElementById('lect-zone-corps');
+  if (corps) {
+    // 4000 est la limite d'enregistrement : au-dela le mail a ete coupe, et
+    // l'utilisateur doit savoir qu'il ne lit pas tout.
+    const abime = corps.includes('�');
+    zone.innerHTML = '<div class="lect-corps"></div>'
+      + (abime
+          ? '<p class="lect-tronque abime">Ce mail a été enregistré avant la correction des accents : les caractères '
+            + 'affichés en losange sont perdus. Relance « Analyser mes mails », il sera relu et réparé.</p>'
+          : '')
+      + (corps.length >= 3990
+          ? '<p class="lect-tronque">Mail long : seul le début a été enregistré. Ouvre ta boîte Gmail pour la suite.</p>'
+          : '');
+    zone.querySelector('.lect-corps').textContent = corps;
+  } else {
+    zone.innerHTML = '<p class="lect-vide">Le texte de ce mail n\'a pas été enregistré. '
+      + 'Relance une analyse pour le récupérer.</p>';
+  }
+
+  document.getElementById('rep-texte').value = '';
+  majEtatReponse('');
+  document.getElementById('overlay-mail').classList.add('on');
+}
+
+function fermerMail() {
+  document.getElementById('overlay-mail').classList.remove('on');
+  mailOuvert = null;
+}
+
+function majEtatReponse(texte, ko) {
+  const el = document.getElementById('rep-etat');
+  el.textContent = texte;
+  el.classList.toggle('ko', !!ko);
+}
+
+async function genererReponse() {
+  if (!mailOuvert) return;
+  const btn = document.getElementById('rep-generer');
+  const zone = document.getElementById('rep-texte');
+  btn.disabled = true;
+  majEtatReponse('L\'IA rédige…');
+
+  try {
+    // Sans les regles, l'IA ne sait pas qui elle represente et signe au hasard.
+    const rep = await fetch('/api/regles');
+    if (!rep.ok) throw new Error('HTTP ' + rep.status);
+    const donnees = await rep.json();
+    const regles = (donnees.contenu || '').trim();
+    if (!regles) throw new Error('Tes règles de candidature sont vides : remplis-les dans les Réglages.');
+    const moi = donnees.identite || {};
+
+    const m = mailOuvert;
+    const prompt = 'Rédige la réponse à ce mail de recruteur, en français, prête à envoyer.\n\n'
+      + 'QUI SIGNE CE MAIL :\n'
+      + (moi.nom ? 'Nom et prénom : ' + moi.nom + '\n' : '')
+      + (moi.email ? 'E-mail : ' + moi.email + '\n' : '')
+      + (moi.telephone ? 'Téléphone : ' + moi.telephone + '\n' : '')
+      + '\nMON PROFIL :\n' + regles.slice(0, 16000) + '\n\n'
+      + 'LE MAIL REÇU :\n'
+      + 'De : ' + (m.expediteur || '') + '\n'
+      + 'Entreprise : ' + (m.employeur || '') + '\n'
+      + 'Poste : ' + (m.poste || '') + '\n'
+      + 'Objet : ' + (m.sujet || '') + '\n'
+      + 'Texte :\n' + (m.extrait || '') + '\n\n'
+      + 'CONSIGNES :\n'
+      + '- Réponds au contenu réel du mail, pas à un cas général.\n'
+      + '- S\'il propose un entretien : accepte et donne des disponibilités en semaine, sans inventer de date précise.\n'
+      + '- Si c\'est un refus : remercie en deux phrases et demande à rester en contact. Pas de plaidoyer.\n'
+      + '- Si une information est demandée : annonce ce que tu envoies, sans inventer de chiffre ni de date.\n'
+      + '- N\'invente aucun fait qui ne figure pas dans mon profil.\n'
+      + '- Signe exactement avec le nom donné dans « QUI SIGNE CE MAIL ». N\'invente aucun nom,\n'
+      + '  ne reprends pas celui du recruteur, et n\'écris pas de champ à compléter comme [Votre nom].\n'
+      + '- 120 mots maximum, avec la formule d\'appel et la signature.\n'
+      + 'Rends uniquement le texte du mail, sans objet ni commentaire.';
+
+    const r = await fetch('/api/outils/ia', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, json: false }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.texte) throw new Error(d.erreur || 'HTTP ' + r.status);
+
+    zone.value = String(d.texte).trim();
+    // Les modeles laissent parfois un champ a completer : envoye tel quel, le
+    // mail arrive chez le recruteur avec « [Votre nom] » a la signature.
+    const trous = zone.value.match(/\[[^\]\n]{2,30}\]/g);
+    // Le modele a deja signe d'un nom invente, tire du prenom du recruteur.
+    // Un mail signe du nom de quelqu'un d'autre ne doit pas partir sans alerte.
+    const nomAbsent = moi.nom && !zone.value.toLowerCase().includes(
+      String(moi.nom).split(/\s+/).filter(x => x.length > 2).slice(-1)[0].toLowerCase());
+    majEtatReponse(
+      trous ? 'Brouillon écrit, mais il reste à compléter : ' + [...new Set(trous)].join(', ')
+      : nomAbsent ? 'Brouillon écrit, mais la signature ne reprend pas ton nom : vérifie-la.'
+      : 'Brouillon écrit. Relis-le avant de l\'envoyer.',
+      !!trous || !!nomAbsent);
+  } catch (e) {
+    majEtatReponse(e.message || 'L\'IA n\'a pas répondu.', true);
+  }
+  btn.disabled = false;
+}
+
+async function copierReponse() {
+  const v = document.getElementById('rep-texte').value.trim();
+  if (!v) { majEtatReponse('Rien à copier pour le moment.', true); return; }
+  try {
+    await navigator.clipboard.writeText(v);
+    majEtatReponse('Copié. Colle-le dans ta réponse Gmail.');
+  } catch (e) {
+    // Le presse-papier est refuse hors contexte securise : la selection reste
+    // le moyen le plus fiable de recuperer le texte.
+    const t = document.getElementById('rep-texte');
+    t.focus(); t.select();
+    majEtatReponse('Copie automatique refusée par le navigateur. Le texte est sélectionné : fais Ctrl+C.', true);
+  }
+}
+
+// ══════════ Relance groupee ══════════
+// Les cases a cocher vivent sur les cartes ; la barre ne s'affiche que si au
+// moins un message est selectionne.
+function idsSelectionnes() {
+  return [...document.querySelectorAll('.mail-sel input:checked')].map((c) => c.value);
+}
+
+function majSelectionRelance() {
+  const barre = document.getElementById('relance-barre');
+  if (!barre) return;
+  const n = idsSelectionnes().length;
+  if (!n) { barre.hidden = true; barre.innerHTML = ''; return; }
+  barre.hidden = false;
+  barre.innerHTML = '<span class="relance-barre-nb">' + n + ' message' + (n > 1 ? 's' : '') + ' sélectionné' + (n > 1 ? 's' : '') + '</span>'
+    + '<button class="btn-primary" onclick="preparerRelances()">Écrire les relances</button>'
+    + '<button class="btn-annuler" onclick="viderSelectionRelance()">Tout décocher</button>';
+}
+
+function viderSelectionRelance() {
+  document.querySelectorAll('.mail-sel input:checked').forEach((c) => { c.checked = false; });
+  majSelectionRelance();
+}
+
+let _relances = [];
+let _demandeRelances = 0;
+
+async function preparerRelances() {
+  const ids = idsSelectionnes();
+  if (!ids.length) return;
+  const mails = tousLesMails().filter((m) => ids.includes(m.id) && m.expediteur);
+  if (!mails.length) return;
+
+  const demande = ++_demandeRelances;
+  document.getElementById('overlay-relances').classList.add('on');
+  document.getElementById('rel-titre').textContent =
+    'Relancer ' + mails.length + ' recruteur' + (mails.length > 1 ? 's' : '');
+  const liste = document.getElementById('rel-liste');
+  liste.innerHTML = '<p class="rel-intro">L\'IA rédige les messages…</p>';
+  document.getElementById('rel-envoyer').disabled = true;
+  majEtatRelances('');
+
+  let regles = '', moi = {};
+  try {
+    const rep = await fetch('/api/regles');
+    if (!rep.ok) throw new Error('HTTP ' + rep.status);
+    const d = await rep.json();
+    regles = (d.contenu || '').trim();
+    moi = d.identite || {};
+  } catch (e) { /* on continue : la signature sera juste moins precise */ }
+
+  const pretes = [];
+  for (const m of mails) {
+    // Fenetre fermee puis rouverte : l'ancienne redaction s'arrete.
+    if (demande !== _demandeRelances) return;
+    const brouillon = await ecrireRelance(m, regles, moi);
+    pretes.push({ mail: m, objet: brouillon.objet, corps: brouillon.corps, envoye: false });
+  }
+  if (demande !== _demandeRelances) return;
+  _relances = pretes;
+
+  liste.innerHTML = _relances.map((r, i) =>
+    '<div class="rel-item" id="rel-item-' + i + '">'
+    + '<div class="rel-item-tete"><b>' + esc(r.mail.employeur) + '</b>'
+    + '<span>' + esc(r.mail.expediteur) + '</span>'
+    + (r.mail.poste ? '<span>· ' + esc(r.mail.poste) + '</span>' : '') + '</div>'
+    + '<input class="rel-objet" id="rel-objet-' + i + '" value="' + escAttr(r.objet) + '" aria-label="Objet">'
+    + '<textarea class="rel-corps" id="rel-corps-' + i + '" aria-label="Message">' + esc(r.corps) + '</textarea>'
+    + '<div class="rel-etat" id="rel-etat-' + i + '"></div>'
+    + '</div>').join('');
+
+  document.getElementById('rel-envoyer').disabled = false;
+  document.getElementById('rel-envoyer').textContent =
+    'Envoyer ' + _relances.length + ' relance' + (_relances.length > 1 ? 's' : '');
+}
+
+// Une relance qui recopie la candidature initiale se voit tout de suite. On
+// donne donc a l'IA le mail recu, pour qu'elle rebondisse dessus.
+async function ecrireRelance(m, regles, moi) {
+  const prompt = 'Rédige une relance courte après un message de recruteur resté sans suite.\n\n'
+    + 'QUI SIGNE :\n'
+    + (moi.nom ? 'Nom : ' + moi.nom + '\n' : '')
+    + (moi.email ? 'E-mail : ' + moi.email + '\n' : '')
+    + (moi.telephone ? 'Téléphone : ' + moi.telephone + '\n' : '')
+    + (regles ? '\nMON PROFIL :\n' + regles.slice(0, 16000) + '\n' : '')
+    + '\nLE MESSAGE REÇU LE ' + (m.date ? new Date(m.date).toLocaleDateString('fr-FR') : '?') + ' :\n'
+    + 'De : ' + (m.expediteur || '') + '\n'
+    + 'Entreprise : ' + (m.employeur || '') + '\n'
+    + 'Poste : ' + (m.poste || '') + '\n'
+    + 'Objet : ' + (m.sujet || '') + '\n'
+    + 'Texte :\n' + (m.extrait || '').slice(0, 1200) + '\n\n'
+    + 'CONSIGNES :\n'
+    + '- Rebondis sur CE message précis, pas une relance générique.\n'
+    + '- 70 mots maximum. Trois phrases suffisent.\n'
+    + '- Rappelle le poste, redis ta disponibilité, demande où en est le dossier.\n'
+    + '- Pas de reproche, pas de relance insistante, pas de formule de brochure.\n'
+    + '- Signe avec le nom donné plus haut. N\'invente aucun nom ni aucun fait.\n'
+    + 'Réponds en JSON : {"objet":"...","corps":"..."}';
+  try {
+    const r = await fetch('/api/outils/ia', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt, json: true }),
+    });
+    const d = await r.json();
+    if (!r.ok || !d.texte) throw new Error(d.erreur || 'HTTP ' + r.status);
+    const j = JSON.parse(d.texte);
+    return {
+      objet: String(j.objet || '').trim() || ('Relance : ' + (m.poste || m.sujet || 'ma candidature')),
+      corps: String(j.corps || '').trim(),
+    };
+  } catch (e) {
+    return {
+      objet: 'Relance : ' + (m.poste || m.sujet || 'ma candidature'),
+      corps: '[L\'IA n\'a pas répondu : ' + e.message + '. Écris le message toi-même avant d\'envoyer.]',
+    };
+  }
+}
+
+function majEtatRelances(txt, ko) {
+  const el = document.getElementById('rel-global');
+  el.textContent = txt;
+  el.classList.toggle('ko', !!ko);
+}
+
+async function envoyerRelances() {
+  const btn = document.getElementById('rel-envoyer');
+  btn.disabled = true;
+  let ok = 0, ko = 0;
+
+  const lot = _relances;
+  for (let i = 0; i < lot.length; i++) {
+    // Un autre lot a ete ouvert entre-temps : il n'a pas ete relu, on s'arrete.
+    if (_relances !== lot) return;
+    const r = lot[i];
+    if (r.envoye) continue;
+    const objet = document.getElementById('rel-objet-' + i).value.trim();
+    const corps = document.getElementById('rel-corps-' + i).value.trim();
+    const etat = document.getElementById('rel-etat-' + i);
+
+    if (!objet || !corps) { etat.textContent = 'Objet ou message vide : non envoyé.'; etat.className = 'rel-etat ko'; ko++; continue; }
+    if (/^\[L'IA n'a pas répondu/.test(corps)) { etat.textContent = 'Brouillon non rédigé : corrige-le avant d\'envoyer.'; etat.className = 'rel-etat ko'; ko++; continue; }
+
+    etat.textContent = 'Envoi…'; etat.className = 'rel-etat';
+    majEtatRelances('Envoi ' + (i + 1) + ' sur ' + _relances.length + '…');
+    try {
+      const rep = await fetch('/api/envoyer-email', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        // Le CV accompagne la relance : le recruteur l'a sous la main sans
+        // avoir a retrouver le premier message.
+        body: JSON.stringify({
+          destinataire: r.mail.expediteur, objet, corps,
+          entreprise: r.mail.employeur,
+        }),
+      });
+      const d = await rep.json().catch(() => ({}));
+      if (!rep.ok || d.erreur) throw new Error(d.erreur || 'HTTP ' + rep.status);
+      r.envoye = true; ok++;
+      // Decochee aussitot : une relance partie ne doit pas pouvoir repartir.
+      document.querySelectorAll('.mail-sel input:checked').forEach((c) => { if (c.value === String(r.mail.id)) c.checked = false; });
+      majSelectionRelance();
+      if (d.pieceJointe) {
+        etat.textContent = '✓ Envoyé à ' + r.mail.expediteur + ' avec ' + d.pieceJointe;
+        etat.className = 'rel-etat ok';
+      } else {
+        // Envoi reussi mais sans le CV : a signaler, c'est ce qui etait demande.
+        etat.textContent = '✓ Envoyé à ' + r.mail.expediteur + ' — mais SANS le CV : fichier introuvable, vérifie « Ton CV » dans les Réglages.';
+        etat.className = 'rel-etat ko';
+      }
+      document.getElementById('rel-item-' + i).classList.add('envoye');
+    } catch (e) {
+      ko++;
+      etat.textContent = 'Échec : ' + e.message;
+      etat.className = 'rel-etat ko';
+    }
+  }
+
+  majEtatRelances(ok + ' relance(s) envoyée(s)' + (ko ? ', ' + ko + ' en échec' : '') + '.', ko > 0);
+  btn.disabled = false;
+  btn.textContent = ko ? 'Réessayer les échecs' : 'Terminé';
+  if (!ko) { viderSelectionRelance(); }
+}
+
+function fermerRelances() {
+  document.getElementById('overlay-relances').classList.remove('on');
+}
+
+// Meme principe que persister : si le classement d'un message n'est pas
+// enregistre, il reapparaitra au prochain chargement sans explication.
+async function majReponse(corps, echec) {
+  try {
+    const r = await fetch('/api/reponses', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(corps),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    effacerEchec('mails');
+  } catch (e) {
+    signalerEchec(echec, 'mails');
+  }
+  chargerMails();
+}
+async function confirmerMail(id, type) {
+  await majReponse({ id, action: 'confirmer', type },
+    "Impossible d'enregistrer la confirmation : le launcher ne répond pas. Le message restera à traiter.");
+}
+async function rejeterMail(id) {
+  await majReponse({ id, action: 'rejeter' },
+    "Impossible d'enregistrer le rejet : le launcher ne répond pas. Le message restera à traiter.");
+}
+
+async function lancerAnalyseMails(btn) {
+  btn.disabled = true;
+  const txt = btn.textContent;
+  btn.textContent = 'Terminal ouvert…';
+  // Annoncer « analyse lancée » sans savoir si elle l'a ete ferait attendre
+  // l'utilisateur devant un resultat qui n'arrivera jamais.
+  try {
+    const r = await fetch('/api/lancer', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ script: 'reponses' }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    document.getElementById('mail-maj').textContent =
+      "Analyse lancée dans une fenêtre de terminal. Reviens ici quand elle est terminée.";
+  } catch (e) {
+    document.getElementById('mail-maj').textContent =
+      "L'analyse n'a pas pu être lancée : le launcher ne répond pas. Vérifie qu'il tourne, puis réessaie.";
+  }
+  setTimeout(() => { btn.disabled = false; btn.textContent = txt; }, 3000);
+}
+
+// Pastille visible des le chargement, meme sur l onglet Entretiens
+chargerMails();
+
+charger();
+</script>
+</body>
+</html>

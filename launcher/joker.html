@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APOST : Joker</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071E3'/%3E%3Cpath d='M10 50 L52 32 L10 14 L20 32 Z' fill='%23FFFFFF'/%3E%3Cpath d='M10 50 L30 36' stroke='%230071E3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/vendor/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/fonts.css">
+<link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+<script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
+<link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
+<link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
+<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+:where(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 60px; border-bottom: 1px solid var(--line); background: rgba(251,251,253,.92); position: sticky; top: 0; z-index: 50; }
+.logo { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; }
+.logo em { color: var(--accent); font-style: normal; }
+.page { max-width: 1440px; margin: 0 auto; padding: 28px 24px 60px; }
+h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+h1 em { color: var(--accent); font-style: normal; }
+h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-pill); padding: 9px 18px; font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: background var(--dur) var(--ease), transform 100ms; white-space: nowrap; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-hover); }
+.btn:disabled { opacity: .5; cursor: default; transform: none; }
+.btn-sec { background: var(--surface-2); color: var(--ink); } .btn-sec:hover { background: var(--line); }
+.btn-ghost { background: none; color: var(--accent-fg); padding: 9px 10px; } .btn-ghost:hover { background: var(--accent-soft); }
+.btn-sm { padding: 6px 13px; font-size: 12.5px; }
+.btn-ic { width: 36px; height: 36px; padding: 0; }
+
+input[type=text], textarea, select { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 8px 12px; font-family: var(--sans); font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+textarea { resize: vertical; min-height: 84px; }
+
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+
+.barre { display: flex; gap: 8px; align-items: center; padding: 10px; border-bottom: 1px solid var(--line); }
+.barre input { border-radius: var(--r-pill); padding: 8px 16px; }
+.espace { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .espace { grid-template-columns: 1fr; } }
+
+.ecran-zone { position: relative; background: var(--surface-2); aspect-ratio: 1280 / 800; border-radius: 0 0 var(--r-lg) var(--r-lg); overflow: hidden; }
+#ecran { width: 100%; height: 100%; display: block; cursor: pointer; outline: none; user-select: none; }
+.ecran-zone:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+.ecran-vide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--muted); text-align: center; padding: 24px; }
+.ecran-vide i { font-size: 34px; color: var(--accent); }
+.charge { position: absolute; top: 10px; right: 12px; background: rgba(29,29,31,.75); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: var(--r-pill); }
+.aide { font-size: 12px; color: var(--muted); padding: 8px 14px 12px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+.panneau { padding: 16px; display: flex; flex-direction: column; gap: 12px; max-height: calc(100vh - 120px); position: sticky; top: 76px; }
+.panneau-tete { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.liste { overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.champ { border: 1px solid var(--line); border-radius: var(--r-md); padding: 11px 12px; display: grid; gap: 7px; }
+.champ.fait { border-color: #BFE7CB; background: var(--green-soft); }
+.champ.ko { border-color: #F5C2BE; }
+.champ-tete { display: flex; gap: 9px; align-items: flex-start; }
+.champ-tete input[type=checkbox] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+.champ-tete b { font-weight: 600; font-size: 13.5px; flex: 1; }
+.req { color: var(--red-fg); }
+.puce { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill); background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.puce.cv, .puce.identite { background: var(--accent-soft); color: var(--accent-fg); }
+.puce.memoire { background: var(--purple-soft); color: var(--purple-fg); }
+.puce.redige { background: var(--amber-soft); color: var(--amber-fg); }
+.puce.inconnu, .puce.sensible { background: var(--red-soft); color: var(--red-fg); }
+.note { font-size: 12px; color: var(--muted); }
+.statut-ok { font-size: 12px; color: var(--green-fg); font-weight: 600; }
+.statut-ko { font-size: 12px; color: var(--red-fg); }
+.vide { color: var(--muted); text-align: center; padding: 26px 10px; font-size: 13.5px; }
+.erreur { background: var(--red-soft); color: var(--red-fg); border-radius: var(--r-md); padding: 10px 13px; font-size: 13px; }
+.avert { background: var(--amber-soft); color: var(--amber-fg); border-radius: var(--r-md); padding: 9px 12px; font-size: 12.5px; display: flex; gap: 8px; }
+.modes { display: flex; gap: 4px; background: var(--surface-2); border-radius: var(--r-pill); padding: 3px; }
+.mode { flex: 1; border: none; background: none; border-radius: var(--r-pill); padding: 7px 10px; font: 500 13px var(--sans); color: var(--muted); cursor: pointer; display: inline-flex; gap: 7px; align-items: center; justify-content: center; }
+.mode.on { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); font-weight: 600; }
+.vue { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.actions-agent { display: flex; gap: 10px; align-items: center; }
+.journal { list-style: none; overflow-y: auto; max-height: 52vh; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+.journal li { display: flex; gap: 8px; align-items: flex-start; padding: 6px 9px; border-radius: var(--r-sm); background: var(--surface-2); }
+.journal li i { margin-top: 3px; width: 14px; text-align: center; flex-shrink: 0; }
+.journal li.pensee { background: none; color: var(--muted); font-style: italic; }
+.journal li.action i { color: var(--accent); }
+.journal li.erreur { background: var(--red-soft); color: var(--red-fg); }
+.journal li.pause { background: var(--amber-soft); color: var(--amber-fg); }
+.journal li.fin { background: var(--green-soft); color: var(--green-fg); font-weight: 600; }
+.carte-pause { border: 1px solid #F5D9A8; background: var(--amber-soft); border-radius: var(--r-md); padding: 12px; display: grid; gap: 9px; }
+.carte-pause p { color: var(--amber-fg); font-weight: 500; }
+.carte-pause.envoi { border-color: #BFE7CB; background: var(--green-soft); }
+.carte-pause.envoi p { color: var(--green-fg); }
+.choix { display: flex; flex-wrap: wrap; gap: 6px; }
+.ids { display: grid; gap: 7px; }
+.carte-pause.compte { border-color: #C3CAF4; background: var(--accent-soft); }
+.carte-pause.compte p { color: var(--accent-fg); }
+.comptes summary { cursor: pointer; font-size: 12.5px; color: var(--accent-fg); font-weight: 500; }
+.comptes table { width: 100%; font-size: 12px; margin-top: 8px; border-collapse: collapse; }
+.comptes td { padding: 4px 6px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.pied { display: flex; gap: 8px; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 12px; flex-wrap: wrap; }
+</style>
+<link rel="stylesheet" href="/assets/ui/theme.css?v=1">
+<script src="/assets/ui/don.js?v=3" defer></script>
+</head>
+<body>
+
+<main class="page">
+  <div class="head">
+    <div>
+      <h1>Postule sur n'importe quel site</h1>
+      <p class="sub">Donne un site (ou son nom) et l'offre visée : le Joker trouve l'offre, crée ton compte si besoin, remplit le formulaire, et te demande ton accord avant d'envoyer.</p>
+    </div>
+  </div>
+
+  <div class="espace">
+    <section class="carte">
+      <form class="barre" id="barre">
+        <button type="button" class="btn btn-sec btn-ic" id="b-retour" title="Page précédente" aria-label="Page précédente"><i class="fa-solid fa-arrow-left"></i></button>
+        <button type="button" class="btn btn-sec btn-ic" id="b-recharger" title="Recharger" aria-label="Recharger"><i class="fa-solid fa-rotate-right"></i></button>
+        <input type="text" id="cible" placeholder="Adresse ou nom du site, par exemple « SNCF recrutement »" autocomplete="off">
+        <button type="submit" class="btn btn-primary" id="b-ouvrir">Ouvrir</button>
+        <button type="button" class="btn btn-ghost btn-ic" id="b-fermer" title="Fermer le navigateur" aria-label="Fermer le navigateur"><i class="fa-solid fa-power-off"></i></button>
+      </form>
+      <div class="ecran-zone">
+        <img id="ecran" alt="Aperçu du site ouvert" tabindex="0" hidden>
+        <div class="ecran-vide" id="ecran-vide"><i class="fa-regular fa-window-maximize"></i><div><b>Aucun site ouvert</b><br>Tape une adresse ou un nom au-dessus.</div></div>
+        <span class="charge" id="charge" hidden><i class="fa-solid fa-spinner fa-spin"></i> <span id="charge-txt">Chargement…</span></span>
+      </div>
+      <div class="aide"><span><i class="fa-solid fa-computer-mouse"></i> Clique dans l'aperçu comme sur un vrai site</span><span><i class="fa-regular fa-keyboard"></i> Puis tape au clavier, Ctrl+V pour coller</span><span><i class="fa-solid fa-arrows-up-down"></i> Molette pour défiler</span></div>
+    </section>
+
+    <section class="carte panneau" aria-label="Le Joker">
+      <div class="modes" role="tablist">
+        <button class="mode on" data-mode="auto" role="tab"><i class="fa-solid fa-robot"></i> Automatique</button>
+        <button class="mode" data-mode="manuel" role="tab"><i class="fa-solid fa-list-check"></i> Champ par champ</button>
+      </div>
+
+      <div id="vue-auto" class="vue">
+        <input type="text" id="objectif" placeholder="Quelle offre ? ex. « Chef de projet SI, Paris » (facultatif)" autocomplete="off">
+        <div class="actions-agent">
+          <button class="btn btn-primary btn-sm" id="b-agent"><i class="fa-solid fa-play"></i> Lancer le Joker</button>
+          <span class="note" id="agent-etat">Il cherche l'offre, crée le compte si besoin, remplit, et te demande avant d'envoyer.</span>
+        </div>
+        <div id="pause"></div>
+        <ol class="journal" id="journal"></ol>
+        <details class="comptes" id="comptes"><summary><i class="fa-solid fa-key"></i> Comptes créés par le Joker</summary><div id="comptes-liste" class="note">Aucun pour l'instant.</div></details>
+      </div>
+
+      <div id="vue-manuel" class="vue" hidden>
+        <div class="panneau-tete">
+          <span class="note">Je lis le formulaire affiché et propose chaque réponse.</span>
+          <button class="btn btn-sec btn-sm" id="b-lire" disabled><i class="fa-solid fa-magnifying-glass"></i> Lire le formulaire</button>
+        </div>
+        <div id="info"></div>
+        <div class="liste" id="liste"><div class="vide">Ouvre la page du formulaire de candidature, puis « Lire le formulaire ».</div></div>
+        <div class="pied" id="pied" hidden>
+          <span class="note" id="compte"></span>
+          <button class="btn btn-primary btn-sm" id="b-remplir"><i class="fa-solid fa-check"></i> Valider et remplir</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+'use strict';
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const SOURCES = { cv: 'ton CV', identite: 'ton identité', memoire: 'déjà validé', redige: 'rédigé par l\'IA, relis', inconnu: 'à compléter' };
+const J = { ouvert: false, largeur: 1280, hauteur: 800, champs: [], etats: {}, rapideJusqua: 0, occupe: false };
+
+async function api(chemin, corps) {
+  const r = await fetch('/api/joker/' + chemin, corps === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(d.erreur || ('Le serveur a répondu ' + r.status));
+  return d;
+}
+function chargement(txt) {
+  $('charge').hidden = !txt;
+  if (txt) $('charge-txt').textContent = txt;
+}
+function setOuvert(o) {
+  J.ouvert = o;
+  $('ecran').hidden = !o; $('ecran-vide').hidden = o;
+  $('b-lire').disabled = !o;
+}
+const accelerer = () => { J.rapideJusqua = Date.now() + 4000; };
+
+// ── Aperçu : une capture du navigateur, rafraîchie en boucle ──
+let _image = null;
+async function boucle() {
+  for (;;) {
+    if (J.ouvert && !document.hidden) {
+      try {
+        const r = await fetch('/api/joker/ecran', { cache: 'no-store' });
+        if (r.status === 200) {
+          const b = await r.blob();
+          const u = URL.createObjectURL(b);
+          $('ecran').src = u;
+          if (_image) URL.revokeObjectURL(_image);
+          _image = u;
+          const adr = decodeURIComponent(r.headers.get('X-Url') || '');
+          if (adr && document.activeElement !== $('cible')) $('cible').value = adr;
+        } else if (r.status === 204) setOuvert(false);
+      } catch (e) { /* le serveur redémarre */ }
+    }
+    await new Promise((ok) => setTimeout(ok, Date.now() < J.rapideJusqua ? 250 : 1000));
+  }
+}
+
+async function agir(a) {
+  accelerer();
+  try { await api('action', a); } catch (e) { info(e.message, true); }
+  accelerer();
+}
+function info(msg, erreur) {
+  $('info').innerHTML = msg ? '<div class="' + (erreur ? 'erreur' : 'avert') + '">' + esc(msg) + '</div>' : '';
+}
+
+$('barre').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const cible = $('cible').value.trim();
+  if (!cible) return;
+  chargement(/^https?:|\.\w{2,}/.test(cible) ? 'Ouverture…' : 'Je cherche le site…');
+  info('');
+  try {
+    await api('ouvrir', { cible });
+    setOuvert(true); J.champs = []; J.etats = {}; dessinerChamps();
+    $('ecran').focus();
+  } catch (err) { info(err.message, true); }
+  chargement('');
+  accelerer();
+});
+$('b-retour').onclick = () => agir({ type: 'retour' });
+$('b-recharger').onclick = () => agir({ type: 'recharger' });
+$('b-fermer').onclick = async () => { try { await api('fermer', {}); } catch (e) {} setOuvert(false); J.champs = []; dessinerChamps(); };
+
+// Souris et clavier transmis au navigateur, à l'échelle de la capture.
+const ecran = $('ecran');
+const coords = (e) => { const r = ecran.getBoundingClientRect(); return { x: Math.round((e.clientX - r.left) / r.width * J.largeur), y: Math.round((e.clientY - r.top) / r.height * J.hauteur) }; };
+ecran.addEventListener('mousedown', (e) => { e.preventDefault(); ecran.focus(); });
+ecran.addEventListener('click', (e) => { const c = coords(e); agir({ type: 'clic', x: c.x, y: c.y }); });
+let _defil = 0, _defilT = null, _defilPos = null;
+ecran.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  _defil += e.deltaY; _defilPos = coords(e);
+  clearTimeout(_defilT);
+  _defilT = setTimeout(() => { const dy = _defil; _defil = 0; agir({ type: 'defiler', dy, x: _defilPos.x, y: _defilPos.y }); }, 90);
+}, { passive: false });
+let _tampon = '', _tamponT = null;
+const viderTampon = () => { clearTimeout(_tamponT); if (_tampon) { const t = _tampon; _tampon = ''; return agir({ type: 'texte', texte: t }); } };
+const SPECIALES = ['Enter', 'Backspace', 'Delete', 'Tab', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'];
+ecran.addEventListener('keydown', async (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') return; // géré par « paste »
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key.length === 1) {
+    e.preventDefault();
+    _tampon += e.key; clearTimeout(_tamponT); _tamponT = setTimeout(viderTampon, 120);
+  } else if (SPECIALES.includes(e.key)) {
+    e.preventDefault();
+    await viderTampon();
+    agir({ type: 'touche', touche: e.key === 'Tab' && e.shiftKey ? 'Shift+Tab' : e.key });
+  }
+});
+ecran.addEventListener('paste', (e) => { e.preventDefault(); const t = (e.clipboardData && e.clipboardData.getData('text')) || ''; if (t) { viderTampon(); agir({ type: 'texte', texte: t }); } });
+
+// ── Propositions ──
+$('b-lire').onclick = async () => {
+  if (J.occupe) return;
+  J.occupe = true; $('b-lire').disabled = true;
+  $('liste').innerHTML = '<div class="vide"><i class="fa-solid fa-spinner fa-spin"></i> Je lis le formulaire et prépare les réponses…</div>';
+  $('pied').hidden = true; info('');
+  try {
+    const d = await api('analyser', {});
+    J.champs = d.champs || []; J.etats = {};
+    J.champs.forEach((c) => { J.etats[c.id] = { coche: !!c.proposition && c.proposition !== c.valeur, valeur: c.proposition || '' }; });
+    if (d.erreurIA) info('L\'IA n\'a pas répondu (' + d.erreurIA + ') : seules les réponses déjà validées sont proposées.', true);
+    else if (!J.champs.length) info('Aucun champ à remplir sur cette page. Va jusqu\'au formulaire (bouton « Postuler »), puis relis.');
+  } catch (e) { info(e.message, true); J.champs = []; }
+  J.occupe = false; $('b-lire').disabled = !J.ouvert;
+  dessinerChamps();
+};
+
+function controle(c, e) {
+  const dis = c.sensible || c.accord ? ' disabled' : '';
+  if (c.type === 'file') return c.proposition ? '<div class="note"><i class="fa-solid fa-paperclip"></i> ' + esc(c.note) + '</div>' : '';
+  if (c.type === 'checkbox') return '<select data-v="' + c.id + '"' + dis + '><option value=""' + (!e.valeur ? ' selected' : '') + '>Ne pas toucher</option><option value="oui"' + (e.valeur === 'oui' ? ' selected' : '') + '>Cocher</option><option value="non"' + (e.valeur === 'non' ? ' selected' : '') + '>Décocher</option></select>';
+  if (c.options) return '<select data-v="' + c.id + '"' + dis + '><option value="">Choisir…</option>' + c.options.map((o) => '<option' + (o === e.valeur ? ' selected' : '') + '>' + esc(o) + '</option>').join('') + '</select>';
+  if (c.type === 'textarea' || e.valeur.length > 90) return '<textarea data-v="' + c.id + '"' + dis + '>' + esc(e.valeur) + '</textarea>';
+  return '<input type="text" data-v="' + c.id + '" value="' + esc(e.valeur) + '"' + dis + '>';
+}
+function dessinerChamps() {
+  if (!J.champs.length) {
+    if (!$('liste').querySelector('.fa-spinner')) $('liste').innerHTML = '<div class="vide">' + (J.ouvert ? 'Va jusqu\'au formulaire de candidature, puis « Lire le formulaire ».' : 'Ouvre la page du formulaire de candidature, puis « Lire le formulaire ».') + '</div>';
+    $('pied').hidden = true;
+    return;
+  }
+  $('liste').innerHTML = J.champs.map((c) => {
+    const e = J.etats[c.id];
+    const src = c.sensible ? '<span class="puce sensible"><i class="fa-solid fa-lock"></i> à toi</span>' : c.accord ? '<span class="puce sensible">ton accord</span>' : '<span class="puce ' + esc(c.source || 'inconnu') + '">' + esc(SOURCES[c.source] || 'à compléter') + '</span>';
+    const verrou = c.sensible || c.accord;
+    return '<div class="champ' + (e.fait ? ' fait' : '') + (e.erreur ? ' ko' : '') + '">'
+      + '<div class="champ-tete"><input type="checkbox" data-c="' + c.id + '"' + (e.coche ? ' checked' : '') + (verrou ? ' disabled' : '') + ' aria-label="Remplir ce champ"><b>' + esc(c.label || '(sans libellé)') + (c.requis ? ' <span class="req">*</span>' : '') + '</b>' + src + '</div>'
+      + controle(c, e)
+      + (c.valeur && c.type !== 'checkbox' ? '<div class="note">Déjà dans le formulaire : ' + esc(c.valeur.slice(0, 80)) + '</div>' : '')
+      + (c.note && c.type !== 'file' ? '<div class="note">' + esc(c.note) + '</div>' : '')
+      + (e.fait ? '<div class="statut-ok"><i class="fa-solid fa-check"></i> Rempli</div>' : '') + (e.erreur ? '<div class="statut-ko">' + esc(e.erreur) + '</div>' : '')
+      + '</div>';
+  }).join('');
+  majCompte();
+}
+function majCompte() {
+  const n = J.champs.filter((c) => J.etats[c.id].coche).length;
+  $('pied').hidden = false;
+  $('compte').textContent = n + ' champ(s) coché(s) sur ' + J.champs.length;
+  $('b-remplir').disabled = !n || J.occupe;
+}
+$('liste').addEventListener('input', (ev) => {
+  const id = ev.target.dataset.v;
+  if (id) { J.etats[id].valeur = ev.target.value; J.etats[id].coche = ev.target.value !== ''; const cb = document.querySelector('[data-c="' + id + '"]'); if (cb) cb.checked = J.etats[id].coche; majCompte(); }
+});
+$('liste').addEventListener('change', (ev) => {
+  const id = ev.target.dataset.c;
+  if (id) { J.etats[id].coche = ev.target.checked; majCompte(); }
+});
+$('b-remplir').onclick = async () => {
+  const choisis = J.champs.filter((c) => J.etats[c.id].coche).map((c) => ({ id: c.id, valeur: J.etats[c.id].valeur }));
+  if (!choisis.length) return;
+  J.occupe = true; $('b-remplir').disabled = true; chargement('Remplissage…');
+  try {
+    const d = await api('remplir', { champs: choisis });
+    let ko = 0;
+    d.resultats.forEach((r) => { const e = J.etats[r.id]; if (!e) return; e.fait = r.ok; e.erreur = r.ok ? '' : r.erreur; if (r.ok) e.coche = false; else ko++; });
+    info(ko ? ko + ' champ(s) n\'ont pas pu être remplis : complète-les dans l\'aperçu.' : 'C\'est rempli. Vérifie dans l\'aperçu, complète ce qui reste, puis clique toi-même sur Envoyer.', !!ko);
+  } catch (e) { info(e.message, true); }
+  J.occupe = false; chargement(''); accelerer();
+  dessinerChamps();
+};
+
+// ── Mode automatique : l'agent ──
+document.querySelectorAll('.mode').forEach((b) => b.onclick = () => {
+  document.querySelectorAll('.mode').forEach((x) => x.classList.toggle('on', x === b));
+  $('vue-auto').hidden = b.dataset.mode !== 'auto';
+  $('vue-manuel').hidden = b.dataset.mode !== 'manuel';
+});
+const IC_JOURNAL = { info: 'fa-solid fa-circle-info', pensee: 'fa-regular fa-lightbulb', action: 'fa-solid fa-arrow-pointer', erreur: 'fa-solid fa-triangle-exclamation', pause: 'fa-solid fa-hand', fin: 'fa-solid fa-flag-checkered' };
+let _agent = { actif: false, journal: [] }, _nbJournal = -1, _pauseVue = '';
+function dessinerAgent(a) {
+  _agent = a;
+  $('b-agent').innerHTML = a.actif ? '<i class="fa-solid fa-stop"></i> Arrêter' : '<i class="fa-solid fa-play"></i> Lancer le Joker';
+  $('b-agent').className = 'btn btn-sm ' + (a.actif ? 'btn-sec' : 'btn-primary');
+  $('agent-etat').textContent = a.actif ? (a.pause ? 'En pause : il attend ta réponse.' : 'Étape ' + a.etape + ' : je travaille…') : 'Il cherche l\'offre, crée le compte si besoin, remplit, et te demande avant d\'envoyer.';
+  if (a.journal.length !== _nbJournal) {
+    _nbJournal = a.journal.length;
+    const j = $('journal');
+    j.innerHTML = a.journal.map((l) => '<li class="' + esc(l.type) + '"><i class="' + (IC_JOURNAL[l.type] || IC_JOURNAL.info) + '"></i><span>' + esc(l.texte) + '</span></li>').join('');
+    j.scrollTop = j.scrollHeight;
+  }
+  // La carte de pause n'est redessinée que si elle change : on y tape une réponse.
+  const cle = a.pause ? a.pause.type + a.pause.message : '';
+  if (cle === _pauseVue) return;
+  _pauseVue = cle;
+  if (!a.pause) { $('pause').innerHTML = ''; return; }
+  const p = a.pause;
+  $('pause').innerHTML = '<div class="carte-pause ' + esc(p.type) + '"><p>' + esc(p.message) + '</p>'
+    + (p.type === 'compte' ? '<div class="choix">'
+        + '<button class="btn btn-primary btn-sm" data-cont="creer">Non, crée-le</button>'
+        + '<button class="btn btn-sec btn-sm" data-ouvre="ids">Oui, voici mes identifiants</button>'
+        + '<button class="btn btn-sec btn-sm" data-cont="manuel">Oui, je me connecte moi-même</button>'
+        + '<button class="btn btn-ghost btn-sm" data-cont="inconnu">Je ne sais pas</button></div>'
+        + '<div id="ids" class="ids" hidden><input type="text" id="id-email" placeholder="E-mail du compte" autocomplete="off"><input type="password" id="id-mdp" placeholder="Mot de passe" autocomplete="new-password"><button class="btn btn-primary btn-sm" data-cont="identifiants">Utiliser ce compte</button><span class="note">Gardé seulement sur ton ordinateur.</span></div>'
+      : p.type === 'question' ? (p.choix && p.choix.length ? '<div class="choix">' + p.choix.map((c) => '<button class="btn btn-sec btn-sm" data-cont="' + esc(c) + '">' + esc(c) + '</button>').join('') + '</div>' : '')
+        + '<textarea id="reponse" placeholder="' + (p.choix && p.choix.length ? 'Ou écris ta réponse…' : 'Ta réponse…') + '" style="min-height:60px"></textarea><div class="actions-agent"><button class="btn btn-primary btn-sm" data-cont="repondre">Répondre</button><button class="btn btn-ghost btn-sm" data-cont="">Je l\'ai fait dans l\'aperçu</button></div>'
+      : p.type === 'envoi' ? '<div class="actions-agent"><button class="btn btn-primary btn-sm" data-cont="__envoyer__"><i class="fa-solid fa-paper-plane"></i> Envoyer la candidature</button><button class="btn btn-ghost btn-sm" data-cont="stop">Je vérifie d\'abord</button></div>'
+      : '<div class="actions-agent"><button class="btn btn-primary btn-sm" data-cont="">Continuer</button></div>')
+    + '</div>';
+}
+$('pause').addEventListener('click', async (e) => {
+  const o = e.target.closest('[data-ouvre]');
+  if (o) { $(o.dataset.ouvre).hidden = false; $('id-email').focus(); return; }
+  const b = e.target.closest('[data-cont]');
+  if (!b) return;
+  let reponse = b.dataset.cont, identifiants;
+  if (reponse === 'stop') { try { dessinerAgent(await api('agent/arreter', {})); } catch (err) {} return; }
+  if (reponse === 'repondre') { reponse = ($('reponse') || {}).value || ''; if (!reponse.trim()) return; }
+  if (reponse === 'identifiants') { identifiants = { email: $('id-email').value.trim(), motDePasse: $('id-mdp').value }; if (!identifiants.email || !identifiants.motDePasse) return; }
+  b.disabled = true;
+  try { _pauseVue = '-'; dessinerAgent(await api('agent/continuer', { reponse, identifiants })); } catch (err) { b.disabled = false; $('agent-etat').textContent = err.message; }
+  accelerer();
+});
+$('b-agent').onclick = async () => {
+  try {
+    if (_agent.actif) { dessinerAgent(await api('agent/arreter', {})); return; }
+    // Un nom ou une adresse tapé sans « Ouvrir » : on ouvre d'abord.
+    if (!J.ouvert) {
+      const cible = $('cible').value.trim();
+      if (!cible) { $('cible').focus(); return; }
+      chargement('Ouverture…');
+      await api('ouvrir', { cible }); setOuvert(true);
+      chargement('');
+    }
+    dessinerAgent(await api('agent/lancer', { objectif: $('objectif').value.trim() }));
+    accelerer();
+  } catch (e) { chargement(''); $('agent-etat').textContent = e.message; }
+};
+async function suivreAgent() {
+  for (;;) {
+    if (!document.hidden) { try { const a = await api('agent'); dessinerAgent(a); if (a.actif) accelerer(); } catch (e) {} }
+    await new Promise((ok) => setTimeout(ok, _agent.actif ? 1000 : 3000));
+  }
+}
+$('comptes').addEventListener('toggle', async () => {
+  if (!$('comptes').open) return;
+  try {
+    const d = await api('comptes');
+    $('comptes-liste').innerHTML = d.comptes.length ? '<table>' + d.comptes.map((c) => '<tr><td><b>' + esc(c.site) + '</b></td><td>' + esc(c.email) + '</td><td><code>' + esc(c.motDePasse) + '</code></td></tr>').join('') + '</table>' : 'Aucun pour l\'instant.';
+  } catch (e) { $('comptes-liste').textContent = e.message; }
+});
+
+// ── Démarrage : reprend la session déjà ouverte ──
+(async () => {
+  try { const d = await api('etat'); J.largeur = d.largeur; J.hauteur = d.hauteur; setOuvert(d.ouvert); if (d.url) $('cible').value = d.url; } catch (e) {}
+  boucle();
+  suivreAgent();
+})();
+</script>
+</body>
+</html>

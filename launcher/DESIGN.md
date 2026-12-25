@@ -1,0 +1,44 @@
+# APOST : design system
+
+Un mélange voulu par l'utilisateur (25/12/2026) : le **socle clair d'origine** (blanc, bleu,
+Inter, pastilles rondes, cartes douces) et **une idée** du « Bureau de poste » : postuler,
+c'est poster. Une version tout en jaune a été jugée trop éloignée du produit : ne pas y revenir.
+
+## Où ça vit
+
+- `assets/ui/theme.css` : **seule source** des couleurs, polices et composants communs,
+  chargée après le `<style>` de chaque page. Pas de `:root` dans les pages.
+- `assets/ui/fonts.css` : Inter (dépendance npm) et Archivo (`fonts/`, licence OFL).
+- `assets/ui/don.js` + `don.webp` : fenêtre « Un petit café ? », à chaque lancement.
+  L'image est une image de synthèse, aucune personne réelle.
+- `launcher-ui.js` : mise en page de l'accueil. `profil-panel.js` : panneau « Mon profil ».
+- `scripts/Generation_CR.js` : le rapport est autonome, il recopie les tokens.
+
+## Couleurs
+
+| Token | Valeur | Rôle |
+|---|---|---|
+| `--accent` | `#0071E3` | action principale, sélection, liens, focus |
+| `--accent-soft` | `#EAF3FF` | fond d'un élément sélectionné, bouton « Lancer » |
+| `--ink` / `--muted` | `#1D1D1F` / `#5D6068` | texte |
+| `--bg` / `--surface` | `#F6F8FC` / `#FFFFFF` | fond / cartes |
+| `--jaune` | `#FFCE1F` | le grand timbre ; version pâle pour le café. Rien d'autre |
+
+Chaque plateforme garde sa couleur (`--hue`), sur son timbre uniquement.
+
+## Fenêtres noires
+
+Tout passe par `config/cli.js` (couleurs, en-tête, lignes, étapes, fiche de fin) : pas de
+`console.log` coloré dans un robot, seulement `log`, `logOk`, `logWarn`, `logErr`, `logTitre`.
+L’écran montre l’utile, `log/` garde tout. Signes admis : `√ × ! ·`. Aperçu hors terminal : `APOST_TTY=1`.
+
+## Règles
+
+- Inter pour lire ; Archivo élargi pour la marque et les h1 seulement.
+- Ce qui vient de la poste : le pli de l'accueil (liseré, timbre, cachet daté du dernier
+  envoi), la dentelure des pictogrammes, le score en cachet, un liseré de 5 px en haut des pages.
+- L'accueil et « Mon profil » ne défilent pas (vérifié de 1536×730 à 1920×1080). Le profil
+  ouvre une rubrique à la fois et se resserre par paliers.
+- Pas de titre bicolore, pas de capitales espacées, pas de dégradé décoratif.
+- Tout mouvement s'arrête avec `prefers-reduced-motion`.
+- Emoji fonctionnels des Utilitaires (🔴 🟡 🟢 ⭐) : lus par le code, ne pas y toucher.

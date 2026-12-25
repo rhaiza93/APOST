@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APOST : Mes candidatures</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071E3'/%3E%3Cpath d='M10 50 L52 32 L10 14 L20 32 Z' fill='%23FFFFFF'/%3E%3Cpath d='M10 50 L30 36' stroke='%230071E3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/vendor/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/fonts.css">
+<link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+<link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
+<link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
+<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<!-- Non differe : le script inline en bas de page s'en sert des le premier rendu. -->
+<script src="/assets/ui/badges-employeur.js?v=3"></script>
+<script src="/assets/ui/region-offre.js?v=1"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+:where(a, button, input, summary, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 980px; border: 3px solid var(--bg); }
+::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+
+/* ── Barre du haut ── */
+.topbar {
+  display: flex; align-items: center; gap: 10px; padding: 0 28px; height: 60px;
+  border-bottom: 1px solid var(--line); background: rgba(251,251,253,.92);
+  position: sticky; top: 0; z-index: 50;
+}
+.topbar i { color: var(--accent); font-size: 15px; }
+.topbar span { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.topbar em { color: var(--accent); font-style: normal; }
+
+.page { max-width: 940px; margin: 0 auto; padding: 40px 28px 96px; }
+
+/* ── Titre ── */
+.tete { margin-bottom: 24px; }
+h1 { font-size: 32px; font-weight: 700; letter-spacing: -0.022em; line-height: 1.06; }
+h1 em { color: var(--accent); font-style: normal; }
+.sous { color: var(--muted); margin-top: 8px; max-width: 62ch; }
+
+/* ── Bandeau de chiffres ── */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 26px; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  padding: 15px 17px; box-shadow: var(--shadow-sm);
+}
+/* Une seule tuile porte une action restante : c'est la seule qui s'accentue. */
+.stat.agir { border-color: rgba(42,53,201,.32); background: var(--accent-soft); }
+.stat-n { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat.agir .stat-n { color: var(--accent-fg); }
+/* Un score n'est pas un decompte : le « /100 » evite de lire 89 comme 89
+   candidatures, a cote de deux tuiles qui, elles, comptent des offres. */
+.stat-u { font-size: 14px; font-weight: 600; letter-spacing: 0; color: var(--muted-2); }
+.stat-l { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+.stat.agir .stat-l { color: var(--accent-fg); }
+
+/* La derniere tuile porte un instant, pas une quantite. Elle etait forcee dans
+   le gabarit des trois autres : corps reduit et padding-top pour faire semblant
+   de poser sa date sur la meme ligne de base que les gros chiffres. Elle prend
+   sa propre forme, legende d'abord, et n'a plus rien a simuler. */
+.stat.moment { display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.stat.moment .stat-l { margin-top: 0; }
+.stat-v { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+
+/* ── Onglets + recherche ── */
+.barre {
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+  flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 22px;
+}
+.tabs { display: flex; gap: 24px; }
+.tab {
+  background: none; border: none; cursor: pointer; font-family: inherit; font-size: 14px; font-weight: 500;
+  color: var(--muted); padding: 10px 0 13px; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  display: flex; align-items: center; gap: 8px; transition: color var(--dur) var(--ease);
+}
+.tab:hover { color: var(--ink); }
+.tab.on { color: var(--accent-fg); border-bottom-color: var(--accent); font-weight: 600; }
+.tab-n {
+  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: var(--r-pill);
+  background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.tab.on .tab-n { background: var(--accent-soft); color: var(--accent-fg); }
+
+.rech { position: relative; margin-bottom: 9px; }
+.rech i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-2); font-size: 12px; pointer-events: none; }
+.rech input {
+  font-family: inherit; font-size: 13px; color: var(--ink); width: 240px;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 8px 12px 8px 32px; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.rech input::placeholder { color: var(--muted-2); }
+.rech input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+
+/* ── Cartes ── */
+.liste { display: flex; flex-direction: column; gap: 11px; }
+@keyframes monte { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.carte {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 19px 21px; box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+/* L'entree en cascade ne joue qu'a l'arrivee sur une liste, jamais pendant
+   qu'on la filtre : la page se redessine a CHAQUE frappe dans la recherche, et
+   rejouer 420 ms de cascade sur deux cents cartes transformait un filtrage en
+   clignotement. L'etat par defaut est donc visible, et c'est la classe posee
+   par afficher() qui anime. */
+.liste.entre > .carte { opacity: 0; animation: monte .42s var(--ease) forwards; }
+.carte:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+/* Le tampon se pose DANS la carte : il lui faut un repere. */
+.carte { position: relative; }
+.liste.entre > .carte:nth-child(1) { animation-delay: 0ms; }
+.liste.entre > .carte:nth-child(2) { animation-delay: 35ms; }
+.liste.entre > .carte:nth-child(3) { animation-delay: 70ms; }
+.liste.entre > .carte:nth-child(4) { animation-delay: 105ms; }
+.liste.entre > .carte:nth-child(5) { animation-delay: 140ms; }
+.liste.entre > .carte:nth-child(6) { animation-delay: 175ms; }
+.liste.entre > .carte:nth-child(n+7) { animation-delay: 200ms; }
+
+.c-tete { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+.c-id { min-width: 0; }
+/* L'intitule est ce qu'on lit en premier en parcourant la liste : il gagne le
+   point de taille que l'anneau de score lui prenait. */
+.c-titre { font-size: 17px; font-weight: 600; letter-spacing: -0.016em; line-height: 1.28; }
+.c-emp {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px 9px;
+  color: var(--muted); font-size: 13px; margin-top: 4px;
+}
+.c-nom { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Ni puce ni pastille : l'etat n'est pas une donnee de plus a comparer, c'est
+   la reponse a « ou en est cette offre ». Il se signale par la couleur et le
+   poids, sans boite qui le mettrait au meme rang que la ville. */
+.etat { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.etat i { font-size: 10px; }
+.etat.ok { color: var(--green-fg); }
+.etat.att { color: var(--amber-fg); }
+/* « A verifier » : un envoi peut-etre parti, peut-etre pas. Le rouge le
+   distingue du simple travail en attente, sans crier. */
+.etat.dout { color: var(--red-fg); }
+.c-nom + .etat::before {
+  content: ''; width: 3px; height: 3px; border-radius: 50%;
+  background: var(--line-strong); margin-right: 3px;
+}
+
+/* Le score est une donnee, pas un ornement : l'anneau code la tranche, le
+   chiffre reste lisible en variante -fg. */
+/* L'anneau reste la seule forme coloree de l'entete : il informe sans avoir a
+   crier. Reduit d'un cran, il laisse l'intitule mener la lecture. */
+.score {
+  flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  border: 1.5px solid var(--green); color: var(--green-fg); background: var(--green-soft);
+}
+.score.moyen { border-color: var(--amber); color: var(--amber-fg); background: var(--amber-soft); }
+.score.bas { border-color: var(--line-strong); color: var(--muted); background: var(--surface-2); }
+
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 13px; }
+/* Le script de badges pose son propre margin-top sur .bdgs ; ici les pastilles
+   sont des enfants directs de la bande et n'en ont plus besoin. */
+.meta .bdg { margin: 0; }
+.chip {
+  font-size: 11.5px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line);
+  padding: 4px 10px; border-radius: var(--r-pill); display: inline-flex; align-items: center; gap: 6px;
+}
+.chip i { font-size: 10px; color: var(--muted-2); }
+
+/* ── Tampon d'anciennete ──
+   Une candidature partie il y a plus d'un mois sans retour, c'est une piste
+   qui a refroidi. La date figure deja dans la bande meta, mais elle s'y lit
+   par ligne, au meme poids que la ville ou le TJM. Le tampon, lui, se voit en
+   survolant la liste : c'est tout l'interet d'un tampon.
+   Encre penchee, mono, double filet : le vocabulaire du coup de tampon a la
+   main. L'opacite l'empeche de rivaliser avec le score, qui reste la donnee
+   principale de la carte. pointer-events:none, sinon il masquerait un bouton
+   place dessous sur une carte courte. */
+.tampon {
+  position: absolute; right: 20px; bottom: 17px; pointer-events: none;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px; font-weight: 700;
+  letter-spacing: .09em; text-transform: uppercase; white-space: nowrap;
+  color: var(--red-fg); background: var(--red-soft);
+  border: 2px solid currentColor; border-radius: 6px; padding: 4px 9px;
+  box-shadow: inset 0 0 0 1px rgba(196,41,29,.2);
+  transform: rotate(-7deg); opacity: .78;
+}
+.tampon i { font-size: 10px; }
+/* Sous 720 px, la rangee d'actions occupe toute la largeur : le tampon
+   repasse dans le flux plutot que de se poser dessus. */
+@media (max-width: 720px) {
+  .tampon {
+    position: static; transform: rotate(-3deg);
+    margin: 13px 0 0 auto; align-self: flex-end;
+  }
+  .carte { display: flex; flex-direction: column; }
+}
+
+.justif { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.62; max-width: 72ch; }
+
+.plus { margin-top: 14px; }
+.plus > summary {
+  list-style: none; cursor: pointer; font-size: 13px; font-weight: 500; color: var(--accent-fg);
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.plus > summary::-webkit-details-marker { display: none; }
+.plus > summary::before {
+  content: '\f054'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 9px;
+  transition: transform var(--dur) var(--ease);
+}
+.plus[open] > summary::before { transform: rotate(90deg); }
+.lettre {
+  margin-top: 11px; padding: 16px 18px; background: var(--surface-2); border-radius: var(--r-md);
+  font-size: 13px; line-height: 1.75; color: var(--ink); white-space: pre-wrap;
+  max-width: 72ch; max-height: 330px; overflow-y: auto;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 18px; }
+.btn {
+  font-size: 12.5px; font-weight: 500; cursor: pointer; font-family: inherit; text-decoration: none;
+  display: inline-flex; align-items: center; gap: 7px; padding: 8px 15px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  transition: background var(--dur) var(--ease), transform 100ms ease-out;
+}
+.btn:hover { background: var(--line); }
+.btn:active { transform: scale(.97); }
+.btn.bleu { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.bleu:hover { background: var(--accent-hover); }
+.btn i { font-size: 11px; }
+/* « Postulé à la main » : une vraie case, poussée à droite des boutons. */
+.coche {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  font-size: 12.5px; font-weight: 500; color: var(--muted); padding: 8px 4px; user-select: none;
+}
+.coche input { width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--green-fg); }
+.coche:has(input:checked) { color: var(--green-fg); }
+/* Déjà partie : la carte s'efface un peu derrière celles qui restent à faire. */
+.carte.faite { background: var(--surface-2); box-shadow: none; }
+.carte.faite .c-titre { color: var(--muted); }
+
+/* ── États vides ── */
+/* ── Filtres : trois axes, une seule ligne ──
+   Les vingt-huit catégories tenaient sur quatre rangées et mangeaient le quart
+   de l'écran pour un réglage qu'on touche une fois par visite. Chaque axe est
+   maintenant un menu : au repos la commande fait une ligne, et l'écran
+   appartient aux offres. */
+.filtres {
+  position: relative;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  margin: 4px 0 22px;
+}
+.facette { position: relative; }
+.facette-btn {
+  font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 13px; border-radius: var(--r-pill);
+  background: var(--surface); border: 1px solid var(--line-strong); color: var(--muted);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease),
+              background var(--dur) var(--ease);
+}
+.facette-btn:hover:not(:disabled) { color: var(--ink); border-color: var(--ink); }
+.facette-btn:active:not(:disabled) { transform: scale(.97); transition-duration: 100ms; }
+.facette-btn:disabled { color: var(--line-strong); border-color: var(--line); cursor: default; }
+.facette-btn:disabled .fn { color: var(--line-strong); }
+.facette-btn .fl { font-size: 11px; color: var(--muted-2); transition: color var(--dur) var(--ease); }
+.facette-btn .fn {
+  font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted-2);
+  transition: color var(--dur) var(--ease);
+}
+/* Un axe filtré porte sa valeur : le bouton EST l'état, pas une puce de plus. */
+.facette-btn.on { background: var(--ink); border-color: var(--ink); color: #fff; font-weight: 600; }
+.facette-btn.on .fl, .facette-btn.on .fn { color: rgba(255,255,255,.72); }
+.facette-btn.on .fl { font-size: 12px; }
+
+/* Le panneau : liste simple, valeurs à gauche, volumes à droite. */
+.facette-menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 244px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md);
+  box-shadow: var(--shadow-md); padding: 6px; max-height: 336px; overflow-y: auto;
+  animation: menuOuvre 140ms var(--ease);
+}
+@keyframes menuOuvre { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.facette-menu[hidden] { display: none; }
+.fopt {
+  width: 100%; font-family: inherit; font-size: 13px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 10px; border: none; border-radius: var(--r-sm);
+  background: none; color: var(--ink);
+}
+.fopt:hover, .fopt:focus-visible { background: var(--surface-2); }
+.fopt i { font-size: 11px; color: var(--muted-2); width: 14px; text-align: center; flex: 0 0 auto; }
+.fopt .fopt-l { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fopt .fopt-n { font-variant-numeric: tabular-nums; font-size: 12px; color: var(--muted-2); flex: 0 0 auto; }
+.fopt[aria-selected="true"] { color: var(--accent-fg); font-weight: 600; }
+.fopt[aria-selected="true"] i, .fopt[aria-selected="true"] .fopt-n { color: var(--accent-fg); }
+.fopt.tout { color: var(--muted); }
+.fsep { height: 1px; background: var(--line); margin: 6px 4px; }
+
+/* Ce que rien n'a reconnu : discret, mais jamais caché. Sans cette sortie, une
+   offre sans employeur n'apparaît dans aucun axe et disparaît de la vue. */
+.reste-lien {
+  font-family: inherit; font-size: 12.5px; cursor: pointer; margin-left: auto;
+  display: inline-flex; align-items: center; gap: 7px;
+  background: none; border: none; color: var(--muted); padding: 8px 4px;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.reste-lien:hover { color: var(--ink); border-bottom-color: var(--line-strong); }
+.reste-lien.on { color: var(--accent-fg); border-bottom-color: var(--accent); font-weight: 600; }
+.reste-lien i { font-size: 11px; }
+.filtres-vider {
+  font-family: inherit; font-size: 12.5px; cursor: pointer;
+  background: none; border: none; color: var(--muted); padding: 8px 6px;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: color var(--dur) var(--ease);
+}
+.filtres-vider:hover { color: var(--red-fg); }
+.filtres-vider i { font-size: 10px; }
+/* En dessous de 620px, le troisième menu débordait de l'écran et forçait un
+   défilement horizontal de toute la page. Le panneau s'ancre alors sur la barre
+   entière et prend sa largeur : plus de débordement, et une cible plus large
+   pour le pouce. */
+@media (max-width: 620px) {
+  .reste-lien { margin-left: 0; }
+  .facette { position: static; }
+  .facette-menu { left: 0; right: 0; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .facette-menu { animation: none; }
+  .facette-btn:active { transform: none; }
+}
+
+.vide { text-align: center; padding: 72px 24px; color: var(--muted); }
+.vide i { font-size: 26px; color: var(--line-strong); display: block; margin-bottom: 16px; }
+.vide strong { display: block; color: var(--ink); font-size: 15px; font-weight: 600; margin-bottom: 5px; }
+.charge { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 72px 24px; color: var(--muted); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .liste.entre > .carte { opacity: 1; }
+}
+</style>
+<link rel="stylesheet" href="/assets/ui/theme.css?v=1">
+<script src="/assets/ui/don.js?v=3" defer></script>
+</head>
+<body>
+
+<main class="page">
+  <div class="tete">
+    <h1>Mes candidatures</h1>
+    <p class="sous">Ce que le robot a envoyé en ton nom, et les bonnes offres qu'il n'a pas pu traiter lui-même.</p>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="barre">
+    <div class="tabs">
+      <button class="tab" data-vue="envoyees">Envoyées <span class="tab-n" id="n-env">0</span></button>
+      <button class="tab" data-vue="aMain">À postuler à la main <span class="tab-n" id="n-main">0</span></button>
+    </div>
+    <label class="rech">
+      <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+      <input type="search" id="rech" placeholder="Filtrer : poste, entreprise, ville…" autocomplete="off" aria-label="Filtrer les candidatures">
+    </label>
+  </div>
+
+  <div class="filtres" id="filtres"></div>
+
+  <div class="liste" id="liste">
+    <p class="charge"><i class="fa-solid fa-circle-notch fa-spin" aria-hidden="true"></i> Lecture du suivi…</p>
+  </div>
+</main>
+
+<script>
+let DONNEES = { envoyees: [], aMain: [], stats: {} };
+let VUE = location.hash === '#a-la-main' ? 'aMain' : 'envoyees';
+document.querySelector('.tab[data-vue="' + VUE + '"]').classList.add('on');
+let FILTRE = '';
+// Vrai quand le prochain rendu change de LISTE (arrivee, changement d'onglet),
+// faux quand il ne fait que la filtrer.
+let ANIME = true;
+// Les filtres vivent plus bas, avec le contrôle qui les porte (SEL, RESTE_ON).
+
+function ech(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+// « 2026-08-02 17:21 » et « 02/08/2026 17:21 » coexistent dans le suivi selon
+// l'anciennete du robot qui a ecrit la ligne : on les ramene au meme affichage.
+function dateLisible(v) {
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T]?(\d{2}:\d{2})?/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' · ' + m[4] : '');
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s*(\d{2}:\d{2})?/);
+  if (m) return m[1] + '/' + m[2] + '/' + m[3] + (m[4] ? ' · ' + m[4] : '');
+  return s;
+}
+function classeScore(n) { return n >= 85 ? '' : (n >= 70 ? ' moyen' : ' bas'); }
+
+// Les deux ecritures du suivi ramenees a un temps comparable. On construit une
+// date LOCALE, comme Date.now() : passer par Date.UTC decalerait tout d'une
+// heure ou deux et ferait basculer une candidature d'un mois a l'autre pile au
+// moment ou le tampon doit apparaitre.
+function dateVersMs(v) {
+  const s = String(v || '').trim();
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+  if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0)).getTime();
+  m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1], +(m[4] || 0), +(m[5] || 0)).getTime();
+  return NaN;
+}
+
+// Mois de CALENDRIER revolus, pas des tranches de 30 jours : le 31 mars, une
+// candidature du 28 fevrier a bien un mois, et une du 2 mars n'en a pas.
+function moisEcoules(v) {
+  const ms = dateVersMs(v);
+  if (!isFinite(ms)) return 0;
+  const d = new Date(ms), n = new Date();
+  let mois = (n.getFullYear() - d.getFullYear()) * 12 + (n.getMonth() - d.getMonth());
+  if (n.getDate() < d.getDate()) mois--;
+  return Math.max(0, mois);
+}
+
+function joursEcoules(v) {
+  const ms = dateVersMs(v);
+  if (!isFinite(ms)) return NaN;
+  return (Date.now() - ms) / 86400000;
+}
+
+// Le tampon porte l'age reel : « +1 mois » des le premier mois revolu, puis
+// « +2 mois », « +3 mois »… Afficher « +1 mois » sur une candidature de l'an
+// dernier dirait le contraire de ce qu'on veut montrer.
+function tamponHtml(o) {
+  const mois = moisEcoules(o.date);
+  if (mois < 1) return '';
+  return '<div class="tampon" title="Candidature envoyée le ' + ech(dateLisible(o.date))
+    + ' — sans retour depuis, une piste à relancer ou à classer.">'
+    + '<i class="fa-regular fa-hourglass-half" aria-hidden="true"></i>+' + mois + ' mois</div>';
+}
+
+// ── Badges de nature d'employeur ──────────────────────────────────────────
+// Deduits du nom de l'employeur et de l'intitule par /assets/ui/badges-employeur.js.
+// La page reste utilisable si le script n'a pas charge : pas de badge, c'est tout.
+const B = window.APOST_BADGES || null;
+// Les pastilles rejoignent la bande commune : plus de conteneur .bdgs, dont
+// le margin-top creait la seconde rangee.
+function badgesHtml(o) {
+  return B ? B.html(o) : '';
+}
+function badgesDe(o) { return B ? B.cles(o) : []; }
+
+// Region deduite du champ lieu par /assets/ui/region-offre.js. Meme regle que
+// les badges : script absent, pas de filtre region, la page tourne quand meme.
+const RG = window.APOST_REGION || null;
+function regionDe(o) { return RG ? RG.cle(o) : ''; }
+function labelRegion(cle) {
+  if (cle === '_aucune') return 'Lieu non précisé';
+  const r = RG && RG.region(cle);
+  return r ? r.label : '';
+}
+
+function carte(o, envoyee, i) {
+  const chips = [];
+  if (o.source) chips.push('<span class="chip"><i class="fa-solid fa-globe"></i>' + ech(o.source) + '</span>');
+  if (o.date) chips.push('<span class="chip"><i class="fa-solid fa-calendar-day"></i>' + ech(dateLisible(o.date)) + '</span>');
+  if (o.lieu) chips.push('<span class="chip"><i class="fa-solid fa-location-dot"></i>' + ech(o.lieu) + '</span>');
+  if (o.tjm) chips.push('<span class="chip"><i class="fa-solid fa-euro-sign"></i>' + ech(o.tjm) + '</span>');
+
+  // L'etat de la candidature quittait la bande de puces, ou il arrivait en
+  // cinquieme position apres la source, la date, la ville et le TJM. C'est
+  // pourtant la premiere chose qu'on cherche sur une carte. Il remonte sur la
+  // ligne de l'employeur, ou il se lit avec le titre d'un seul regard.
+  // Trois etats, pas deux : « a verifier » n'est pas « a faire ». Dans un cas
+  // rien n'est parti ; dans l'autre quelque chose est peut-etre parti, et c'est
+  // cette incertitude qu'il faut lever. Les confondre ferait refaire des
+  // candidatures deja envoyees.
+  const douteux = /v[eé]rifier|[eé]chec|non confirm/i.test(o.etat || '');
+  const etat = envoyee
+    ? '<span class="etat ok"><i class="fa-solid fa-check" aria-hidden="true"></i>Envoyée</span>'
+    : o.postuleeMain
+    ? '<span class="etat ok"><i class="fa-solid fa-check" aria-hidden="true"></i>Postulée à la main'
+      + (/\d/.test(o.postuleeMain) ? ' le ' + ech(dateLisible(o.postuleeMain).split(' · ')[0]) : '') + '</span>'
+    : (douteux
+        ? '<span class="etat dout"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>À vérifier sur le site</span>'
+        : '<span class="etat att"><i class="fa-solid fa-hand-point-right" aria-hidden="true"></i>À faire à la main</span>');
+
+  return '<article class="carte' + (!envoyee && o.postuleeMain ? ' faite' : '') + '">'
+    + '<div class="c-tete"><div class="c-id"><h2 class="c-titre">' + ech(o.nom) + '</h2>'
+    + '<p class="c-emp">' + (o.employeur ? '<span class="c-nom">' + ech(o.employeur) + '</span>' : '') + etat + '</p>'
+    + '</div><div class="score' + classeScore(o.score) + '" title="Score sur 100 face à ton CV">' + (o.score || '–') + '</div></div>'
+    // Badges et puces avaient la meme geometrie a la puce pres, mais vivaient
+    // sur deux rangees : deux traits de la meme famille, separes pour rien.
+    // Une seule bande, la nature de la boite d'abord (public, defense, grand
+    // groupe…) et les faits bruts ensuite — c'est la nature qui decide si
+    // l'offre vaut le coup, pas la ville.
+    + '<div class="meta">' + badgesHtml(o) + chips.join('') + '</div>'
+    + (o.justification ? '<p class="justif">' + ech(o.justification) + '</p>' : '')
+    + (o.lettre ? '<details class="plus"><summary>Voir la lettre rédigée par l\'IA</summary>'
+        + '<div class="lettre">' + ech(o.lettre) + '</div></details>' : '')
+    + '<div class="actions">'
+      + (/^https?:\/\//i.test(o.lien || '') ? '<a class="btn' + (envoyee ? '' : ' bleu') + '" href="' + ech(o.lien) + '" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ouvrir l\'offre</a>' : '')
+      + (o.lettre ? '<button class="btn" data-i="' + i + '"><i class="fa-regular fa-copy"></i>Copier la lettre</button>' : '')
+      // La coche n'existe que sur l'onglet « à la main » : c'est le seul
+      // endroit ou le robot ne sait pas si la candidature est partie.
+      + (!envoyee && o.lien
+          ? '<label class="coche"><input type="checkbox" data-man="' + i + '"' + (o.postuleeMain ? ' checked' : '') + '>'
+            + 'Postulé à la main</label>'
+          : '')
+    + '</div>'
+    // Uniquement sur les candidatures PARTIES : sur une offre encore a faire,
+    // l'anciennete se traite par le filtre de periode, pas par un tampon qui
+    // ferait croire qu'on a deja postule.
+    + (envoyee ? tamponHtml(o) : '')
+    + '</article>';
+}
+
+function filtrerTexte(items) {
+  if (!FILTRE) return items;
+  const q = FILTRE.toLowerCase();
+  return items.filter(function (o) {
+    // La region s'ajoute au texte cherche : taper « bretagne » trouve aussi
+    // les offres a « Rennes 35000 ».
+    return (o.nom + ' ' + o.employeur + ' ' + o.lieu + ' ' + o.source + ' ' + labelRegion(regionDe(o)))
+      .toLowerCase().indexOf(q) >= 0;
+  });
+}
+// ── Filtres : trois axes qui se combinent ─────────────────────────────────
+// Un menu par famille (qui recrute / secteur / metier), et les trois se
+// cumulent : « Grand groupe » ET « Cybersecurite » repond a une vraie question,
+// une liste de puces exclusives n'y arrivait pas.
+// La periode rejoint les axes de filtre : meme etat, meme bouton, meme menu.
+// Elle ne vient pas des badges mais de la date, d'ou les cas particuliers
+// signales plus bas dans appliquerFiltres et majFiltres.
+const PERIODES = [
+  { cle: '7',   label: '7 derniers jours', icone: 'fa-bolt' },
+  { cle: '30',  label: '30 derniers jours', icone: 'fa-calendar-day' },
+  { cle: '90',  label: '3 derniers mois', icone: 'fa-calendar-days' },
+  { cle: '180', label: '6 derniers mois', icone: 'fa-calendar' },
+];
+// La region suit le meme chemin que la periode : elle vient du lieu, pas des
+// badges. '_aucune' isole les offres dont le lieu ne dit rien.
+const SEL = { periode: '', region: '', nature: '', secteur: '', metier: '' };
+const HORS_BADGES = ['periode', 'region'];
+let RESTE_ON = false;   // les offres qu'aucune categorie ne reconnait
+let MENU_OUVERT = '';
+
+function actifs() {
+  return Object.keys(SEL).filter(function (f) { return SEL[f]; }).length + (RESTE_ON ? 1 : 0);
+}
+function viderFiltres() {
+  // Boucle plutot qu'enumeration : un axe ajoute plus tard serait reste actif
+  // en changeant d'onglet, et la liste serait arrivee filtree sans raison
+  // visible. C'est ce qui a failli arriver a « periode ».
+  Object.keys(SEL).forEach(function (f) { SEL[f] = ''; });
+  RESTE_ON = false;
+}
+
+// L'offre tombe-t-elle dans la fenetre choisie ? Une date illisible passe :
+// mieux vaut montrer une carte de trop que la faire disparaitre en silence.
+function dansPeriode(o) {
+  if (!SEL.periode) return true;
+  const j = joursEcoules(o.date);
+  return !isFinite(j) || j <= Number(SEL.periode);
+}
+function dansRegion(o) {
+  if (!SEL.region) return true;
+  return (regionDe(o) || '_aucune') === SEL.region;
+}
+
+// `saufFamille` sert aux compteurs d'un menu : le chiffre affiche en face d'une
+// categorie est le nombre de cartes qu'un clic donnera VRAIMENT, les autres
+// axes restant appliques. Sans cela, on cliquait sur « Sante 5 » pour tomber
+// sur une liste vide.
+function appliquerFiltres(items, saufFamille) {
+  return items.filter(function (o) {
+    if (saufFamille !== 'periode' && !dansPeriode(o)) return false;
+    if (saufFamille !== 'region' && !dansRegion(o)) return false;
+    const cles = badgesDe(o);
+    if (RESTE_ON && saufFamille !== '_reste' && cles.length) return false;
+    for (const f in SEL) {
+      // Periode et region se jugent sur la date et le lieu, pas sur les cles
+      // de badges : les laisser passer ici les comparerait a une liste de
+      // categories et ne rendrait jamais rien.
+      if (HORS_BADGES.indexOf(f) >= 0) continue;
+      if (!SEL[f] || f === saufFamille) continue;
+      if (cles.indexOf(SEL[f]) < 0) return false;
+    }
+    return true;
+  });
+}
+function filtrer(items) {
+  return appliquerFiltres(filtrerTexte(items), null);
+}
+
+// Le meme habillage que les autres axes, mais construit a part : il doit
+// s'afficher meme quand badges-employeur.js n'a pas charge, sans quoi la
+// barre de filtres disparaitrait entierement et la periode avec elle.
+function facettePeriode(parTexte) {
+  const base = appliquerFiltres(parTexte, 'periode');
+  const compte = {};
+  PERIODES.forEach(function (p) {
+    compte[p.cle] = base.filter(function (o) {
+      const j = joursEcoules(o.date);
+      return !isFinite(j) || j <= Number(p.cle);
+    }).length;
+  });
+
+  const choisie = SEL.periode ? PERIODES.filter(function (p) { return p.cle === SEL.periode; })[0] : null;
+  const ouvert = MENU_OUVERT === 'periode';
+  const options = PERIODES.map(function (p) {
+    const on = SEL.periode === p.cle;
+    return '<button class="fopt" role="option" aria-selected="' + on + '" data-f="periode" data-c="' + p.cle + '"'
+      + ' title="Ne garder que les offres entrées dans le suivi depuis ' + ech(p.label.toLowerCase()) + '.">'
+      + '<i class="fa-solid ' + (on ? 'fa-check' : p.icone) + '" aria-hidden="true"></i>'
+      + '<span class="fopt-l">' + ech(p.label) + '</span>'
+      + '<span class="fopt-n">' + compte[p.cle] + '</span></button>';
+  }).join('');
+
+  return '<div class="facette" data-fam="periode">'
+    + '<button class="facette-btn' + (choisie ? ' on' : '') + '" data-menu="periode"'
+    + ' aria-haspopup="listbox" aria-expanded="' + ouvert + '" aria-controls="menu-periode"'
+    + ' title="Filtre sur la date de repérage dans le suivi : de quoi écarter les offres trop anciennes avant de postuler.">'
+    + (choisie
+        ? '<i class="fa-solid ' + choisie.icone + ' fl" aria-hidden="true"></i><span class="fl">Période</span>' + ech(choisie.label)
+          + '<i class="fa-solid fa-xmark fn" aria-hidden="true"></i>'
+        : 'Période<i class="fa-solid fa-chevron-down fn" aria-hidden="true"></i>')
+    + '</button>'
+    + '<div class="facette-menu" id="menu-periode" role="listbox" aria-label="Période"' + (ouvert ? '' : ' hidden') + '>'
+    + (choisie ? '<button class="fopt tout" data-f="periode" data-c="">'
+        + '<i class="fa-solid fa-list" aria-hidden="true"></i><span class="fopt-l">Toutes</span></button><div class="fsep"></div>' : '')
+    + options + '</div></div>';
+}
+
+// Meme habillage que la periode. Seules les regions presentes dans la vue sont
+// proposees, la plus fournie en tete ; « lieu non precise » ferme la liste,
+// pour que les offres sans lieu restent atteignables.
+function facetteRegion(parTexte) {
+  if (!RG) return '';
+  const base = appliquerFiltres(parTexte, 'region');
+  const compte = {};
+  base.forEach(function (o) {
+    const c = regionDe(o) || '_aucune';
+    compte[c] = (compte[c] || 0) + 1;
+  });
+  const icone = function (c) {
+    return c === 'dist' ? 'fa-house-laptop' : c === 'etr' ? 'fa-earth-europe'
+      : c === '_aucune' ? 'fa-circle-question' : 'fa-location-dot';
+  };
+  const cles = RG.regions.map(function (r) { return r.cle; })
+    .filter(function (c) { return compte[c] || c === SEL.region; })
+    .sort(function (a, b) { return (compte[b] || 0) - (compte[a] || 0); });
+  if (compte._aucune || SEL.region === '_aucune') cles.push('_aucune');
+
+  const choisie = SEL.region;
+  if (!cles.length) {
+    return '<div class="facette"><button class="facette-btn" disabled'
+      + ' title="Aucun lieu lisible dans la sélection actuelle.">'
+      + 'Région<i class="fa-solid fa-chevron-down fn" aria-hidden="true"></i></button></div>';
+  }
+  const ouvert = MENU_OUVERT === 'region';
+  const options = cles.map(function (c) {
+    const on = SEL.region === c;
+    return '<button class="fopt" role="option" aria-selected="' + on + '" data-f="region" data-c="' + c + '"'
+      + (c === '_aucune' ? ' title="Les offres dont le site n\'a donné aucun lieu exploitable."' : '') + '>'
+      + '<i class="fa-solid ' + (on ? 'fa-check' : icone(c)) + '" aria-hidden="true"></i>'
+      + '<span class="fopt-l">' + ech(labelRegion(c)) + '</span>'
+      + '<span class="fopt-n">' + (compte[c] || 0) + '</span></button>';
+  }).join('');
+
+  return '<div class="facette" data-fam="region">'
+    + '<button class="facette-btn' + (choisie ? ' on' : '') + '" data-menu="region"'
+    + ' aria-haspopup="listbox" aria-expanded="' + ouvert + '" aria-controls="menu-region"'
+    + ' title="Région déduite du lieu de l\'offre (ville, code postal, département).">'
+    + (choisie
+        ? '<i class="fa-solid ' + icone(choisie) + ' fl" aria-hidden="true"></i><span class="fl">Région</span>' + ech(labelRegion(choisie))
+          + '<i class="fa-solid fa-xmark fn" aria-hidden="true"></i>'
+        : 'Région<i class="fa-solid fa-chevron-down fn" aria-hidden="true"></i>')
+    + '</button>'
+    + '<div class="facette-menu" id="menu-region" role="listbox" aria-label="Région"' + (ouvert ? '' : ' hidden') + '>'
+    + (choisie ? '<button class="fopt tout" data-f="region" data-c="">'
+        + '<i class="fa-solid fa-list" aria-hidden="true"></i><span class="fopt-l">Toutes</span></button><div class="fsep"></div>' : '')
+    + options + '</div></div>';
+}
+
+function majFiltres() {
+  const cont = document.getElementById('filtres');
+  const parTexte = filtrerTexte(DONNEES[VUE] || []);
+  const htmlPeriode = facettePeriode(parTexte) + facetteRegion(parTexte);
+  if (!B) { cont.innerHTML = htmlPeriode; brancherFiltres(cont); return; }
+
+  const compter = function (saufFamille) {
+    const base = appliquerFiltres(parTexte, saufFamille);
+    const nb = {};
+    let reste = 0;
+    base.forEach(function (o) {
+      const cles = badgesDe(o);
+      if (!cles.length) { reste++; return; }
+      cles.forEach(function (c) { nb[c] = (nb[c] || 0) + 1; });
+    });
+    return { nb: nb, reste: reste };
+  };
+
+  const html = (B.familles || []).map(function (f) {
+    const compte = compter(f.cle).nb;
+    // On garde les categories reellement presentes, plus celle qui est
+    // choisie : sinon un filtre actif disparaitrait sans moyen de le lever.
+    const cats = B.cats
+      .filter(function (c) { return (c.famille || '') === f.cle && (compte[c.cle] || c.cle === SEL[f.cle]); })
+      .sort(function (a, b) { return (compte[b.cle] || 0) - (compte[a.cle] || 0); });
+
+    const choisie = SEL[f.cle] ? B.categorie(SEL[f.cle]) : null;
+    // Un axe sans rien a proposer reste en place, eteint : le faire disparaitre
+    // decalait les deux autres boutons sous le curseur a chaque filtre pose.
+    if (!cats.length && !choisie) {
+      return '<div class="facette"><button class="facette-btn" disabled'
+        + ' title="Aucune valeur de cet axe dans la sélection actuelle.">'
+        + ech(f.label) + '<i class="fa-solid fa-chevron-down fn" aria-hidden="true"></i></button></div>';
+    }
+    const idMenu = 'menu-' + f.cle;
+    const ouvert = MENU_OUVERT === f.cle;
+
+    const options = cats.map(function (c) {
+      const on = SEL[f.cle] === c.cle;
+      return '<button class="fopt" role="option" aria-selected="' + on + '" data-f="' + f.cle + '" data-c="' + c.cle + '" title="' + ech(c.aide) + '">'
+        + '<i class="fa-solid ' + (on ? 'fa-check' : c.icone) + '" aria-hidden="true"></i>'
+        + '<span class="fopt-l">' + ech(c.label) + '</span>'
+        + '<span class="fopt-n">' + (compte[c.cle] || 0) + '</span></button>';
+    }).join('');
+
+    return '<div class="facette" data-fam="' + f.cle + '">'
+      + '<button class="facette-btn' + (choisie ? ' on' : '') + '" data-menu="' + f.cle + '"'
+      + ' aria-haspopup="listbox" aria-expanded="' + ouvert + '" aria-controls="' + idMenu + '">'
+      + (choisie
+          ? '<i class="fa-solid ' + choisie.icone + ' fl" aria-hidden="true"></i><span class="fl">' + ech(f.label) + '</span>' + ech(choisie.label)
+            + '<i class="fa-solid fa-xmark fn" aria-hidden="true"></i>'
+          : ech(f.label) + '<i class="fa-solid fa-chevron-down fn" aria-hidden="true"></i>')
+      + '</button>'
+      + '<div class="facette-menu" id="' + idMenu + '" role="listbox" aria-label="' + ech(f.label) + '"' + (ouvert ? '' : ' hidden') + '>'
+      + (choisie ? '<button class="fopt tout" data-f="' + f.cle + '" data-c="">'
+          + '<i class="fa-solid fa-list" aria-hidden="true"></i><span class="fopt-l">Tous</span></button><div class="fsep"></div>' : '')
+      + options + '</div></div>';
+  }).filter(Boolean).join('');
+
+  const nbReste = compter('_reste').reste;
+  const sortie = (nbReste || RESTE_ON)
+    ? '<button class="reste-lien' + (RESTE_ON ? ' on' : '') + '" data-reste="1"'
+      + ' aria-pressed="' + RESTE_ON + '"'
+      + ' title="Les offres qu\'aucune catégorie ne reconnaît, le plus souvent faute d\'employeur renseigné par le site. Rien ne se perd, tout est ici.">'
+      + '<i class="fa-regular fa-circle-question" aria-hidden="true"></i>'
+      + nbReste + ' non classée' + (nbReste > 1 ? 's' : '') + '</button>'
+    : '';
+  const vider = actifs()
+    ? '<button class="filtres-vider" data-vider="1"><i class="fa-solid fa-xmark" aria-hidden="true"></i>Tout afficher</button>'
+    : '';
+
+  cont.innerHTML = htmlPeriode + html + sortie + vider;
+  brancherFiltres(cont);
+}
+
+// Les ecouteurs sont poses a part : majFiltres a deux sorties (avec et sans
+// badges) et les deux doivent rendre les boutons cliquables.
+function brancherFiltres(cont) {
+  cont.querySelectorAll('[data-menu]').forEach(function (b) {
+    b.addEventListener('click', function (e) {
+      const fam = b.getAttribute('data-menu');
+      // Sur un axe deja filtre, le bouton porte une croix : le clic dessus
+      // enleve le filtre au lieu d'ouvrir le menu.
+      if (SEL[fam] && e.target.classList.contains('fa-xmark')) {
+        SEL[fam] = ''; MENU_OUVERT = ''; afficher(); return;
+      }
+      MENU_OUVERT = MENU_OUVERT === fam ? '' : fam;
+      majFiltres();
+      const ouvert = cont.querySelector('.facette-menu:not([hidden]) .fopt');
+      if (ouvert) ouvert.focus();
+    });
+  });
+  cont.querySelectorAll('[data-c]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const fam = b.getAttribute('data-f');
+      const cle = b.getAttribute('data-c');
+      SEL[fam] = SEL[fam] === cle ? '' : cle;
+      // Une offre non classee n'a aucun axe de badge -- mais elle a une date
+      // et un lieu. Choisir une periode ou une region ne doit donc pas lever
+      // « non classees ».
+      if (SEL[fam] && HORS_BADGES.indexOf(fam) < 0) RESTE_ON = false;
+      MENU_OUVERT = '';
+      afficher();
+    });
+  });
+  const btnReste = cont.querySelector('[data-reste]');
+  if (btnReste) btnReste.addEventListener('click', function () {
+    RESTE_ON = !RESTE_ON;
+    if (RESTE_ON) { SEL.nature = SEL.secteur = SEL.metier = ''; }
+    MENU_OUVERT = '';
+    afficher();
+  });
+  const btnVider = cont.querySelector('[data-vider]');
+  if (btnVider) btnVider.addEventListener('click', function () { viderFiltres(); MENU_OUVERT = ''; afficher(); });
+
+  // Navigation au clavier dans le menu ouvert.
+  cont.querySelectorAll('.facette-menu').forEach(function (m) {
+    m.addEventListener('keydown', function (e) {
+      const opts = [].slice.call(m.querySelectorAll('.fopt'));
+      const i = opts.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const suiv = e.key === 'ArrowDown' ? i + 1 : i - 1;
+        (opts[(suiv + opts.length) % opts.length] || opts[0]).focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        const fam = m.closest('.facette').getAttribute('data-fam');
+        MENU_OUVERT = '';
+        majFiltres();
+        const btn = cont.querySelector('[data-menu="' + fam + '"]');
+        if (btn) btn.focus();
+      }
+    });
+  });
+}
+
+// Un clic ailleurs referme le menu : c'est ce que fait tout menu, et sans cela
+// on se retrouve avec un panneau ouvert par-dessus les cartes.
+document.addEventListener('click', function (e) {
+  if (!MENU_OUVERT) return;
+  // Ouvrir un menu redessine la barre : le bouton qui vient d'etre clique n'est
+  // deja plus dans le document quand cet ecouteur se declenche, et closest() ne
+  // peut plus le rattacher a la barre. Sans cette garde, le menu se refermait
+  // dans la foulee de son ouverture.
+  if (!e.target.isConnected) return;
+  if (e.target.closest('#filtres')) return;
+  MENU_OUVERT = '';
+  majFiltres();
+});
+
+function afficher() {
+  const liste = document.getElementById('liste');
+  const tous = DONNEES[VUE] || [];
+  const items = filtrer(tous);
+  majFiltres();
+
+  if (!items.length) {
+    // Un filtre qui ne rend rien doit nommer ce qu'il a exclu, et proposer la
+    // sortie : « aucun résultat » tout court laisse chercher où l'on s'est
+    // trompé.
+    // La periode n'est pas une categorie de badge : sans ce cas particulier,
+    // un filtre « 7 derniers jours » qui ne rend rien affichait « aucune
+    // candidature envoyee », et on cherchait la panne ailleurs.
+    const poses = Object.keys(SEL).filter(function (f) { return SEL[f]; })
+      .map(function (f) {
+        if (f === 'periode') {
+          const p = PERIODES.filter(function (x) { return x.cle === SEL.periode; })[0];
+          return p ? p.label.toLowerCase() : '';
+        }
+        if (f === 'region') return labelRegion(SEL.region);
+        return B ? (B.categorie(SEL[f]) || {}).label : '';
+      }).filter(Boolean);
+    const vide = RESTE_ON
+      ? '<strong>Tout est classé</strong>Chaque offre de cette vue a trouvé au moins une catégorie.'
+      : poses.length
+      // La recherche texte doit figurer dans la liste des causes, sinon on
+      // accuse le filtre visible d'un vide que le champ de recherche a cause :
+      // « aucune offre 7 derniers jours » alors qu'on avait tape un mot
+      // introuvable. Les deux se cumulent, le message le dit.
+      ? '<strong>Aucune offre « ' + ech(poses.join(' » + « ')) + ' »'
+        + (FILTRE ? ' pour « ' + ech(FILTRE) + ' »' : '') + '</strong>'
+        + (poses.length > 1 || FILTRE
+            ? 'Ces filtres se cumulent : enlève-en un pour élargir.'
+            : 'Enlève le filtre pour revoir toutes les offres.')
+      : FILTRE
+      ? '<strong>Aucun résultat pour « ' + ech(FILTRE) + ' »</strong>Essaie un autre poste, une autre entreprise ou une autre ville.'
+      : (VUE === 'envoyees'
+          ? '<strong>Aucune candidature envoyée</strong>Lance un robot depuis le dashboard : les offres au-dessus de ton seuil partiront toutes seules.'
+          : '<strong>Rien à reprendre à la main</strong>Toutes les offres repérées ont été traitées par les robots.');
+    liste.innerHTML = '<p class="vide"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>' + vide + '</p>';
+    return;
+  }
+
+  liste.innerHTML = items.map(function (o, i) { return carte(o, VUE === 'envoyees', i); }).join('');
+  liste.classList.toggle('entre', ANIME);
+  ANIME = false;
+
+  liste.querySelectorAll('[data-i]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      const o = items[parseInt(b.getAttribute('data-i'), 10)];
+      if (!o) return;
+      navigator.clipboard.writeText(o.lettre || '').then(function () {
+        b.innerHTML = '<i class="fa-solid fa-check"></i>Copiée';
+        setTimeout(function () { b.innerHTML = '<i class="fa-regular fa-copy"></i>Copier la lettre'; }, 2000);
+      }).catch(function () {
+        b.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>Copie refusée';
+      });
+    });
+  });
+
+  // La coche s'enregistre dans manuelles-faites.json, le meme fichier que le
+  // bouton « J'ai postulé » du dashboard : les deux ecrans restent d'accord.
+  liste.querySelectorAll('[data-man]').forEach(function (c) {
+    c.addEventListener('change', function () {
+      const o = items[parseInt(c.getAttribute('data-man'), 10)];
+      if (!o) return;
+      const avant = o.postuleeMain;
+      const coche = c.checked;
+      o.postuleeMain = coche ? new Date().toISOString().slice(0, 16).replace('T', ' ') : '';
+      majCompteurMain(coche ? -1 : 1);
+      afficher();
+      fetch('/api/manuelles/fait', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lien: o.lien, action: coche ? 'postulee' : 'annuler' }),
+      }).then(function (r) { if (!r.ok) throw new Error(r.status); }).catch(function () {
+        // Pas enregistre : on remet la carte comme elle etait plutot que de
+        // laisser croire que c'est note.
+        o.postuleeMain = avant;
+        majCompteurMain(coche ? 1 : -1);
+        afficher();
+      });
+    });
+  });
+}
+
+// Ce qui reste VRAIMENT a faire : les offres cochees n'y comptent plus. On
+// ajuste le total du serveur plutot que de recompter : la page ne charge que
+// les 200 premieres offres, le total, lui, porte sur tout le suivi.
+function majCompteurMain(delta) {
+  const st = DONNEES.stats || (DONNEES.stats = {});
+  const n = st.nbAMain = Math.max(0, (st.nbAMain || 0) + delta);
+  document.getElementById('n-main').textContent = n;
+  const s = document.getElementById('s-main');
+  if (s) s.textContent = n;
+}
+
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.addEventListener('click', function () {
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+    t.classList.add('on');
+    VUE = t.getAttribute('data-vue');
+    ANIME = true;     // autre liste : elle a droit a son entree
+    viderFiltres();   // sinon on change d'onglet et la liste arrive deja filtree
+    MENU_OUVERT = '';
+    afficher();
+  });
+});
+document.getElementById('rech').addEventListener('input', function (e) {
+  FILTRE = e.target.value.trim();
+  afficher();
+});
+
+fetch('/api/candidatures?limite=200').then(function (r) { return r.json(); }).then(function (j) {
+  DONNEES = j;
+  const s = j.stats || {};
+  const nE = s.nbEnvoyees || 0, nM = s.nbAMain || 0;
+  document.getElementById('n-env').textContent = nE;
+  document.getElementById('n-main').textContent = nM;
+  document.getElementById('stats').innerHTML =
+      '<div class="stat"><div class="stat-n">' + nE + '</div><div class="stat-l">candidature' + (nE > 1 ? 's' : '') + ' envoyée' + (nE > 1 ? 's' : '') + '</div></div>'
+    + '<div class="stat agir"><div class="stat-n" id="s-main">' + nM + '</div><div class="stat-l">à reprendre à la main</div></div>'
+    + '<div class="stat"><div class="stat-n">' + (s.scoreMoyen || 0) + '<span class="stat-u">/100</span></div>'
+      + '<div class="stat-l">score moyen des envoyées</div></div>'
+    + '<div class="stat moment"><div class="stat-l">dernière candidature</div>'
+      + '<div class="stat-v">' + ech(dateLisible(s.derniere) || '—') + '</div></div>';
+  afficher();
+}).catch(function (e) {
+  document.getElementById('liste').innerHTML =
+    '<p class="vide"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'
+    + '<strong>Suivi illisible</strong>' + ech(e.message) + '</p>';
+});
+</script>
+</body>
+</html>

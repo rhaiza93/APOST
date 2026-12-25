@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>APOST : Révision</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230071E3'/%3E%3Cpath d='M10 50 L52 32 L10 14 L20 32 Z' fill='%23FFFFFF'/%3E%3Cpath d='M10 50 L30 36' stroke='%230071E3' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="/vendor/inter/files/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/ui/fonts.css">
+<link rel="stylesheet" href="/vendor/fa/css/all.min.css">
+<script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
+<link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
+<link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
+<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+:where(a, button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 10px; border: 2px solid var(--bg); } ::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
+
+/* ── Barre du haut / page ── */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 24px; height: 60px; border-bottom: 1px solid var(--line); background: rgba(251,251,253,.92); position: sticky; top: 0; z-index: 50; }
+.logo { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 6px; }
+.logo em { color: var(--accent); font-style: normal; }
+.page { max-width: 1080px; margin: 0 auto; padding: 36px 24px 90px; }
+.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; margin-bottom: 24px; }
+h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+h1 em { color: var(--accent); font-style: normal; }
+h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; }
+h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+.head p, .sub { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.micro { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--muted-2); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-pill); padding: 9px 18px; font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: var(--sans); text-decoration: none; transition: background var(--dur) var(--ease), transform 100ms, color var(--dur); white-space: nowrap; }
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-hover); }
+.btn-primary:disabled { background: #9DC3F0; cursor: default; transform: none; }
+.btn-sec { background: var(--surface-2); color: var(--ink); } .btn-sec:hover { background: var(--line); }
+.btn-ghost { background: none; color: var(--accent-fg); padding: 9px 10px; } .btn-ghost:hover { background: var(--accent-soft); }
+.btn-danger { background: var(--red-soft); color: var(--red-fg); }
+.btn-sm { padding: 6px 13px; font-size: 12.5px; }
+
+.carte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm); padding: 22px; }
+.grille { display: grid; gap: 14px; }
+.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+@media (max-width: 760px) { .g2, .g3 { grid-template-columns: 1fr; } }
+
+textarea, input[type=text], input[type=url] { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 10px 14px; font-family: var(--sans); font-size: 14px; color: var(--ink); line-height: 1.5; }
+textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+textarea { resize: vertical; }
+
+.puce { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); color: var(--ink); border-radius: var(--r-pill); padding: 4px 11px; font-size: 12.5px; font-weight: 500; }
+.puce.bleu { background: var(--accent-soft); color: var(--accent-fg); }
+.puce.vert { background: var(--green-soft); color: var(--green-fg); }
+.puce.ambre { background: var(--amber-soft); color: var(--amber-fg); }
+.puce.violet { background: var(--purple-soft); color: var(--purple-fg); }
+.puces { display: flex; flex-wrap: wrap; gap: 7px; }
+
+/* ── Accueil ── */
+.nouveau { display: grid; grid-template-columns: minmax(0,1fr) 260px; gap: 22px; align-items: stretch; margin-bottom: 30px; }
+@media (max-width: 860px) { .nouveau { grid-template-columns: 1fr; } .nouveau .illu { display: none; } }
+.nouveau textarea { min-height: 190px; margin: 12px 0 10px; }
+.ligne-url { display: flex; gap: 8px; margin-bottom: 14px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.illu { background: linear-gradient(160deg, #EAF3FF, #F4EEFF 60%, #FFF4E3); border-radius: var(--r-lg); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.illu svg { width: 100%; height: auto; }
+.dossiers { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
+.dossier { cursor: pointer; display: flex; gap: 16px; align-items: center; transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur); text-align: left; font: inherit; color: inherit; width: 100%; }
+.dossier:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); border-color: var(--line-strong); }
+.dossier .t { font-weight: 600; font-size: 15px; letter-spacing: -0.01em; line-height: 1.3; }
+.dossier .e { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.dossier .d { color: var(--muted-2); font-size: 12px; margin-top: 6px; }
+.anneau { flex-shrink: 0; width: 58px; height: 58px; position: relative; }
+.anneau svg { width: 58px; height: 58px; transform: rotate(-90deg); }
+.anneau b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.vide { text-align: center; color: var(--muted); padding: 30px 10px; }
+
+/* ── Dossier ── */
+.retour { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; font-weight: 500; cursor: pointer; background: none; border: none; font-family: inherit; padding: 4px 0; margin-bottom: 12px; }
+.retour:hover { color: var(--ink); }
+.onglets { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+.onglet { position: relative; display: inline-flex; align-items: center; gap: 7px; background: none; border: none; font-family: var(--sans); font-size: 13.5px; font-weight: 500; color: var(--muted); padding: 10px 12px 12px; cursor: pointer; transition: color var(--dur); }
+.onglet:hover { color: var(--ink); }
+.onglet.on { color: var(--accent-fg); font-weight: 600; }
+.onglet.on::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 2px; background: var(--accent); border-radius: 2px; }
+.onglet .fa-spinner { color: var(--muted-2); }
+.onglet .ok { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+.gen { display: flex; align-items: center; gap: 12px; background: var(--accent-soft); color: var(--accent-fg); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 20px; font-weight: 500; font-size: 13.5px; }
+.gen .barre { flex: 1; height: 6px; border-radius: 6px; background: #D3D8F8; overflow: hidden; }
+.gen .barre i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .5s var(--ease); }
+.erreur { background: var(--red-soft); color: var(--red-fg); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.attente { text-align: center; padding: 50px 20px; color: var(--muted); }
+.attente i { font-size: 22px; color: var(--accent); margin-bottom: 10px; display: block; }
+.avert { font-size: 12.5px; color: var(--amber-fg); background: var(--amber-soft); border-radius: var(--r-md); padding: 9px 13px; display: flex; gap: 8px; align-items: flex-start; }
+
+/* Fiche poste */
+.hero { display: grid; grid-template-columns: minmax(0,1fr) 230px; gap: 20px; align-items: center; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } .hero .illu { display: none; } }
+.hero .illu { height: 150px; }
+.resume { font-size: 15.5px; line-height: 1.55; margin-top: 12px; }
+.attendu { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.attendu:first-of-type { border-top: none; }
+.poids { display: flex; gap: 3px; padding-top: 6px; flex-shrink: 0; }
+.poids i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+.poids i.on { background: var(--accent); }
+.attendu b { font-weight: 600; } .attendu p { color: var(--muted); font-size: 13.5px; }
+.liste-ic { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.liste-ic li { display: flex; gap: 10px; }
+.liste-ic li > i { margin-top: 4px; width: 16px; text-align: center; flex-shrink: 0; }
+.liste-ic small { display: block; color: var(--muted); font-size: 13px; }
+.frise { display: flex; gap: 0; overflow-x: auto; padding-bottom: 4px; }
+.frise .et { flex: 1; min-width: 130px; position: relative; padding: 0 8px; text-align: center; font-size: 13px; }
+.frise .et::before { content: ''; position: absolute; top: 13px; left: 0; right: 0; height: 2px; background: var(--line); }
+.frise .et:first-child::before { left: 50%; } .frise .et:last-child::before { right: 50%; }
+.frise .et b { position: relative; z-index: 1; display: inline-flex; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; align-items: center; justify-content: center; font-size: 12.5px; margin-bottom: 8px; }
+
+/* Cours */
+.module { margin-bottom: 18px; padding: 0; overflow: hidden; }
+.module-tete { display: grid; grid-template-columns: 200px minmax(0,1fr); gap: 0; cursor: pointer; }
+@media (max-width: 640px) { .module-tete { grid-template-columns: 1fr; } }
+.module-tete .illu { border-radius: 0; height: 100%; min-height: 120px; }
+.module-tete .txt { padding: 18px 22px; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.module-tete .num { font-size: 12px; font-weight: 600; color: var(--accent-fg); }
+.module-tete .acc { color: var(--muted); }
+.module-corps { padding: 4px 22px 22px; border-top: 1px solid var(--line); display: none; }
+.module.ouvert .module-corps { display: block; }
+.points { list-style: none; margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+.points li { display: flex; gap: 10px; line-height: 1.5; }
+.points li::before { content: ''; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
+.encadre { border-radius: var(--r-md); padding: 13px 16px; margin-top: 12px; font-size: 13.5px; }
+.encadre.ex { background: var(--surface-2); }
+.encadre.mem { background: #FFF8D6; border: 1px dashed #E8C64A; font-weight: 500; }
+.module-pied { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
+.lu { color: var(--green-fg); font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Schémas */
+.schema { margin-bottom: 18px; }
+.schema-tete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+.sc-el { opacity: 1; transition: opacity .35s var(--ease), transform .35s var(--ease); }
+.schema.jeu .sc-el { opacity: .12; transform: scale(.96); }
+.schema.jeu .sc-el.vu { opacity: 1; transform: none; }
+.schema.jeu .sc-el.cur { box-shadow: 0 0 0 3px var(--accent); }
+.sc-note { min-height: 44px; margin-top: 16px; background: var(--accent-soft); color: var(--accent-fg); border-radius: var(--r-md); padding: 12px 16px; font-weight: 500; display: none; }
+.schema.jeu .sc-note { display: block; }
+.sc-notes { margin-top: 16px; display: grid; gap: 8px; font-size: 13.5px; }
+.sc-notes div { display: flex; gap: 10px; } .sc-notes b { color: var(--accent-fg); min-width: 18px; }
+.schema.jeu .sc-notes { display: none; }
+.flux { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
+.flux .sc-el { flex: 1; min-width: 120px; background: var(--surface-2); border-radius: var(--r-md); padding: 14px 12px; text-align: center; font-weight: 600; font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 8px; justify-content: center; }
+.flux .sc-el span { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.flux .fl { display: flex; align-items: center; color: var(--muted-2); }
+@media (max-width: 640px) { .flux { flex-direction: column; } .flux .fl { justify-content: center; transform: rotate(90deg); } }
+.rond { position: relative; width: min(100%, 400px); aspect-ratio: 1; margin: 0 auto; }
+.rond svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rond .sc-el { position: absolute; transform: translate(-50%,-50%); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 8px 11px; font-size: 12.5px; font-weight: 600; text-align: center; max-width: 42%; box-shadow: var(--shadow-sm); }
+.schema.jeu .rond .sc-el { transform: translate(-50%,-50%) scale(.96); }
+.schema.jeu .rond .sc-el.vu { transform: translate(-50%,-50%); }
+.rond .centre { background: var(--accent); color: #fff; border: none; font-size: 14px; padding: 12px 14px; }
+.rond .sc-el small { display: block; font-size: 11px; color: var(--accent-fg); }
+.tourne { transform-origin: 50px 50px; animation: tourne 30s linear infinite; }
+@keyframes tourne { to { transform: rotate(360deg); } }
+.pyr { display: flex; flex-direction: column-reverse; align-items: center; gap: 6px; }
+.pyr .sc-el { color: #fff; font-weight: 600; text-align: center; padding: 12px 10px; border-radius: 10px; font-size: 13.5px; }
+
+/* BD */
+.bd { margin-bottom: 26px; }
+.bd-tete { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.planche { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; background: var(--ink); padding: 10px; border-radius: 14px; }
+@media (max-width: 980px) { .planche { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 520px) { .planche { grid-template-columns: 1fr; } }
+.case { background: #FFFDF6; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-height: 260px; opacity: 0; transform: translateY(8px) scale(.98); animation: caseIn .5s cubic-bezier(.23,1,.32,1) forwards; }
+@keyframes caseIn { to { opacity: 1; transform: none; } }
+.case .leg { background: #FFE27A; font-size: 11.5px; font-weight: 600; padding: 5px 9px; border-bottom: 2px solid var(--ink); }
+.case .bulles { padding: 10px 9px 4px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: flex-end; }
+.bulle { position: relative; background: #fff; border: 2px solid var(--ink); border-radius: 14px; padding: 7px 10px; font-size: 12.5px; line-height: 1.35; font-weight: 500; max-width: 92%; }
+.bulle.g { align-self: flex-start; } .bulle.d { align-self: flex-end; }
+.bulle::after { content: ''; position: absolute; bottom: -9px; width: 12px; height: 12px; background: #fff; border-right: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.bulle.g::after { left: 18px; transform: rotate(45deg) skew(10deg,10deg); }
+.bulle.d::after { right: 18px; transform: rotate(45deg) skew(10deg,10deg); }
+.bulle.pense { border-style: dashed; border-radius: 22px; font-style: italic; }
+.case svg { display: block; width: 100%; height: auto; }
+.morale { margin-top: 10px; font-size: 13.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.morale i { color: var(--amber); }
+
+/* Dessins animés */
+.tk-bob { animation: tkBob 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+.tk-bob2 { animation: tkBob 2.6s ease-in-out -1.3s infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes tkBob { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.2deg); } }
+.tk-spin { animation: tkSpin 7s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tkSpin { to { transform: rotate(360deg); } }
+.tk-scan { animation: tkScan 3s ease-in-out infinite; transform-box: fill-box; }
+@keyframes tkScan { 0%,100% { transform: translate(-10px,2px); } 50% { transform: translate(10px,-4px); } }
+.tk-grow { animation: tkGrow 2.8s cubic-bezier(.23,1,.32,1) infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes tkGrow { 0% { transform: scaleY(.1); } 35%,80% { transform: scaleY(1); } 100% { transform: scaleY(.1); } }
+.tk-pulse { animation: tkPulse 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tkPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.18); } }
+.tk-tilt { animation: tkTilt 3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0%; }
+@keyframes tkTilt { 0%,100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.tk-up { animation: tkUp 3s ease-in infinite; transform-box: fill-box; }
+@keyframes tkUp { 0% { transform: translateY(14px); opacity: 0; } 20% { opacity: 1; } 80% { transform: translateY(-22px); opacity: 1; } 100% { transform: translateY(-30px); opacity: 0; } }
+.tk-blink { animation: tkBlink 1s steps(2) infinite; }
+@keyframes tkBlink { 50% { opacity: 0; } }
+.tk-pop { animation: tkPop 2.4s cubic-bezier(.23,1,.32,1) infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes tkPop { 0% { transform: scale(0); } 20%,85% { transform: scale(1); } 100% { transform: scale(0); } }
+.tk-wave { animation: tkWave 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: 0% 50%; }
+@keyframes tkWave { 0%,100% { transform: skewY(0) scaleX(1); } 50% { transform: skewY(-5deg) scaleX(.94); } }
+
+/* Quiz */
+.quiz { max-width: 720px; margin: 0 auto; }
+.quiz-haut { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; color: var(--muted); font-size: 13px; }
+.jauge { height: 6px; border-radius: 6px; background: var(--surface-2); overflow: hidden; margin-bottom: 20px; }
+.jauge i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .4s var(--ease); }
+.qq { font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; margin-bottom: 18px; }
+.choix { display: flex; flex-direction: column; gap: 9px; }
+.choix button { text-align: left; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 13px 16px; font-family: inherit; font-size: 14.5px; color: var(--ink); cursor: pointer; display: flex; gap: 12px; align-items: flex-start; transition: background var(--dur), border-color var(--dur), transform 100ms; }
+.choix button:hover:not(:disabled) { background: var(--surface-2); }
+.choix button:active:not(:disabled) { transform: scale(.99); }
+.choix button b { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.choix button.juste { background: var(--green-soft); border-color: var(--green); }
+.choix button.juste b { background: var(--green); color: #fff; }
+.choix button.faux { background: var(--red-soft); border-color: var(--red); }
+.choix button.faux b { background: var(--red); color: #fff; }
+.choix button:disabled { cursor: default; }
+.explic { margin-top: 16px; background: var(--surface-2); border-radius: var(--r-md); padding: 13px 16px; font-size: 13.5px; }
+.score-gros { font-size: 54px; font-weight: 700; letter-spacing: -0.03em; line-height: 1; }
+
+/* Flashcards */
+.fc-zone { max-width: 560px; margin: 0 auto; perspective: 1200px; }
+.fc { position: relative; height: 260px; cursor: pointer; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.23,1,.32,1); }
+.fc.retournee { transform: rotateY(180deg); }
+.fc > div { position: absolute; inset: 0; backface-visibility: hidden; border-radius: var(--r-lg); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.4; box-shadow: var(--shadow-md); }
+.fc .recto { background: var(--surface); border: 1px solid var(--line); }
+.fc .verso { background: linear-gradient(160deg, #EAF3FF, #F4EEFF); transform: rotateY(180deg); font-weight: 500; font-size: 16px; }
+.fc small { position: absolute; bottom: 14px; font-size: 12px; color: var(--muted-2); font-weight: 500; }
+.fc-btns { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+/* Entretien */
+.q-item { margin-bottom: 12px; padding: 0; overflow: hidden; }
+.q-tete { display: flex; gap: 14px; align-items: center; padding: 16px 18px; cursor: pointer; width: 100%; background: none; border: none; font: inherit; color: inherit; text-align: left; }
+.q-tete .q { flex: 1; font-weight: 600; font-size: 14.5px; line-height: 1.4; }
+.q-tete .note { font-family: var(--mono); font-size: 12.5px; font-weight: 600; padding: 3px 9px; border-radius: var(--r-pill); }
+.q-corps { padding: 0 18px 18px; display: none; }
+.q-item.ouvert .q-corps { display: block; }
+.trame { counter-reset: t; list-style: none; display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.trame li { counter-increment: t; display: flex; gap: 10px; }
+.trame li::before { content: counter(t); flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-fg); font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.entrainer { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.entrainer textarea { min-height: 110px; margin: 8px 0; }
+.retour-ia { margin-top: 12px; display: grid; gap: 10px; }
+.filtres { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+.filtre { display: inline-flex; align-items: center; gap: 7px; background: var(--surface); border: 1px solid var(--line); color: var(--muted); border-radius: var(--r-pill); padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all var(--dur) var(--ease); }
+.filtre:hover { background: var(--surface-2); color: var(--ink); }
+.filtre.on { background: var(--accent-soft); color: var(--accent-fg); border-color: transparent; font-weight: 600; }
+.micro-on { background: var(--red-soft) !important; color: var(--red-fg) !important; }
+
+/* Pitch / jour J */
+.pitch-txt { white-space: pre-wrap; font-size: 15px; line-height: 1.65; margin: 12px 0; }
+.chrono { font-family: var(--mono); font-size: 22px; font-weight: 600; }
+.check { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); cursor: pointer; }
+.check:first-child { border-top: none; }
+.check input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+.check.fait span { color: var(--muted-2); text-decoration: line-through; }
+
+/* Chat */
+.chat-fil { display: flex; flex-direction: column; gap: 12px; max-height: 58vh; overflow-y: auto; padding: 4px 2px 8px; }
+.bulle-chat { max-width: 82%; padding: 11px 15px; border-radius: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.bulle-chat.moi { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 5px; }
+.bulle-chat.ia { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 5px; }
+.chat-saisie { display: flex; gap: 10px; align-items: flex-end; margin-top: 14px; }
+.chat-saisie textarea { min-height: 48px; max-height: 180px; resize: none; }
+.chat-vide { text-align: center; color: var(--muted); padding: 18px 8px 6px; font-size: 14px; }
+
+.puce.deduit { background: var(--amber-soft); color: var(--amber-fg); font-size: 11px; margin-left: 6px; vertical-align: 2px; }
+mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding: 0 2px; border-bottom: 1px dashed var(--amber-fg); cursor: help; }
+.annonce-brute { white-space: pre-wrap; font-size: 13px; color: var(--muted); max-height: 300px; overflow: auto; background: var(--surface-2); border-radius: var(--r-md); padding: 14px; margin-top: 10px; }
+details summary { cursor: pointer; color: var(--accent-fg); font-weight: 500; font-size: 13px; }
+</style>
+<link rel="stylesheet" href="/assets/ui/theme.css?v=1">
+<script src="/assets/ui/chiffres.js"></script>
+<script src="/assets/ui/don.js?v=3" defer></script>
+</head>
+<body>
+
+<main class="page" id="app"></main>
+
+<script>
+'use strict';
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Révision : on colle une annonce, l'IA en tire un dossier complet pour
+//  préparer l'entretien (fiche du poste, cours illustrés, schémas animés, BD,
+//  quiz, cartes mémoire, questions d'entretien corrigées, pitch, check-list).
+//  Les dossiers vivent dans output/revision.json, via /api/revision.
+// ═══════════════════════════════════════════════════════════════════════════
+
+const ETAPES = [
+  { cle: 'decodage', nom: 'Lecture de l\'annonce' },
+  { cle: 'cours', nom: 'Cours et schémas' },
+  { cle: 'quiz', nom: 'Quiz et cartes mémoire' },
+  { cle: 'entretien', nom: 'Questions d\'entretien' },
+  { cle: 'bd', nom: 'BD, pitch et jour J' },
+];
+const ONGLETS = [
+  { id: 'fiche', nom: 'Le poste', ic: 'fa-solid fa-briefcase', etape: 'decodage' },
+  { id: 'cours', nom: 'Cours', ic: 'fa-solid fa-book-open', etape: 'cours' },
+  { id: 'schemas', nom: 'Schémas', ic: 'fa-solid fa-diagram-project', etape: 'cours' },
+  { id: 'bd', nom: 'BD', ic: 'fa-regular fa-comments', etape: 'bd' },
+  { id: 'quiz', nom: 'Quiz', ic: 'fa-solid fa-list-check', etape: 'quiz' },
+  { id: 'cartes', nom: 'Cartes mémoire', ic: 'fa-solid fa-clone', etape: 'quiz' },
+  { id: 'entretien', nom: 'Questions d\'entretien', ic: 'fa-solid fa-user-tie', etape: 'entretien' },
+  { id: 'pitch', nom: 'Pitch et jour J', ic: 'fa-solid fa-microphone-lines', etape: 'bd' },
+  { id: 'chat', nom: 'Chat', ic: 'fa-regular fa-message', etape: null },
+];
+
+const S = {
+  dossiers: [],
+  vue: 'accueil',        // 'accueil' | 'dossier'
+  id: null,
+  onglet: 'fiche',
+  gen: null,             // { id, etape } pendant une génération
+  quiz: null, fc: null, filtreQ: 'tous', ouverts: {}, chargeEval: {}, schemaJeu: {},
+};
+
+// ── Utilitaires ────────────────────────────────────────────────────────────
+// Les modèles glissent du markdown (**gras**, *italique*) même quand on leur demande du JSON brut.
+const esc = (s) => String(s == null ? '' : s).replace(/\*\*?([^*\n]+)\*\*?/g, '$1').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tab = (v) => Array.isArray(v) ? v : [];
+// L'IA glisse dans les attendus des qualités que l'annonce ne demande pas
+// (« travail sous pression », « méthodes Agile ») : on vérifie que ses mots
+// sont dans l'annonce, au radical de 6 lettres près. Mieux vaut marquer
+// « déduit » à tort que présenter une déduction comme une exigence.
+const normMots = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+function dansAnnonce(extrait, annonce, seuil) {
+  const e = normMots(extrait), a = normMots(annonce);
+  if (!e) return false;
+  if (a.includes(e)) return true;
+  const radicaux = new Set(a.split(' ').map((m) => m.slice(0, 6)));
+  const mots = e.split(' ').filter((m) => m.length >= 4);
+  return mots.length > 0 && mots.filter((m) => radicaux.has(m.slice(0, 6))).length / mots.length >= (seuil || 0.6);
+}
+const attenduEcrit = (a, annonce) => dansAnnonce(a.extrait, annonce, 0.8) || dansAnnonce(a.competence, annonce);
+const motsAnnonce = (x, annonce) => tab(x.motsCles).filter((m) => dansAnnonce(m, annonce, 1));
+// L'IA rend parfois un objet ou une liste là où on attend un texte (un pitch
+// découpé en « accroche / parcours / conclusion ») : on l'aplatit.
+const aplatir = (v) => v == null || typeof v === 'boolean' ? '' : Array.isArray(v) ? v.map(aplatir).filter(Boolean).join('\n') : typeof v === 'object' ? Object.values(v).map(aplatir).filter(Boolean).join('\n\n') : String(v);
+// Coupe proprement : en fin de phrase si possible, sinon entre deux mots.
+const couper = (s, max) => {
+  if (!max || s.length <= max) return s;
+  const t = s.slice(0, max - 1);
+  const fin = Math.max(t.lastIndexOf('. '), t.lastIndexOf('! '), t.lastIndexOf('? '));
+  if (fin > max * 0.6) return t.slice(0, fin + 1);
+  const esp = t.lastIndexOf(' ');
+  return (esp > max * 0.6 ? t.slice(0, esp) : t) + '…';
+};
+const txt = (v, max) => couper(aplatir(v).replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/^#+\s*/gm, '').trim(), max);
+// Élément de liste : l'IA numérote parfois elle-même (« 1. … ») alors que la page numérote déjà.
+const item = (v, max) => txt(v, max).replace(/^\s*(?:\d{1,2}|[a-h])\s*[.)]\s+/i, '');
+const dossier = () => S.dossiers.find((d) => d.id === S.id);
+const melange = (a) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const dateFr = (iso) => { try { return new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; } };
+
+// Chiffres absents de l'annonce et du CV : surlignés dans tout le texte écrit
+// par l'IA, pour que le candidat ne les répète pas. Voir assets/ui/chiffres.js.
+let _sources = null, _nbDouteux = 0;
+function ev(brut) {
+  const s = String(brut == null ? '' : brut);
+  if (!_sources) return esc(s);
+  let out = '', last = 0;
+  for (const { debut, fin } of CHIFFRES.douteux(s, _sources)) {
+    out += esc(s.slice(last, debut)) + '<mark class="douteux" title="Ce chiffre n\'est ni dans l\'annonce ni dans ton CV : vérifie-le ou retire-le">' + esc(s.slice(debut, fin)) + '</mark>';
+    last = fin; _nbDouteux++;
+  }
+  return out + esc(s.slice(last));
+}
+
+function parseJsonIA(brut) {
+  if (!brut) return null;
+  let s = String(brut).replace(/```json\s*|```/g, '').trim();
+  const m = s.match(/\{[\s\S]*\}/);
+  if (m) s = m[0];
+  try { return JSON.parse(s); } catch (_) {}
+  try {
+    let r = s.replace(/:\s*"((?:[^"\\]|\\.)*)"/g, (_a, c) => ': "' + c.replace(/\n/g, '\\n').replace(/\r/g, '').replace(/\t/g, ' ') + '"');
+    r = r.replace(/,\s*([}\]])/g, '$1');
+    return JSON.parse(r);
+  } catch (_) {}
+  return reparerTronque(String(brut).replace(/```json\s*|```/g, ''));
+}
+
+// Une réponse coupée par la limite de tokens finit au milieu d'une chaîne.
+// On revient à la dernière fin d'objet complète et on referme les crochets
+// encore ouverts : on perd la dernière question, pas tout le lot.
+function reparerTronque(s) {
+  const debut = s.indexOf('{');
+  if (debut < 0) return null;
+  s = s.slice(debut);
+  const pile = [];
+  let dansChaine = false, echap = false, coupe = -1, pileCoupe = null;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (dansChaine) {
+      if (echap) echap = false;
+      else if (c === '\\') echap = true;
+      else if (c === '"') dansChaine = false;
+      continue;
+    }
+    if (c === '"') dansChaine = true;
+    else if (c === '{' || c === '[') pile.push(c);
+    else if (c === '}' || c === ']') {
+      pile.pop();
+      if (pile.length) { coupe = i + 1; pileCoupe = pile.slice(); }
+    }
+  }
+  if (coupe < 0) return null;
+  const fin = pileCoupe.reverse().map((c) => (c === '{' ? '}' : ']')).join('');
+  try { return JSON.parse(s.slice(0, coupe).replace(/,\s*$/, '') + fin); } catch (_) { return null; }
+}
+
+async function ia(prompt, opts) {
+  opts = opts || {};
+  const r = await fetch('/api/outils/ia', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt, json: opts.json !== false, maxTokens: opts.maxTokens || 4096, temperature: opts.temperature == null ? 0.5 : opts.temperature,
+      systeme: 'Tu es un coach de recrutement et un pédagogue. Tu prépares un candidat à un entretien précis, en le tutoyant. Tu restes cohérent d\'une partie à l\'autre et tu n\'affirmes que ce que l\'annonce ou son CV permettent d\'affirmer. Tu réponds uniquement en JSON valide, en français, sans markdown.',
+    }),
+  });
+  let d = {};
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok || !d.texte) throw new Error(d.erreur || ('Le serveur a répondu ' + r.status));
+  if (opts.json === false) return d.texte;
+  const j = parseJsonIA(d.texte);
+  if (!j) throw new Error('Réponse de l\'IA illisible, relance cette partie.');
+  return clesSansAccent(j);
+}
+// Le modèle francise parfois les clés demandées (« réponses », « écarts »,
+// « légende ») : sans ce passage, la partie revenait vide sans erreur.
+function clesSansAccent(v) {
+  if (Array.isArray(v)) return v.map(clesSansAccent);
+  if (!v || typeof v !== 'object') return v;
+  const o = {};
+  for (const k of Object.keys(v)) o[k.normalize('NFD').replace(/[̀-ͯ]/g, '')] = clesSansAccent(v[k]);
+  return o;
+}
+
+// ── Sauvegarde ─────────────────────────────────────────────────────────────
+let _minuteur = null;
+function alerteSauvegarde(texte) {
+  let b = document.getElementById('alerte-sauvegarde');
+  if (!texte) { if (b) b.remove(); return; }
+  if (!b) {
+    b = document.createElement('div'); b.id = 'alerte-sauvegarde'; b.setAttribute('role', 'alert');
+    b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:999;padding:12px 18px;border-radius:12px;background:var(--amber-soft,#fff3d6);color:var(--amber-fg,#8a5200);font-weight:600;box-shadow:0 8px 24px rgba(16,24,40,.16)';
+    document.body.appendChild(b);
+  }
+  b.textContent = texte;
+}
+function sauver() {
+  clearTimeout(_minuteur);
+  _minuteur = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/revision', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ dossiers: S.dossiers }) });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erreur || 'HTTP ' + r.status);
+      alerteSauvegarde('');
+    } catch (e) { alerteSauvegarde('Ta progression n\'est pas enregistrée : ' + (e.message === 'Failed to fetch' ? 'APOST est arrêté, relance-le.' : e.message)); }
+  }, 400);
+}
+async function charger() {
+  const r = await fetch('/api/revision');
+  const d = await r.json();
+  if (!r.ok) throw new Error(d.erreur || 'Lecture impossible');
+  S.dossiers = tab(d.dossiers);
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Dessins : petit kit SVG (personnages, décors, accessoires)
+// ═══════════════════════════════════════════════════════════════════════════
+const INK = '#1D1D1F', SKIN = '#F6CBA5', SKIN2 = '#C98E66';
+const ROLES = {
+  candidat:  { c: '#0071E3', h: 'court', hc: '#3B2A20', peau: SKIN },
+  recruteur: { c: '#5E5CE6', h: 'chignon', hc: '#6B4226', peau: SKIN, lunettes: true },
+  expert:    { c: '#0FA3A3', h: 'boucle', hc: '#1D1D1F', peau: SKIN2, casque: true },
+  manager:   { c: '#3A3A3C', h: 'raie', hc: '#9A9AA0', peau: SKIN, cravate: true },
+  collegue:  { c: '#FF9F0A', h: 'queue', hc: '#8B4A1C', peau: SKIN2 },
+  enqueteur: { c: '#1F3A68', h: 'casquette', hc: '#1F3A68', peau: SKIN },
+  client:    { c: '#34C759', h: 'court', hc: '#5A3B22', peau: SKIN2 },
+};
+const HUMEURS = ['content', 'parle', 'pensif', 'surpris', 'serieux', 'rire'];
+
+function perso(x, y, role, humeur, flip, anim) {
+  const R = ROLES[role] || ROLES.candidat;
+  const h = HUMEURS.includes(humeur) ? humeur : 'content';
+  const bras = {
+    content: 'M-11 -40 L-19 -23 M11 -40 L19 -23',
+    parle:   'M-11 -40 L-19 -23 M11 -40 L27 -40',
+    pensif:  'M-11 -40 L-19 -23 M11 -40 Q22 -44 7 -52',
+    surpris: 'M-11 -40 L-17 -54 M11 -40 L17 -54',
+    serieux: 'M-11 -39 L9 -31 M11 -39 L-9 -31',
+    rire:    'M-11 -40 L-21 -55 M11 -40 L21 -55',
+  }[h];
+  const yeux = {
+    rire: '<path d="M-6 -59 q2 -3 4 0 M2 -59 q2 -3 4 0" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>',
+    surpris: '<circle cx="-4" cy="-59" r="2.3" fill="' + INK + '"/><circle cx="4" cy="-59" r="2.3" fill="' + INK + '"/>',
+    pensif: '<circle cx="-3" cy="-60.5" r="1.6" fill="' + INK + '"/><circle cx="5" cy="-60.5" r="1.6" fill="' + INK + '"/><path d="M1 -65 l6 -1" stroke="' + INK + '" stroke-width="1.4" stroke-linecap="round"/>',
+  }[h] || '<circle cx="-4" cy="-59" r="1.7" fill="' + INK + '"/><circle cx="4" cy="-59" r="1.7" fill="' + INK + '"/>';
+  const bouche = {
+    content: '<path d="M-4 -53 Q0 -49.5 4 -53" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>',
+    parle:   '<ellipse cx="0" cy="-52" rx="3" ry="2.2" fill="' + INK + '"/>',
+    pensif:  '<path d="M-3 -52 L3 -53.5" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>',
+    surpris: '<circle cx="0" cy="-51.5" r="2.4" fill="' + INK + '"/>',
+    serieux: '<path d="M-4 -52 L4 -52" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>',
+    rire:    '<path d="M-5 -54 Q0 -46 5 -54 Z" fill="' + INK + '"/>',
+  }[h];
+  const ch = R.hc;
+  const cheveux = {
+    court:   '<path d="M-12 -60 Q-12 -73 0 -72 Q12 -73 12 -60 Q8 -66 0 -66 Q-8 -66 -12 -60Z" fill="' + ch + '"/>',
+    chignon: '<circle cx="0" cy="-73" r="5.5" fill="' + ch + '"/><path d="M-12 -58 Q-13 -73 0 -71 Q13 -73 12 -58 Q9 -67 0 -66 Q-9 -67 -12 -58Z" fill="' + ch + '"/>',
+    boucle:  '<g fill="' + ch + '"><circle cx="-9" cy="-66" r="5"/><circle cx="-3" cy="-70" r="5"/><circle cx="4" cy="-70" r="5"/><circle cx="10" cy="-65" r="5"/></g>',
+    raie:    '<path d="M-12 -59 Q-11 -73 2 -72 Q12 -71 12 -61 L4 -66 Q-6 -67 -12 -59Z" fill="' + ch + '"/>',
+    queue:   '<path d="M9 -66 Q22 -62 15 -46" fill="none" stroke="' + ch + '" stroke-width="5" stroke-linecap="round"/><path d="M-12 -60 Q-12 -73 0 -72 Q12 -73 12 -60 Q8 -66 0 -66 Q-8 -66 -12 -60Z" fill="' + ch + '"/>',
+    casquette: '<rect x="-13" y="-74" width="26" height="10" rx="3" fill="' + ch + '"/><path d="M-15 -64 H9" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/><circle cx="0" cy="-69" r="2.2" fill="#F2C94C"/>',
+  }[R.h] || '';
+  let extra = '';
+  if (R.lunettes) extra += '<g fill="none" stroke="' + INK + '" stroke-width="1.3"><circle cx="-4.5" cy="-59" r="3.6"/><circle cx="4.5" cy="-59" r="3.6"/><path d="M-0.9 -59 h1.8"/></g>';
+  if (R.casque) extra += '<path d="M-13 -60 Q-13 -76 0 -76 Q13 -76 13 -60" fill="none" stroke="' + INK + '" stroke-width="2"/><rect x="-15" y="-63" width="4" height="8" rx="2" fill="' + INK + '"/><path d="M-13 -56 Q-10 -50 -4 -50" fill="none" stroke="' + INK + '" stroke-width="1.4"/>';
+  const cravate = R.cravate ? '<path d="M0 -45 L-3 -39 L0 -27 L3 -39Z" fill="#E5484D" stroke="' + INK + '" stroke-width="1"/>' : '<path d="M-5 -46 L0 -41 L5 -46" fill="none" stroke="#fff" stroke-width="1.6" opacity=".8"/>';
+  return '<g transform="translate(' + x + ' ' + y + ')' + (flip ? ' scale(-1 1)' : '') + '"><g class="' + (anim || 'tk-bob') + '">'
+    + '<path d="M-6 0 V-18 M6 0 V-18" stroke="' + INK + '" stroke-width="4.5" stroke-linecap="round"/>'
+    + '<path d="' + bras + '" stroke="' + INK + '" stroke-width="4" stroke-linecap="round" fill="none"/>'
+    + '<rect x="-12" y="-46" width="24" height="30" rx="9" fill="' + R.c + '" stroke="' + INK + '" stroke-width="2"/>' + cravate
+    + '<circle cx="0" cy="-59" r="12" fill="' + R.peau + '" stroke="' + INK + '" stroke-width="2"/>'
+    + cheveux + yeux + bouche + extra
+    + '</g></g>';
+}
+
+function decor(nom) {
+  const sol = '<rect x="0" y="112" width="200" height="18" fill="#EFE9DE"/><path d="M0 112 H200" stroke="' + INK + '" stroke-width="1.5"/>';
+  const D = {
+    bureau: '<rect x="12" y="14" width="44" height="34" rx="3" fill="#DCEBFF" stroke="' + INK + '" stroke-width="1.5"/><path d="M34 14 V48 M12 31 H56" stroke="' + INK + '" stroke-width="1.2"/>'
+      + '<rect x="70" y="86" width="60" height="7" rx="2" fill="#B98A5E" stroke="' + INK + '" stroke-width="1.5"/><path d="M76 93 V112 M124 93 V112" stroke="' + INK + '" stroke-width="2"/>'
+      + '<rect x="88" y="72" width="24" height="14" rx="2" fill="#3A3A3C" stroke="' + INK + '" stroke-width="1.2"/><rect x="91" y="75" width="18" height="8" fill="#7FB8FF" class="tk-blink"/>'
+      + '<rect x="176" y="96" width="12" height="16" fill="#C46A3B" stroke="' + INK + '" stroke-width="1.2"/><path d="M182 96 q-10 -14 -2 -24 q4 10 2 24 q8 -14 6 -22" fill="#4CAF6A" stroke="' + INK + '" stroke-width="1.2"/>',
+    salle: '<rect x="58" y="12" width="84" height="48" rx="3" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/><path d="M68 26 h40 M68 36 h56 M68 46 h30" stroke="#0071E3" stroke-width="2.2" stroke-linecap="round"/><path d="M112 52 l8 -12 l8 6 l8 -14" fill="none" stroke="#E5484D" stroke-width="2"/>'
+      + '<path d="M100 60 V70" stroke="' + INK + '" stroke-width="1.5"/>',
+    labo: [0, 1, 2].map((i) => '<rect x="' + (28 + i * 52) + '" y="12" width="44" height="32" rx="3" fill="#16222E" stroke="' + INK + '" stroke-width="1.5"/>'
+        + '<path d="M' + (33 + i * 52) + ' 20 h' + (14 + i * 6) + ' M' + (33 + i * 52) + ' 27 h' + (24 - i * 4) + ' M' + (33 + i * 52) + ' 34 h' + (18 + i * 3) + '" stroke="#3FCB98" stroke-width="2" stroke-linecap="round"/>'
+        + '<rect x="' + (33 + i * 52 + 20) + '" y="31" width="5" height="5" fill="#3FCB98" class="tk-blink"/>').join('')
+      + '<rect x="60" y="88" width="80" height="6" rx="2" fill="#8E8E93" stroke="' + INK + '" stroke-width="1.4"/><path d="M66 94 V112 M134 94 V112" stroke="' + INK + '" stroke-width="2"/>',
+    ville: '<circle cx="170" cy="24" r="10" fill="#FFD43B" class="tk-pulse"/>'
+      + '<path d="M10 112 V60 H34 V112 M38 112 V44 H62 V112 M138 112 V52 H160 V112 M164 112 V70 H192 V112" fill="#D7E3F4" stroke="' + INK + '" stroke-width="1.4"/>'
+      + '<path d="M16 68 h4 M26 68 h4 M16 80 h4 M26 80 h4 M44 54 h4 M54 54 h4 M44 66 h4 M54 66 h4 M144 62 h4 M152 62 h4 M170 80 h4 M182 80 h4" stroke="#7FA6D9" stroke-width="3"/>',
+    ecran: '<rect x="54" y="10" width="92" height="58" rx="4" fill="#fff" stroke="' + INK + '" stroke-width="1.8"/><path d="M100 68 V78 M86 78 H114" stroke="' + INK + '" stroke-width="2"/>'
+      + [0, 1, 2, 3].map((i) => '<rect x="' + (68 + i * 18) + '" y="' + (52 - i * 9) + '" width="10" height="' + (10 + i * 9) + '" fill="' + ['#0071E3', '#5E5CE6', '#34C759', '#FF9F0A'][i] + '" class="tk-grow" style="animation-delay:' + (i * 0.15) + 's"/>').join(''),
+  };
+  return (D[nom] || D.bureau) + sol;
+}
+
+// Accessoires des illustrations de module (centrés vers x=140)
+function accessoire(nom) {
+  const s = 'stroke="' + INK + '" stroke-width="2"';
+  const A = {
+    ordinateur: '<rect x="112" y="30" width="60" height="42" rx="4" fill="#fff" ' + s + '/><rect x="118" y="36" width="48" height="30" fill="#16222E"/><path d="M123 44 h18 M123 51 h28 M123 58 h12" stroke="#3FCB98" stroke-width="2.5" stroke-linecap="round"/><rect x="140" y="55" width="6" height="5" fill="#3FCB98" class="tk-blink"/><path d="M106 80 H178 L172 72 H112Z" fill="#D2D2D7" ' + s + '/>',
+    loupe: '<rect x="116" y="30" width="46" height="58" rx="3" fill="#fff" ' + s + '/><path d="M123 42 h32 M123 52 h26 M123 62 h30 M123 72 h20" stroke="#B0B0B8" stroke-width="2.5" stroke-linecap="round"/><g class="tk-scan"><circle cx="140" cy="54" r="15" fill="rgba(127,184,255,.35)" stroke="' + INK + '" stroke-width="3"/><path d="M151 65 L166 80" stroke="' + INK + '" stroke-width="6" stroke-linecap="round"/></g>',
+    cadenas: '<g class="tk-pulse"><path d="M128 52 V40 a12 12 0 0 1 24 0 V52" fill="none" ' + s.replace('2"', '5"') + '/><rect x="120" y="50" width="40" height="34" rx="6" fill="#FFD43B" ' + s + '/><circle cx="140" cy="64" r="4" fill="' + INK + '"/><path d="M140 66 V74" stroke="' + INK + '" stroke-width="3"/></g>',
+    donnees: [0, 1, 2].map((i) => '<g class="tk-pop" style="animation-delay:' + (i * 0.25) + 's"><path d="M118 ' + (78 - i * 18) + ' v12 a22 7 0 0 0 44 0 v-12" fill="' + ['#5E5CE6', '#0071E3', '#0FA3A3'][i] + '" ' + s + '/><ellipse cx="140" cy="' + (78 - i * 18) + '" rx="22" ry="7" fill="#EAF3FF" ' + s + '/></g>').join(''),
+    balance: '<path d="M140 28 V86 M124 88 H156" ' + s + ' stroke-linecap="round"/><g class="tk-tilt"><path d="M112 38 H168" ' + s + '/><path d="M114 38 L106 58 H122Z M166 38 L158 58 H174Z" fill="#FFD43B" ' + s + '/></g><circle cx="140" cy="28" r="4" fill="' + INK + '"/>',
+    graphique: '<path d="M112 86 H174 M112 86 V28" ' + s + '/>' + [0, 1, 2, 3].map((i) => '<rect x="' + (118 + i * 13) + '" y="' + (70 - i * 12) + '" width="9" height="' + (16 + i * 12) + '" fill="' + ['#FF9F0A', '#34C759', '#0071E3', '#5E5CE6'][i] + '" class="tk-grow" style="animation-delay:' + (i * 0.18) + 's"/>').join(''),
+    cerveau: '<path d="M126 74 q-14 -2 -12 -16 q-6 -14 8 -20 q4 -12 18 -8 q14 -6 20 6 q12 4 8 18 q4 14 -10 18 q-6 10 -18 6 q-10 6 -14 -4Z" fill="#FFB3C7" ' + s + '/><path d="M140 34 V78 M126 50 q8 4 14 0 M140 60 q8 -6 16 0" fill="none" stroke="' + INK + '" stroke-width="1.6"/>' + '<path d="M170 30 l4 -8 M176 40 l8 -2 M108 32 l-5 -6" stroke="#FF9F0A" stroke-width="3" stroke-linecap="round" class="tk-blink"/>',
+    bouclier: '<g class="tk-pulse"><path d="M140 26 L166 36 V58 Q166 78 140 90 Q114 78 114 58 V36Z" fill="#1F3A68" ' + s + '/><path d="M128 58 l8 8 l16 -18" fill="none" stroke="#3FCB98" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>',
+    reseau: '<path d="M140 56 L116 34 M140 56 L168 36 M140 56 L118 82 M140 56 L166 80 M116 34 L168 36" stroke="' + INK + '" stroke-width="1.6"/>' + [[140, 56, '#0071E3'], [116, 34, '#5E5CE6'], [168, 36, '#34C759'], [118, 82, '#FF9F0A'], [166, 80, '#E5484D']].map((p, i) => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + (i ? 7 : 10) + '" fill="' + p[2] + '" ' + s + ' class="tk-pulse" style="animation-delay:' + (i * 0.3) + 's"/>').join(''),
+    document: '<rect x="116" y="24" width="48" height="64" rx="3" fill="#fff" ' + s + '/><path d="M124 36 h32 M124 46 h28 M124 56 h32 M124 66 h18" stroke="#B0B0B8" stroke-width="2.5" stroke-linecap="round"/><g class="tk-pop"><rect x="138" y="66" width="30" height="14" rx="2" fill="none" stroke="#E5484D" stroke-width="2.5" transform="rotate(-14 153 73)"/><text x="153" y="77" font-size="8" font-weight="800" fill="#E5484D" text-anchor="middle" transform="rotate(-14 153 73)">VALIDÉ</text></g>',
+    equipe: perso(122, 92, 'collegue', 'content', false, 'tk-bob2').replace('translate(122 92)', 'translate(122 92) scale(.7)') + perso(158, 92, 'manager', 'parle', true).replace('translate(158 92) scale(-1 1)', 'translate(158 92) scale(-.7 .7)'),
+    cible: '<circle cx="140" cy="58" r="30" fill="#fff" ' + s + '/><circle cx="140" cy="58" r="20" fill="#E5484D" ' + s + '/><circle cx="140" cy="58" r="10" fill="#fff" ' + s + '/><circle cx="140" cy="58" r="4" fill="#E5484D"/><g class="tk-pop"><path d="M140 58 L176 30" stroke="' + INK + '" stroke-width="3"/><path d="M176 30 l-2 10 M176 30 l-10 2" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/></g>',
+    fusee: '<g class="tk-up"><path d="M140 24 Q154 38 152 68 H128 Q126 38 140 24Z" fill="#fff" ' + s + '/><circle cx="140" cy="46" r="6" fill="#7FB8FF" ' + s + '/><path d="M128 60 L118 74 L128 70 M152 60 L162 74 L152 70" fill="#E5484D" ' + s + '/><path d="M134 70 Q140 88 146 70" fill="#FF9F0A" class="tk-blink"/></g>',
+    engrenage: '<g class="tk-spin"><circle cx="140" cy="58" r="22" fill="#8E8E93" stroke="' + INK + '" stroke-width="2" stroke-dasharray="9 5"/><circle cx="140" cy="58" r="17" fill="#AEAEB2" ' + s + '/><circle cx="140" cy="58" r="6" fill="#fff" ' + s + '/></g>',
+    drapeau: '<path d="M122 92 V24" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/><g class="tk-wave"><rect x="123" y="26" width="16" height="30" fill="#0055A4"/><rect x="139" y="26" width="16" height="30" fill="#fff"/><rect x="155" y="26" width="16" height="30" fill="#EF4135"/><rect x="123" y="26" width="48" height="30" fill="none" ' + s + '/></g>',
+  };
+  return A[nom] || A.document;
+}
+const DESSINS = ['ordinateur', 'loupe', 'cadenas', 'donnees', 'balance', 'graphique', 'cerveau', 'bouclier', 'reseau', 'document', 'equipe', 'cible', 'fusee', 'engrenage', 'drapeau'];
+
+function illustration(dessin, i) {
+  const role = ['candidat', 'expert', 'enqueteur', 'collegue', 'manager', 'recruteur'][i % 6];
+  const humeur = ['parle', 'pensif', 'content', 'surpris', 'rire', 'serieux'][i % 6];
+  return '<svg viewBox="0 0 200 120" role="img" aria-label="Illustration : ' + esc(dessin) + '">'
+    + '<ellipse cx="100" cy="104" rx="90" ry="6" fill="rgba(0,0,0,.06)"/>'
+    + perso(56, 104, role, humeur, false) + accessoire(dessin) + '</svg>';
+}
+
+function scene(c) {
+  const g = ROLES[c.gauche] ? c.gauche : 'candidat';
+  const dd = ROLES[c.droite] ? c.droite : null;
+  return '<svg viewBox="0 0 200 130" role="img" aria-label="Case de BD">' + decor(c.decor)
+    + perso(dd ? 48 : 70, 112, g, c.humeurG, false, 'tk-bob')
+    + (dd ? perso(152, 112, dd, c.humeurD, true, 'tk-bob2') : '') + '</svg>';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Génération par l'IA, une partie après l'autre
+// ═══════════════════════════════════════════════════════════════════════════
+// Le profil vient du CV en PDF déposé dans les Réglages. Regles.txt commence
+// par le barème de scoring : en prendre le début donnait à l'IA un candidat
+// sans parcours, qu'elle s'inventait.
+async function profilCandidat() {
+  try {
+    const r = await fetch('/api/revision/cv');
+    const c = ((await r.json()).texte || '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+    // Le résumé du CV (années d'expérience, taille des SI) est souvent à la fin.
+    return c.slice(0, 8000);
+  } catch (e) { return ''; }
+}
+
+// Chaque partie est écrite par un appel séparé : sans ce fil commun, le cours,
+// le pitch et les réponses modèles se contredisaient (un pitch qui revendique
+// l'expérience d'enquête que la fiche classait parmi les manques).
+function contexte(d, avecCours) {
+  const x = d.sections.decodage;
+  let s = 'ANNONCE :\n' + d.annonce.slice(0, 6000) + '\n\n';
+  if (d.profil) s += 'CV DU CANDIDAT (seule source sur son parcours) :\n' + d.profil + '\n\n';
+  else s += 'CV DU CANDIDAT : inconnu. N\'invente aucune expérience : dans les réponses modèles, mets des repères entre crochets comme [ton expérience en X].\n\n';
+  if (x) {
+    s += 'ANALYSE DU POSTE DÉJÀ FAITE (reste cohérent avec elle) :\n- Poste : ' + x.titre + ' chez ' + x.employeur + '\n'
+      + '- Statut et contrat, tels qu\'écrits dans l\'annonce : ' + (x.contrat || 'non précisés') + '\n'
+      + '- Compétences écrites dans l\'annonce : ' + (x.attendus.filter((a) => attenduEcrit(a, d.annonce)).map((a) => a.competence).join(' ; ') || 'aucune précise') + '\n'
+      + '- Attentes seulement déduites, que l\'annonce n\'écrit pas (ne les présente jamais comme demandées) : ' + (x.attendus.filter((a) => !attenduEcrit(a, d.annonce)).map((a) => a.competence).join(' ; ') || 'aucune') + '\n'
+      + '- Mots-clés de l\'annonce : ' + motsAnnonce(x, d.annonce).join(', ') + '\n';
+    if (x.atouts.length) s += '- Atouts réels du candidat : ' + x.atouts.map((a) => a.atout).join(' ; ') + '\n';
+    if (x.ecarts.length) s += '- Ce qui manque au candidat (ne prétends jamais le contraire) : ' + x.ecarts.map((a) => a.ecart).join(' ; ') + '\n';
+    s += '\n';
+  }
+  if (avecCours && tab(d.sections.cours).length) {
+    s += 'COURS DÉJÀ ÉCRIT (accorde-toi avec lui) :\n' + d.sections.cours.map((m, i) => (i + 1) + '. ' + m.titre + ' : ' + m.retenir).join('\n') + '\n\n';
+  }
+  return s;
+}
+const REGLES = 'Règles :\n'
+  + '- Employeur : n\'invente aucun chiffre, date, affaire, partenaire, autorité de tutelle ni fait précis. Si l\'annonce ne le dit pas, reste général.\n'
+  + '- Statut et contrat : reprends les mots de l\'annonce, sans en déduire autre chose (civil ou militaire, renouvellement, avantages).\n'
+  + '- Compétences demandées : uniquement celles que l\'annonce écrit. Un outil, un langage ou une méthode qu\'elle ne cite pas peut être évoqué comme courant dans le métier, jamais comme exigé par ce poste.\n'
+  + '- Candidat : uniquement ce que dit son CV. Aucune mission, aucun client, aucun chiffre, pourcentage, durée, taille d\'équipe ou résultat qui n\'y figure pas ; les chiffres que le CV donne, reprends-les tels quels ; seulement s\'il n\'en donne pas et qu\'une réponse gagnerait à être chiffrée, écris [chiffre à préciser]. N\'écris jamais un pourcentage de correspondance avec le poste. Ne lui fais pas dire qu\'il a déjà utilisé un outil absent du CV.\n'
+  + '- Ne lui prête jamais une expérience que l\'analyse classe parmi ses manques : il la présente comme une chose à apprendre.\n'
+  + '- Tutoie le candidat quand tu t\'adresses à lui. Les réponses modèles et le pitch sont à la première personne, dans sa bouche.\n'
+  + '- Tout le texte est en français.\n';
+
+const GEN = {
+  async decodage(d) {
+    const j = await ia(contexte(d) + 'Analyse cette annonce pour préparer l\'entretien.\n' + REGLES + 'Réponds avec ce JSON :\n'
+      + '{"titre":"intitulé court du poste","employeur":"","lieu":"","contrat":"le statut et le contrat, avec les mots exacts de l\'annonce",'
+      + '"resume":"2 à 3 phrases : ce qu\'on attend vraiment de la personne recrutée",'
+      + '"attendus":[{"competence":"","extrait":"les mots exacts de l\'annonce qui la demandent, vide si c\'est une déduction","preuve":"ce que le recruteur voudra entendre pour être convaincu","poids":3}],'
+      + '"motsCles":["8 à 12 termes copiés tels quels dans l\'annonce à replacer pendant l\'entretien"],'
+      + '"organisation":{"nom":"","mission":"ce que fait cette structure, en 2 phrases","faits":["3 à 5 choses à savoir sur elle"]},'
+      + '"atouts":[{"atout":"point réel du CV qui colle à l\'offre","argument":"comment le formuler à l\'oral, 2 phrases"}],'
+      + '"ecarts":[{"ecart":"ce que l\'annonce demande et que le CV ne montre pas","parade":"comment le présenter honnêtement, 2 phrases"}],'
+      + '"deroule":["étapes probables du recrutement, 15 mots maximum chacune"]}\n'
+      + 'attendus : 5 à 8 éléments, poids de 1 (secondaire) à 3 (indispensable). atouts : 3 à 5. ecarts : 2 à 4. deroule : 3 à 6 étapes ; si l\'annonce ne décrit pas le processus, reste prudent (« probablement »).', { maxTokens: 3000 });
+    const o = j.organisation || {};
+    d.sections.decodage = {
+      titre: txt(j.titre, 120) || d.titre, employeur: txt(j.employeur, 120), lieu: txt(j.lieu, 80), contrat: txt(j.contrat, 160), resume: txt(j.resume, 700),
+      attendus: tab(j.attendus).map((a) => ({ competence: txt(a.competence, 140), extrait: txt(a.extrait, 200), preuve: txt(a.preuve, 300), poids: Math.min(3, Math.max(1, parseInt(a.poids, 10) || 2)) })).filter((a) => a.competence).slice(0, 10),
+      motsCles: tab(j.motsCles).map((m) => item(m, 50)).filter(Boolean).slice(0, 14),
+      organisation: { nom: txt(o.nom, 120), mission: txt(o.mission, 500), faits: tab(o.faits).map((f) => item(f, 300)).filter(Boolean).slice(0, 6) },
+      atouts: tab(j.atouts).map((a) => ({ atout: txt(a.atout, 200), argument: txt(a.argument, 500) })).filter((a) => a.atout).slice(0, 6),
+      ecarts: tab(j.ecarts).map((a) => ({ ecart: txt(a.ecart, 200), parade: txt(a.parade, 600) })).filter((a) => a.ecart).slice(0, 5),
+      deroule: tab(j.deroule).map((e) => item(e, 160)).filter(Boolean).slice(0, 7),
+    };
+    if (d.sections.decodage.titre) d.titre = d.sections.decodage.titre;
+    if (d.sections.decodage.employeur) d.employeur = d.sections.decodage.employeur;
+  },
+
+  async cours(d) {
+    const j = await ia(contexte(d) + 'Écris un mini-cours de 6 modules pour réussir cet entretien : l\'employeur et son cadre (statut, organisation, missions), le métier au quotidien, puis les notions techniques ou juridiques citées dans l\'annonce, expliquées simplement et justement. Adresse-toi au candidat en le tutoyant. Quand une notion dépasse ce que dit l\'annonce, présente-la comme une pratique générale du domaine, pas comme une règle de cet employeur.\n' + REGLES + 'Réponds avec ce JSON :\n'
+      + '{"modules":[{"titre":"","dessin":"un mot parmi : ' + DESSINS.join(', ') + '","accroche":"une phrase qui donne envie",'
+      + '"points":["4 à 6 phrases courtes, une idée par phrase"],"exemple":"un cas concret lié au poste","retenir":"une phrase-mémo à retenir par cœur",'
+      + '"schema":{"type":"flux | cycle | pyramide | carte","titre":"","elements":["3 à 6 libellés de 5 mots maximum"],"notes":["une explication de 15 mots maximum par élément, dans le même ordre"]}}]}\n'
+      + 'flux = étapes dans l\'ordre ; cycle = boucle qui recommence ; pyramide = du socle (premier élément) au sommet ; carte = notion centrale (premier élément) et ses branches.', { maxTokens: 4096 });
+    d.sections.cours = tab(j.modules).map((m, i) => {
+      const sc = m.schema || {};
+      const el = tab(sc.elements).map((e) => item(e, 60)).filter(Boolean).slice(0, 7);
+      return {
+        titre: txt(m.titre, 120) || ('Module ' + (i + 1)), dessin: DESSINS.includes(m.dessin) ? m.dessin : DESSINS[i % DESSINS.length],
+        accroche: txt(m.accroche, 250), points: tab(m.points).map((p) => item(p, 400)).filter(Boolean).slice(0, 8),
+        exemple: txt(m.exemple, 600), retenir: txt(m.retenir, 300),
+        schema: el.length >= 2 ? { type: ['flux', 'cycle', 'pyramide', 'carte'].includes(sc.type) ? sc.type : 'flux', titre: txt(sc.titre, 100) || txt(m.titre, 100), elements: el, notes: el.map((_e, k) => txt(tab(sc.notes)[k], 200)) } : null,
+      };
+    }).filter((m) => m.points.length);
+    if (!d.sections.cours.length) throw new Error('Le cours est revenu vide, relance cette partie.');
+  },
+
+  async quiz(d) {
+    const j = await ia(contexte(d, true) + 'Prépare des exercices de révision sur l\'employeur, le poste et les notions du cours.\n' + REGLES
+      + '- Chaque question porte sur l\'annonce ou sur le cours ci-dessus, jamais sur le parcours du candidat. La bonne réponse doit s\'y trouver vraiment, et l\'explication dit d\'où elle vient ; si tu ne peux pas la justifier ainsi, change de question.\n'
+      + '- Les cartes reprennent les notions du cours, en tutoyant le candidat.\nRéponds avec ce JSON :\n'
+      + '{"qcm":[{"q":"question","choix":["4 réponses possibles"],"bonne":0,"explication":"pourquoi c\'est la bonne réponse, 2 phrases"}],'
+      + '"cartes":[{"recto":"notion ou question courte","verso":"réponse en 1 à 2 phrases"}]}\n'
+      + 'Fais 14 questions de qcm (bonne = index de la bonne réponse dans choix, de 0 à 3) et 12 cartes. Les mauvaises réponses doivent être plausibles, et une seule réponse doit être juste.', { maxTokens: 4096 });
+    d.sections.qcm = tab(j.qcm).map((q) => {
+      // L'index « bonne » se lit sur la liste brute : filtrer d'abord le décalerait.
+      const brut = tab(q.choix).slice(0, 5).map((c) => txt(c, 200));
+      let b = q.bonne;
+      if (typeof b === 'string') {
+        const t = b.trim();
+        if (/^[A-Ea-e]$/.test(t)) b = t.toUpperCase().charCodeAt(0) - 65;
+        else if (/^\d+$/.test(t)) b = parseInt(t, 10);
+        else b = brut.findIndex((c) => c.toLowerCase() === t.toLowerCase());
+      }
+      const juste = brut[b];
+      if (!juste) return null;
+      const choix = brut.filter((c, k) => c && brut.findIndex((x) => x.toLowerCase() === c.toLowerCase()) === k);
+      b = choix.findIndex((x) => x.toLowerCase() === juste.toLowerCase());
+      // L'IA met très souvent la bonne réponse en premier : on rebat les cartes.
+      const ordre = melange(choix.map((_c, k) => k));
+      return { q: txt(q.q, 400), choix: ordre.map((k) => choix[k]), bonne: ordre.indexOf(b), explication: txt(q.explication, 600) };
+    // Malgré la consigne, l'IA glisse des questions sur le CV (« quel outil
+    // n'est PAS dans ton CV ? ») : le quiz teste le poste, pas le candidat.
+    }).filter((q) => q && q.q && q.choix.length >= 2 && !/\b(ton|ta|tes|votre|vos)\s+(cv|parcours|exp[ée]rience|profil|poste actuel|missions pass[ée]es)\b/i.test(q.q)).slice(0, 12);
+    d.sections.cartes = tab(j.cartes).map((c) => ({ recto: txt(c.recto, 200), verso: txt(c.verso, 500) })).filter((c) => c.recto && c.verso);
+    if (!d.sections.qcm.length) throw new Error('Le quiz est revenu vide, relance cette partie.');
+  },
+
+  async entretien(d) {
+    // D'abord les 12 questions seules, en un appel court : écrites ensemble,
+    // elles ne se répètent pas et suivent la répartition par type (deux lots
+    // indépendants reposaient deux fois la même question). Puis les réponses
+    // par lots de 4 : à 12, et même à 6, la réponse dépassait la limite de
+    // tokens et arrivait coupée.
+    const TYPES = ['motivation', 'parcours', 'employeur', 'piège', 'technique', 'situation'];
+    const plan = await ia(contexte(d, true) + 'Liste les 12 questions que le recruteur posera très probablement pour CE poste, telles qu\'il les posera (il vouvoie).\n'
+      + 'Répartition exacte : 2 motivation, 2 parcours, 1 employeur (ce que le candidat sait de cette structure et de ses missions), 1 piège (question déstabilisante, par exemple sur un manque du profil), 4 technique (compétences de l\'annonce), 2 situation (« vous êtes face à tel cas concret du métier, que faites-vous ? »).\n'
+      + 'Les 12 questions portent sur 12 sujets différents : aucune ne doit recouper une autre.\nRéponds avec ce JSON :\n'
+      + '{"questions":[{"q":"","type":"' + TYPES.join(' | ') + '"}],"aPoser":["5 questions intelligentes que le candidat posera au recruteur en fin d\'entretien, sans affirmer de fait sur l\'employeur"]}', { maxTokens: 2000, temperature: 0.4 });
+    const qs = tab(plan.questions).map((q) => {
+      let t = txt(q.type, 30).toLowerCase(); if (t === 'piege') t = 'piège'; if (t.startsWith('mise')) t = 'situation';
+      return { q: txt(q.q, 400), type: TYPES.includes(t) ? t : 'parcours' };
+    }).filter((q) => q.q).slice(0, 14);
+    if (!qs.length) throw new Error('Aucune question n\'est revenue, relance cette partie.');
+    const reponses = (part) => ia(contexte(d, true) + 'Aide le candidat à répondre à ces questions d\'entretien.\n' + REGLES
+      + '- Une question de situation se répond par une méthode (« je commencerais par… »), pas par une anecdote inventée.\n'
+      + 'QUESTIONS :\n' + part.map((q, k) => (k + 1) + '. ' + q.q).join('\n') + '\n'
+      + 'Réponds avec ce JSON, une entrée par question, dans le même ordre :\n'
+      + '{"reponses":[{"n":1,"pourquoi":"ce que le recruteur cherche à savoir, 1 phrase","trame":["3 étapes de 15 mots maximum chacune"],"exemple":"une réponse modèle à la première personne, 70 mots maximum, appuyée sur le CV"}]}\nGarde exactement ces noms de clés, sans accent.', { maxTokens: 4096 });
+    const lots = [];
+    for (let k = 0; k < qs.length; k += 4) lots.push(qs.slice(k, k + 4));
+    for (let l = 0; l < lots.length; l++) {
+      const j = await reponses(lots[l]);
+      const rs = tab(j.reponses || Object.values(j).find(Array.isArray));
+      lots[l].forEach((q, k) => {
+        // Rangé par « n » quand l'IA le donne, sinon par position.
+        const r = rs.find((x) => parseInt(x && x.n, 10) === k + 1) || rs[k] || {};
+        q.pourquoi = txt(r.pourquoi, 400);
+        q.trame = tab(r.trame).map((e) => item(e, 250)).filter(Boolean).slice(0, 5);
+        q.exemple = txt(r.exemple, 900);
+      });
+    }
+    if (!qs.some((q) => q.exemple)) throw new Error('Les réponses modèles ne sont pas revenues, relance cette partie.');
+    d.sections.questions = qs;
+    d.sections.aPoser = tab(plan.aPoser).map((q) => item(q, 300)).filter(Boolean).slice(0, 8);
+  },
+
+  async bd(d) {
+    const roles = Object.keys(ROLES).join(', ');
+    const j = await ia(contexte(d, true) + 'Écris 3 petites BD de 4 cases pour aider à retenir : (1) une journée type dans ce poste, (2) un moment clé de l\'entretien avec la question piège et la bonne façon d\'y répondre, entre le candidat (à gauche) et le recruteur (à droite), (3) une notion clé du cours expliquée simplement entre deux personnages. Puis le pitch et la check-list du jour J.\n' + REGLES
+      + '- Les BD ne citent aucune affaire, date ou statistique réelle. Dans la BD 2, la bonne réponse du candidat s\'appuie sur son CV.\n'
+      + '- Le pitch ne contient que des faits et des chiffres présents dans le CV, et présente honnêtement ce qui manque au profil comme une chose à apprendre.\n'
+      + 'Réponds avec ce JSON :\n'
+      + '{"bd":[{"titre":"","morale":"la leçon en une phrase","cases":[{"legende":"narration courte (moment ou contexte, 12 mots maximum), ou vide","decor":"bureau | salle | labo | ville | ecran",'
+      + '"gauche":"rôle parmi : ' + roles + '","droite":"rôle parmi la même liste, ou vide","humeurG":"' + HUMEURS.join(' | ') + '","humeurD":"même liste",'
+      + '"bulles":[{"qui":"le rôle qui parle, celui de gauche ou celui de droite","texte":"18 mots maximum","pense":false}]}]}],'
+      + '"pitch":{"court":"présentation de 30 secondes à la première personne","long":"présentation de 2 minutes : parcours, ce que j\'apporte, pourquoi ce poste"},'
+      + '"jourJ":["8 points concrets à préparer ou vérifier pour cet entretien précis, en tutoyant"]}\n'
+      + 'Chaque case a 1 ou 2 bulles. Dès que deux personnes parlent dans une case, remplis « droite » : chaque bulle sort de la bouche d\'un personnage dessiné.', { maxTokens: 4096, temperature: 0.6 });
+    const HUM = (h) => HUMEURS.includes(h) ? h : 'content';
+    // « qui » arrive comme rôle (« recruteur ») ou comme côté (« g », « droite ») :
+    // on le ramène au côté du personnage, sinon la réplique part dans la mauvaise bouche.
+    const sansAccent = (s) => txt(s, 30).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const role = (r) => ROLES[sansAccent(r)] ? sansAccent(r) : '';
+    const cote = (u, g, dr) => {
+      const q = sansAccent(u.qui);
+      if (q === 'd' || q === 'droite') return 'd';
+      if (!q || q === 'g' || q === 'gauche' || q.includes(g)) return 'g';
+      // Tout autre locuteur (« recruteur », « juriste ») est celui de droite.
+      return dr && dr !== g ? 'd' : 'g';
+    };
+    d.sections.bd = tab(j.bd).map((b) => ({
+      titre: txt(b.titre, 100), morale: txt(b.morale, 250),
+      cases: tab(b.cases).slice(0, 6).map((c) => {
+        const g = role(c.gauche) || 'candidat';
+        let dr = role(c.droite);
+        // Deux voix mais un seul personnage dessiné : la réplique de l'autre
+        // partait dans la bouche du premier. On fait entrer le second.
+        if (!dr) {
+          const autre = tab(c.bulles).map((u) => sansAccent(u.qui)).find((q) => q && !['g', 'gauche', 'd', 'droite', g].includes(q));
+          if (autre) dr = role(autre) || (g === 'collegue' ? 'expert' : 'collegue');
+        }
+        return {
+          legende: txt(c.legende, 120), decor: ['bureau', 'salle', 'labo', 'ville', 'ecran'].includes(c.decor) ? c.decor : 'bureau',
+          gauche: g, droite: dr, humeurG: HUM(c.humeurG), humeurD: HUM(c.humeurD),
+          bulles: tab(c.bulles).slice(0, 3).map((u) => ({ qui: dr ? cote(u, g, dr) : 'g', texte: txt(u.texte, 220), pense: u.pense === true })).filter((u) => u.texte),
+        };
+      }).filter((c) => c.bulles.length),
+    })).filter((b) => b.cases.length);
+    const p = j.pitch || {};
+    d.sections.pitch = { court: txt(p.court, 1200), long: txt(p.long, 3500) };
+    d.sections.jourJ = tab(j.jourJ).map((e) => item(e, 400)).filter(Boolean).slice(0, 12);
+    if (!d.sections.bd.length) throw new Error('Les BD sont revenues vides, relance cette partie.');
+  },
+};
+
+const SECTION = { decodage: 'decodage', cours: 'cours', quiz: 'qcm', entretien: 'questions', bd: 'bd' };
+const REMISE = {
+  decodage: () => {},
+  cours: (d) => { d.progres.modules = {}; if (S.id === d.id) { S.ouverts = {}; S.schemaJeu = {}; } },
+  quiz: (d) => { d.progres.quizMeilleur = null; d.progres.cartes = {}; if (S.id === d.id) { S.quiz = null; S.fc = null; } },
+  entretien: (d) => { d.progres.questions = {}; if (S.id === d.id) { S.ouverts = {}; S.brouillons = {}; } },
+  bd: (d) => { d.progres.checklist = {}; },
+};
+// Ce dont chaque partie s'inspire : si la source a été refaite après elle,
+// les deux ne racontent plus la même chose.
+const DEPEND = { cours: ['decodage'], quiz: ['decodage', 'cours'], entretien: ['decodage', 'cours'], bd: ['decodage', 'cours'] };
+const NOM_ETAPE = { decodage: 'Le poste', cours: 'Cours' };
+function perimee(d, cle) {
+  const g = d.generees || {};
+  return tab(DEPEND[cle]).filter((k) => g[k] && (!g[cle] || g[k] > g[cle]));
+}
+
+async function generer(d, seulement) {
+  if (S.gen) return;
+  const liste = seulement ? [seulement] : ETAPES.map((e) => e.cle).filter((k) => d.etat[k] !== 'ok');
+  S.gen = { id: d.id, etape: liste[0] };
+  // Relu à chaque génération : un CV changé entre-temps est pris en compte.
+  const cv = await profilCandidat();
+  if (cv) d.profil = cv;
+  for (const cle of liste) {
+    S.gen = { id: d.id, etape: cle };
+    rendre();
+    const avait = !!d.sections[SECTION[cle]];
+    try {
+      await GEN[cle](d);
+      d.etat[cle] = 'ok';
+      d.generees = d.generees || {};
+      d.generees[cle] = new Date().toISOString();
+      // La progression est rangée par numéro : sur un contenu neuf, elle
+      // cocherait des modules ou des questions qui n'ont jamais été travaillés.
+      if (avait) REMISE[cle](d);
+    } catch (e) {
+      d.etat[cle] = 'erreur';
+      d.erreurs[cle] = e.message || String(e);
+    }
+    if (d.etat[cle] === 'ok') delete d.erreurs[cle];
+    sauver();
+  }
+  S.gen = null;
+  rendre();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Progression
+// ═══════════════════════════════════════════════════════════════════════════
+function progres(d) {
+  const s = d.sections, p = d.progres, parts = [];
+  if (s.cours) parts.push(s.cours.filter((_m, i) => p.modules[i]).length / s.cours.length);
+  if (s.qcm) parts.push((p.quizMeilleur || 0) / 100);
+  if (s.cartes && s.cartes.length) parts.push(s.cartes.filter((_c, i) => p.cartes[i] === 'su').length / s.cartes.length);
+  if (s.questions) parts.push(s.questions.filter((_q, i) => tab(p.questions[i]).length).length / s.questions.length);
+  if (s.jourJ && s.jourJ.length) parts.push(s.jourJ.filter((_c, i) => p.checklist[i]).length / s.jourJ.length);
+  if (!parts.length) return 0;
+  return Math.round(100 * parts.reduce((a, b) => a + b, 0) / parts.length);
+}
+function anneau(pc) {
+  const r = 24, c = 2 * Math.PI * r;
+  return '<div class="anneau"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="' + r + '" fill="none" stroke="#EDEDF0" stroke-width="6"/>'
+    + '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="' + (pc >= 80 ? '#34C759' : '#0071E3') + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - pc / 100)) + '"/></svg><b>' + pc + '%</b></div>';
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Rendu
+// ═══════════════════════════════════════════════════════════════════════════
+const app = document.getElementById('app');
+
+function rendre() {
+  if (S.vue === 'dossier' && dossier()) app.innerHTML = vueDossier(dossier());
+  else { S.vue = 'accueil'; app.innerHTML = vueAccueil(); }
+  const fil = document.getElementById('chat-fil'); if (fil) fil.scrollTop = fil.scrollHeight;
+}
+
+function vueAccueil() {
+  const cartes = S.dossiers.slice().sort((a, b) => (b.creeLe || '').localeCompare(a.creeLe || '')).map((d) =>
+    '<button class="carte dossier" data-act="ouvrir" data-id="' + esc(d.id) + '">' + anneau(progres(d))
+    + '<div><div class="t">' + esc(d.titre) + '</div><div class="e">' + esc(d.employeur || 'Employeur à préciser') + '</div>'
+    + '<div class="d">Créé le ' + esc(dateFr(d.creeLe)) + (ETAPES.some((e) => d.etat[e.cle] !== 'ok') ? ' · <span style="color:var(--amber-fg)">incomplet</span>' : '') + '</div></div></button>').join('');
+  return '<div class="head"><div><h1>Prépare ton entretien</h1><p>Colle une annonce : tu obtiens un cours, des schémas, des BD, un quiz et les questions qu\'on va te poser.</p></div></div>'
+    + '<section class="nouveau"><div class="carte"><h3>Nouvelle révision</h3>'
+    + '<textarea id="annonce" aria-label="Texte de l\'annonce" placeholder="Colle ici le texte complet de l\'annonce (missions, profil, lieu, statut…)"></textarea>'
+    + '<div class="ligne-url"><input type="url" id="url-annonce" aria-label="Adresse de l\'offre" placeholder="… ou l\'adresse de l\'offre (si la page est lisible)"><button class="btn btn-sec" data-act="lire-url"><i class="fa-solid fa-link"></i> Lire</button></div>'
+    + '<div class="actions"><button class="btn btn-primary" data-act="creer"' + (S.gen ? ' disabled' : '') + '><i class="fa-solid fa-wand-magic-sparkles"></i> Créer mes révisions</button>'
+    + '<span class="sub" id="msg-nouveau" style="margin:0">Ton CV déposé dans les Réglages sert à personnaliser les réponses.</span></div></div>'
+    + '<div class="illu"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="0" y="130" width="200" height="20" fill="rgba(0,0,0,.04)"/>' + perso(60, 132, 'candidat', 'parle', false) + perso(140, 132, 'recruteur', 'content', true, 'tk-bob2')
+    + '<g class="tk-pop"><rect x="78" y="20" width="44" height="26" rx="10" fill="#fff" stroke="' + INK + '" stroke-width="2"/><text x="100" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#0071E3">?!</text></g></svg></div></section>'
+    + '<h2 style="margin-bottom:14px">Mes révisions</h2>'
+    + (cartes ? '<div class="dossiers">' + cartes + '</div>' : '<div class="carte vide">Aucune révision pour l\'instant. Colle ta première annonce au-dessus.</div>');
+}
+
+function vueDossier(d) {
+  const enCours = S.gen && S.gen.id === d.id;
+  const ong = ONGLETS.map((o) => {
+    const e = d.etat[o.etape];
+    const marque = enCours && S.gen.etape === o.etape ? '<i class="fa-solid fa-spinner fa-spin"></i>' : '';
+    return '<button class="onglet' + (S.onglet === o.id ? ' on' : '') + '" data-act="onglet" data-o="' + o.id + '"><i class="' + o.ic + '"></i>' + esc(o.nom) + marque + (e === 'erreur' && !marque ? ' <i class="fa-solid fa-circle-exclamation" style="color:var(--red)"></i>' : '') + '</button>';
+  }).join('');
+  let gen = '';
+  if (enCours) {
+    const i = ETAPES.findIndex((e) => e.cle === S.gen.etape);
+    gen = '<div class="gen"><i class="fa-solid fa-spinner fa-spin"></i><span>' + esc(ETAPES[i].nom) + '… (' + (i + 1) + '/' + ETAPES.length + ')</span><span class="barre"><i style="transform:scaleX(' + ((i + 0.5) / ETAPES.length) + ')"></i></span></div>';
+  } else if (!S.gen && ETAPES.some((e) => d.etat[e.cle] !== 'ok')) {
+    gen = '<div class="erreur"><span>Certaines parties ne sont pas encore prêtes.</span><button class="btn btn-sm btn-primary" data-act="continuer">Générer ce qui manque</button></div>';
+  }
+  const o = ONGLETS.find((x) => x.id === S.onglet) || ONGLETS[0];
+  _sources = CHIFFRES.sources(d.annonce + ' ' + (d.profil || '')); _nbDouteux = 0;
+  let contenu = contenuOnglet(d, o);
+  _sources = null;
+  if (_nbDouteux) contenu = '<p class="avert" style="margin-bottom:16px"><i class="fa-solid fa-magnifying-glass"></i><span>' + _nbDouteux + ' chiffre(s) <mark class="douteux">surligné(s)</mark> ne figurent ni dans l\'annonce ni dans ton CV : l\'IA a pu les inventer. Vérifie-les ou ne les dis pas en entretien.</span></p>' + contenu;
+  const vieux = d.sections[SECTION[o.etape]] && !enCours ? perimee(d, o.etape) : [];
+  if (vieux.length) contenu = '<div class="avert" style="margin-bottom:16px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><i class="fa-solid fa-link-slash"></i> Cette partie date d\'avant la dernière version de « ' + vieux.map((k) => NOM_ETAPE[k]).join(' » et « ') + ' » : elle peut ne plus lui correspondre.</span>' + regenBouton(o.etape) + '</div>' + contenu;
+  return '<button class="retour" data-act="accueil"><i class="fa-solid fa-arrow-left"></i> Toutes mes révisions</button>'
+    + '<div class="head"><div><h1>' + esc(d.titre) + '</h1><p>' + esc(d.employeur || '') + ' · progression ' + progres(d) + ' %</p></div>'
+    + '<button class="btn btn-sec btn-sm" data-act="suppr">' + (S.confirmSuppr === d.id ? 'Confirmer la suppression ?' : '<i class="fa-regular fa-trash-can"></i> Supprimer') + '</button></div>'
+    + gen + '<nav class="onglets" aria-label="Parties de la révision">' + ong + '</nav>'
+    + '<div id="contenu">' + contenu + '</div>';
+}
+
+function attente(d, etape) {
+  if (d.etat[etape] === 'erreur') return '<div class="erreur"><span>' + esc(d.erreurs[etape] || 'La génération a échoué.') + '</span><button class="btn btn-sm btn-danger" data-act="regen" data-e="' + etape + '"' + (S.gen ? ' disabled' : '') + '>Relancer</button></div>';
+  if (S.gen && S.gen.id === d.id && S.gen.etape === etape) return '<div class="attente"><i class="fa-solid fa-spinner fa-spin"></i>L\'IA prépare cette partie, ça prend en général 20 à 60 secondes.</div>';
+  return '<div class="attente"><i class="fa-regular fa-hourglass-half"></i>Cette partie arrive après les précédentes.</div>';
+}
+
+function regenBouton(etape) {
+  return '<button class="btn btn-ghost btn-sm" data-act="regen" data-e="' + etape + '"' + (S.gen ? ' disabled' : '') + '><i class="fa-solid fa-rotate"></i> Régénérer</button>';
+}
+
+function contenuOnglet(d, o) {
+  const s = d.sections;
+  switch (o.id) {
+    case 'fiche': return s.decodage ? vFiche(d) : attente(d, 'decodage');
+    case 'cours': return s.cours ? vCours(d) : attente(d, 'cours');
+    case 'schemas': return s.cours ? vSchemas(d) : attente(d, 'cours');
+    case 'bd': return s.bd ? vBd(d) : attente(d, 'bd');
+    case 'quiz': return s.qcm ? vQuiz(d) : attente(d, 'quiz');
+    case 'cartes': return s.cartes ? vCartes(d) : attente(d, 'quiz');
+    case 'entretien': return s.questions ? vEntretien(d) : attente(d, 'entretien');
+    case 'pitch': return s.pitch ? vPitch(d) : attente(d, 'bd');
+    case 'chat': return vChat(d);
+  }
+  return '';
+}
+
+// ── Le poste ──
+function vFiche(d) {
+  const x = d.sections.decodage;
+  const infos = [x.employeur && '<span class="puce bleu"><i class="fa-solid fa-building"></i>' + ev(x.employeur) + '</span>', x.lieu && '<span class="puce"><i class="fa-solid fa-location-dot"></i>' + ev(x.lieu) + '</span>', x.contrat && '<span class="puce violet"><i class="fa-solid fa-file-signature"></i>' + ev(x.contrat) + '</span>'].filter(Boolean).join('');
+  return '<div class="grille" style="gap:16px">'
+    + '<div class="carte hero"><div><div class="puces">' + infos + '</div><p class="resume">' + ev(x.resume) + '</p></div>'
+    + '<div class="illu">' + illustration('cible', 0) + '</div></div>'
+    + '<div class="carte"><div class="schema-tete" style="margin-bottom:6px"><h3>Ce qu\'on attend de toi</h3>' + regenBouton('decodage') + '</div>'
+    + x.attendus.map((a) => '<div class="attendu"><span class="poids" title="Importance ' + a.poids + ' sur 3">' + [1, 2, 3].map((k) => '<i class="' + (k <= a.poids ? 'on' : '') + '"></i>').join('') + '</span><div><b>' + ev(a.competence) + '</b>' + (attenduEcrit(a, d.annonce) ? '' : ' <span class="puce deduit" title="L\'annonce ne l\'écrit pas : c\'est une déduction de l\'IA">déduit, pas dans l\'annonce</span>') + '<p>' + ev(a.preuve) + '</p></div></div>').join('') + '</div>'
+    + '<div class="carte"><h3 style="margin-bottom:12px">Les mots à placer</h3><div class="puces">' + motsAnnonce(x, d.annonce).map((m) => '<span class="puce bleu">' + ev(m) + '</span>').join('') + '</div></div>'
+    + '<div class="grille g2"><div class="carte"><h3 style="margin-bottom:12px"><i class="fa-solid fa-circle-check" style="color:var(--green)"></i> Tes atouts</h3><ul class="liste-ic">'
+    + x.atouts.map((a) => '<li><i class="fa-solid fa-plus" style="color:var(--green-fg)"></i><div>' + ev(a.atout) + '<small>' + ev(a.argument) + '</small></div></li>').join('') + '</ul></div>'
+    + '<div class="carte"><h3 style="margin-bottom:12px"><i class="fa-solid fa-triangle-exclamation" style="color:var(--amber)"></i> Tes points à préparer</h3><ul class="liste-ic">'
+    + x.ecarts.map((a) => '<li><i class="fa-solid fa-shield-halved" style="color:var(--amber-fg)"></i><div>' + ev(a.ecart) + '<small>' + ev(a.parade) + '</small></div></li>').join('') + '</ul></div></div>'
+    + '<div class="carte"><h3>' + ev(x.organisation.nom || 'L\'employeur') + '</h3><p class="sub" style="margin-bottom:12px">' + ev(x.organisation.mission) + '</p><ul class="liste-ic">'
+    + x.organisation.faits.map((f) => '<li><i class="fa-solid fa-angle-right" style="color:var(--accent)"></i><div>' + ev(f) + '</div></li>').join('') + '</ul>'
+    + '<p class="avert" style="margin-top:14px"><i class="fa-solid fa-circle-info"></i><span>Écrit par l\'IA à partir de l\'annonce : vérifie chiffres et organisation sur le site officiel de l\'employeur avant l\'entretien.</span></p></div>'
+    + (x.deroule.length ? '<div class="carte"><h3 style="margin-bottom:16px">Le déroulé probable</h3><div class="frise">' + x.deroule.map((e, i) => '<div class="et"><b>' + (i + 1) + '</b><div>' + ev(e) + '</div></div>').join('') + '</div></div>' : '')
+    + '<div class="carte"><details><summary>Revoir l\'annonce d\'origine</summary><div class="annonce-brute">' + esc(d.annonce) + '</div></details></div>'
+    + '</div>';
+}
+
+// ── Cours ──
+function vCours(d) {
+  const p = d.progres;
+  return '<div class="schema-tete"><p class="sub" style="margin:0">' + d.sections.cours.filter((_m, i) => p.modules[i]).length + ' module(s) lu(s) sur ' + d.sections.cours.length + '. Clique sur un module pour l\'ouvrir.</p>' + regenBouton('cours') + '</div>'
+    + '<p class="avert" style="margin-bottom:16px"><i class="fa-solid fa-circle-info"></i><span>Cours écrit par l\'IA : il peut se tromper sur un statut, un chiffre ou une organisation. Vérifie les points importants sur le site officiel de l\'employeur avant de les dire en entretien.</span></p>'
+    + d.sections.cours.map((m, i) => {
+      const ouvert = S.ouverts['m' + i];
+      return '<article class="carte module' + (ouvert ? ' ouvert' : '') + '"><div class="module-tete" data-act="toggle" data-k="m' + i + '" role="button" tabindex="0" aria-expanded="' + !!ouvert + '">'
+        + '<div class="illu">' + illustration(m.dessin, i) + '</div><div class="txt"><span class="num">Module ' + (i + 1) + (p.modules[i] ? ' · <span class="lu" style="font-size:12px"><i class="fa-solid fa-check"></i> lu</span>' : '') + '</span><h2>' + ev(m.titre) + '</h2><p class="acc">' + ev(m.accroche) + '</p></div></div>'
+        + '<div class="module-corps"><ul class="points">' + m.points.map((x) => '<li>' + ev(x) + '</li>').join('') + '</ul>'
+        + (m.exemple ? '<div class="encadre ex"><b>Exemple concret</b><br>' + ev(m.exemple) + '</div>' : '')
+        + (m.retenir ? '<div class="encadre mem"><i class="fa-solid fa-thumbtack" style="color:#C9A400;margin-right:6px"></i>' + ev(m.retenir) + '</div>' : '')
+        + '<div class="module-pied">' + (m.schema ? '<button class="btn btn-ghost btn-sm" data-act="voir-schema" data-i="' + i + '"><i class="fa-solid fa-diagram-project"></i> Voir le schéma</button>' : '<span></span>')
+        + (p.modules[i] ? '<span class="lu"><i class="fa-solid fa-circle-check"></i> Module lu</span>' : '<button class="btn btn-primary btn-sm" data-act="lu" data-i="' + i + '"><i class="fa-solid fa-check"></i> J\'ai compris</button>') + '</div></div></article>';
+    }).join('');
+}
+
+// ── Schémas ──
+const TEINTES = ['#0071E3', '#5E5CE6', '#0FA3A3', '#34C759', '#FF9F0A', '#E5484D', '#AF52DE'];
+function schemaHtml(sc, i) {
+  const n = sc.elements.length;
+  let corps = '';
+  if (sc.type === 'flux') {
+    corps = '<div class="flux">' + sc.elements.map((e, k) => (k ? '<span class="fl"><i class="fa-solid fa-arrow-right"></i></span>' : '') + '<div class="sc-el" data-k="' + k + '"><span style="background:' + TEINTES[k % 7] + '">' + (k + 1) + '</span>' + ev(e) + '</div>').join('') + '</div>';
+  } else if (sc.type === 'pyramide') {
+    corps = '<div class="pyr">' + sc.elements.map((e, k) => '<div class="sc-el" data-k="' + k + '" style="width:' + (100 - k * (55 / Math.max(1, n - 1))) + '%;background:' + TEINTES[k % 7] + '">' + ev(e) + '</div>').join('') + '</div>';
+  } else {
+    const centre = sc.type === 'carte';
+    const autour = centre ? sc.elements.slice(1) : sc.elements;
+    const m = autour.length, R = 38;
+    const pos = autour.map((_e, k) => { const a = (-90 + k * 360 / m) * Math.PI / 180; return [50 + R * Math.cos(a), 50 + R * Math.sin(a)]; });
+    let svg = '<svg viewBox="0 0 100 100" aria-hidden="true">';
+    if (centre) svg += pos.map((p) => '<line x1="50" y1="50" x2="' + p[0] + '" y2="' + p[1] + '" stroke="#D2D2D7" stroke-width=".8"/>').join('');
+    else svg += '<g class="tourne"><circle cx="50" cy="50" r="' + R + '" fill="none" stroke="#B9D6F7" stroke-width="1.2" stroke-dasharray="3 3"/>' + [0, 120, 240].map((a) => '<path d="M' + (50 + R) + ' 50 l-2.2 -3 M' + (50 + R) + ' 50 l2.4 -2.8" stroke="#0071E3" stroke-width="1.2" stroke-linecap="round" transform="rotate(' + (a + 30) + ' 50 50)"/>').join('') + '</g>';
+    svg += '</svg>';
+    corps = '<div class="rond">' + svg + (centre ? '<div class="sc-el centre" data-k="0" style="left:50%;top:50%">' + ev(sc.elements[0]) + '</div>' : '')
+      + autour.map((e, k) => '<div class="sc-el" data-k="' + (centre ? k + 1 : k) + '" style="left:' + pos[k][0] + '%;top:' + pos[k][1] + '%">' + (centre ? '' : '<small>' + (k + 1) + '</small>') + ev(e) + '</div>').join('') + '</div>';
+  }
+  const notes = sc.notes.map((t, k) => t ? '<div><b>' + (k + 1) + '</b><span><strong>' + ev(sc.elements[k]) + '</strong> : ' + ev(t) + '</span></div>' : '').join('');
+  const jeu = S.schemaJeu[i];
+  return '<section class="carte schema' + (jeu ? ' jeu' : '') + '" id="schema-' + i + '"><div class="schema-tete"><div><span class="micro">' + ev({ flux: 'Étapes', cycle: 'Cycle', pyramide: 'Pyramide', carte: 'Carte mentale' }[sc.type]) + '</span><h2>' + ev(sc.titre) + '</h2></div>'
+    + '<button class="btn btn-sec btn-sm" data-act="jouer" data-i="' + i + '">' + (jeu ? '<i class="fa-solid fa-stop"></i> Arrêter' : '<i class="fa-solid fa-play"></i> Animer pas à pas') + '</button></div>'
+    + corps + '<div class="sc-note" id="note-' + i + '"></div><div class="sc-notes">' + notes + '</div></section>';
+}
+function vSchemas(d) {
+  const l = d.sections.cours.map((m, i) => m.schema ? schemaHtml(m.schema, i) : '').join('');
+  return l || '<div class="carte vide">Pas de schéma dans ce cours. Régénère le cours pour en obtenir.</div>';
+}
+let _jeuTimer = {};
+function jouerSchema(i) {
+  const d = dossier(); const sc = d.sections.cours[i].schema;
+  clearInterval(_jeuTimer[i]);
+  if (S.schemaJeu[i]) { delete S.schemaJeu[i]; rendre(); return; }
+  S.schemaJeu[i] = true; rendre();
+  let k = -1;
+  const pas = () => {
+    const box = document.getElementById('schema-' + i); if (!box) { clearInterval(_jeuTimer[i]); return; }
+    k++;
+    if (k >= sc.elements.length) { clearInterval(_jeuTimer[i]); box.querySelectorAll('.sc-el').forEach((e) => e.classList.remove('cur')); return; }
+    box.querySelectorAll('.sc-el').forEach((e) => { const n = +e.dataset.k; e.classList.toggle('vu', n <= k); e.classList.toggle('cur', n === k); });
+    const note = document.getElementById('note-' + i);
+    note.innerHTML = '<b>' + (k + 1) + '. ' + ev(sc.elements[k]) + '</b>' + (sc.notes[k] ? ' : ' + ev(sc.notes[k]) : '');
+  };
+  setTimeout(pas, 150);
+  _jeuTimer[i] = setInterval(pas, 2600);
+}
+
+// ── BD ──
+function vBd(d) {
+  let delai = 0;
+  return '<div class="schema-tete"><p class="sub" style="margin:0">Lis-les à voix haute : se mettre dans la peau des personnages aide à retenir.</p>' + regenBouton('bd') + '</div>'
+    + d.sections.bd.map((b) => '<section class="bd"><div class="bd-tete"><h2>' + ev(b.titre) + '</h2></div><div class="planche">'
+      + b.cases.map((c) => {
+        delai += 0.12;
+        return '<div class="case" style="animation-delay:' + delai.toFixed(2) + 's">' + (c.legende ? '<div class="leg">' + ev(c.legende) + '</div>' : '')
+          + '<div class="bulles">' + c.bulles.map((u) => '<div class="bulle ' + (c.droite ? u.qui : 'g') + (u.pense ? ' pense' : '') + '">' + ev(u.texte) + '</div>').join('') + '</div>' + scene(c) + '</div>';
+      }).join('') + '</div>' + (b.morale ? '<p class="morale"><i class="fa-solid fa-lightbulb"></i>' + ev(b.morale) + '</p>' : '') + '</section>').join('');
+}
+
+// ── Quiz ──
+function vQuiz(d) {
+  const qs = d.sections.qcm;
+  const z = S.quiz;
+  const meilleur = d.progres.quizMeilleur;
+  if (!z || z.id !== d.id) {
+    return '<div class="quiz carte" style="text-align:center"><div style="max-width:220px;margin:0 auto 10px">' + illustration('cerveau', 1) + '</div><h2>' + qs.length + ' questions sur le poste</h2>'
+      + '<p class="sub">' + (meilleur != null ? 'Ton meilleur score : ' + meilleur + ' %' : 'Pas encore tenté.') + '</p>'
+      + '<div class="actions" style="justify-content:center;margin-top:18px"><button class="btn btn-primary" data-act="quiz-go"><i class="fa-solid fa-play"></i> Commencer</button>' + regenBouton('quiz') + '</div></div>';
+  }
+  if (z.i >= z.ordre.length) {
+    const pc = Math.round(100 * z.bons / z.ordre.length);
+    return '<div class="quiz carte" style="text-align:center"><div class="score-gros" style="color:' + (pc >= 70 ? 'var(--green-fg)' : 'var(--amber-fg)') + '">' + pc + ' %</div>'
+      + '<p class="sub">' + z.bons + ' bonne(s) réponse(s) sur ' + z.ordre.length + '. ' + (pc >= 80 ? 'Solide.' : pc >= 50 ? 'Relis les modules concernés et retente.' : 'Repasse par le cours avant de recommencer.') + '</p>'
+      + '<div class="actions" style="justify-content:center;margin-top:18px">' + (z.fautes.length ? '<button class="btn btn-primary" data-act="quiz-fautes"><i class="fa-solid fa-rotate-left"></i> Refaire mes ' + z.fautes.length + ' erreur(s)</button>' : '')
+      + '<button class="btn btn-sec" data-act="quiz-go">Tout refaire</button></div></div>';
+  }
+  const q = qs[z.ordre[z.i]];
+  const rep = z.rep;
+  return '<div class="quiz"><div class="quiz-haut"><span>Question ' + (z.i + 1) + ' sur ' + z.ordre.length + '</span><span>' + z.bons + ' juste(s)</span></div>'
+    + '<div class="jauge"><i style="transform:scaleX(' + (z.i / z.ordre.length) + ')"></i></div>'
+    + '<div class="carte"><p class="qq">' + ev(q.q) + '</p><div class="choix">'
+    + q.choix.map((c, k) => '<button data-act="quiz-rep" data-k="' + k + '"' + (rep != null ? ' disabled' : '') + ' class="' + (rep != null ? (k === q.bonne ? 'juste' : k === rep ? 'faux' : '') : '') + '"><b>' + 'ABCDE'[k] + '</b><span>' + ev(c) + '</span></button>').join('') + '</div>'
+    + (rep != null ? '<div class="explic"><b>' + (rep === q.bonne ? '<span style="color:var(--green-fg)">Bonne réponse.</span>' : '<span style="color:var(--red-fg)">Raté.</span>') + '</b> ' + ev(q.explication) + '</div>'
+      + '<div class="actions" style="justify-content:flex-end;margin-top:14px"><button class="btn btn-primary" data-act="quiz-suiv">' + (z.i + 1 < z.ordre.length ? 'Question suivante <i class="fa-solid fa-arrow-right"></i>' : 'Voir mon score') + '</button></div>' : '')
+    + '</div></div>';
+}
+
+// ── Cartes mémoire ──
+function vCartes(d) {
+  const cs = d.sections.cartes, p = d.progres.cartes;
+  if (!cs.length) return '<div class="carte vide">Pas de cartes. ' + regenBouton('quiz') + '</div>';
+  const f = S.fc && S.fc.id === d.id ? S.fc : (S.fc = { id: d.id, filtre: 'tout', i: 0, ret: false });
+  const liste = cs.map((_c, i) => i).filter((i) => f.filtre === 'tout' || p[i] !== 'su');
+  const sues = cs.filter((_c, i) => p[i] === 'su').length;
+  let corps;
+  if (!liste.length) corps = '<div class="carte vide"><i class="fa-solid fa-trophy" style="color:var(--amber);font-size:26px;display:block;margin-bottom:8px"></i>Tu connais toutes les cartes. <button class="btn btn-ghost btn-sm" data-act="fc-filtre" data-f="tout">Tout revoir</button></div>';
+  else {
+    if (f.i >= liste.length) f.i = 0;
+    const k = liste[f.i], c = cs[k];
+    corps = '<div class="fc-zone"><div class="fc' + (f.ret ? ' retournee' : '') + '" data-act="fc-tourne" role="button" tabindex="0" aria-label="Retourner la carte"><div class="recto">' + ev(c.recto) + '<small>Carte ' + (f.i + 1) + ' sur ' + liste.length + ' · clique pour retourner</small></div><div class="verso">' + ev(c.verso) + '</div></div>'
+      + '<div class="fc-btns">' + (f.ret ? '<button class="btn btn-sec" data-act="fc-note" data-v="revoir"><i class="fa-solid fa-rotate-left" style="color:var(--amber-fg)"></i> À revoir</button><button class="btn btn-primary" data-act="fc-note" data-v="su"><i class="fa-solid fa-check"></i> Je savais</button>'
+        : '<button class="btn btn-primary" data-act="fc-tourne"><i class="fa-solid fa-repeat"></i> Retourner</button>') + '</div></div>';
+  }
+  return '<div class="filtres"><button class="filtre' + (f.filtre === 'tout' ? ' on' : '') + '" data-act="fc-filtre" data-f="tout">Toutes (' + cs.length + ')</button><button class="filtre' + (f.filtre === 'revoir' ? ' on' : '') + '" data-act="fc-filtre" data-f="revoir">Pas encore sues (' + (cs.length - sues) + ')</button></div>' + corps;
+}
+
+// ── Questions d'entretien ──
+const IC_TYPE = { motivation: 'fa-solid fa-heart', parcours: 'fa-solid fa-route', technique: 'fa-solid fa-microchip', situation: 'fa-solid fa-chess-knight', 'piège': 'fa-solid fa-triangle-exclamation', employeur: 'fa-solid fa-building' };
+function vEntretien(d) {
+  const qs = d.sections.questions, p = d.progres.questions;
+  const types = [...new Set(qs.map((q) => q.type))];
+  const travaillees = qs.filter((_q, i) => tab(p[i]).length).length;
+  const filtres = '<div class="filtres"><button class="filtre' + (S.filtreQ === 'tous' ? ' on' : '') + '" data-act="filtreq" data-f="tous">Toutes (' + qs.length + ')</button>'
+    + types.map((t) => '<button class="filtre' + (S.filtreQ === t ? ' on' : '') + '" data-act="filtreq" data-f="' + esc(t) + '"><i class="' + (IC_TYPE[t] || '') + '"></i>' + ev(t) + '</button>').join('') + '</div>';
+  const items = qs.map((q, i) => ({ q, i })).filter((x) => S.filtreQ === 'tous' || x.q.type === S.filtreQ).map(({ q, i }) => {
+    const essais = tab(p[i]), der = essais[essais.length - 1];
+    const ouvert = S.ouverts['q' + i];
+    const note = der ? '<span class="note" style="background:' + (der.note >= 7 ? 'var(--green-soft);color:var(--green-fg)' : der.note >= 5 ? 'var(--amber-soft);color:var(--amber-fg)' : 'var(--red-soft);color:var(--red-fg)') + '">' + der.note + '/10</span>' : '';
+    const enEval = S.chargeEval[i];
+    return '<article class="carte q-item' + (ouvert ? ' ouvert' : '') + '" id="q-' + i + '"><button class="q-tete" data-act="toggle" data-k="q' + i + '" aria-expanded="' + !!ouvert + '"><span class="puce"><i class="' + (IC_TYPE[q.type] || '') + '"></i>' + ev(q.type) + '</span><span class="q">' + ev(q.q) + '</span>' + note + '<i class="fa-solid fa-chevron-' + (ouvert ? 'up' : 'down') + '" style="color:var(--muted-2)"></i></button>'
+      + '<div class="q-corps"><p class="sub" style="margin:0 0 8px"><b style="color:var(--ink)">Ce qu\'on cherche à savoir :</b> ' + ev(q.pourquoi) + '</p>'
+      + (q.trame.length ? '<span class="micro">Trame de réponse</span><ol class="trame">' + q.trame.map((t) => '<li>' + ev(String(t).replace(/^\s*\d+\s*[.)]\s*/, '')) + '</li>').join('') + '</ol>' : '')
+      + (q.exemple ? '<details><summary>Voir une réponse modèle</summary><div class="encadre ex">' + ev(q.exemple) + '</div></details>' : '')
+      + '<div class="entrainer"><div class="actions"><span class="micro" style="flex:1">À toi : réponds comme en entretien</span><button class="btn btn-ghost btn-sm" data-act="lire" data-i="' + i + '"><i class="fa-solid fa-volume-high"></i> Écouter la question</button>'
+      + (window.SpeechRecognition || window.webkitSpeechRecognition ? '<button class="btn btn-sec btn-sm" data-act="dicter" data-i="' + i + '" id="mic-' + i + '"><i class="fa-solid fa-microphone"></i> Dicter</button>' : '') + '</div>'
+      + '<textarea id="rep-' + i + '" placeholder="Écris ou dicte ta réponse…">' + esc(S.brouillons && S.brouillons[i] || '') + '</textarea>'
+      + '<div class="actions"><button class="btn btn-primary btn-sm" data-act="evaluer" data-i="' + i + '"' + (enEval ? ' disabled' : '') + '>' + (enEval ? '<i class="fa-solid fa-spinner fa-spin"></i> Analyse…' : '<i class="fa-solid fa-gavel"></i> Évaluer ma réponse') + '</button>' + (essais.length ? '<span class="sub" style="margin:0">' + essais.length + ' essai(s)</span>' : '') + '</div>'
+      + (der ? retourIA(der) : '') + '</div></div></article>';
+  }).join('');
+  return '<div class="schema-tete"><p class="sub" style="margin:0">' + travaillees + ' question(s) travaillée(s) sur ' + qs.length + '.</p><div class="actions"><button class="btn btn-sec btn-sm" data-act="hasard"><i class="fa-solid fa-shuffle"></i> Question au hasard</button>' + regenBouton('entretien') + '</div></div>'
+    + filtres + items
+    + (d.sections.aPoser && d.sections.aPoser.length ? '<div class="carte" style="margin-top:20px"><h3 style="margin-bottom:12px"><i class="fa-regular fa-circle-question" style="color:var(--accent)"></i> Les questions à poser à la fin</h3><ul class="liste-ic">' + d.sections.aPoser.map((q) => '<li><i class="fa-solid fa-angle-right" style="color:var(--accent)"></i><div>' + ev(q) + '</div></li>').join('') + '</ul></div>' : '');
+}
+function retourIA(r) {
+  // Les chiffres que le candidat a donnés lui-même ne sont pas suspects.
+  const avant = _sources;
+  if (avant) _sources = new Set([...avant, ...nombres(r.reponse)]);
+  const html = retourIAHtml(r);
+  _sources = avant;
+  return html;
+}
+function retourIAHtml(r) {
+  return '<div class="retour-ia">' + (r.erreur ? '<div class="erreur">' + esc(r.erreur) + '</div>' :
+    '<div class="grille g2"><div class="encadre" style="background:var(--green-soft)"><b style="color:var(--green-fg)">Ce qui marche</b><ul class="points" style="margin:8px 0 0">' + tab(r.bien).map((x) => '<li>' + ev(x) + '</li>').join('') + '</ul></div>'
+    + '<div class="encadre" style="background:var(--amber-soft)"><b style="color:var(--amber-fg)">À améliorer</b><ul class="points" style="margin:8px 0 0">' + tab(r.mieux).map((x) => '<li>' + ev(x) + '</li>').join('') + '</ul></div></div>'
+    + (r.version ? '<div class="encadre ex"><b>Ta réponse, en mieux</b><br>' + ev(r.version) + '</div>' : '')) + '</div>';
+}
+async function evaluer(i) {
+  const d = dossier(); const q = d.sections.questions[i];
+  const ta = document.getElementById('rep-' + i);
+  const rep = (ta && ta.value || '').trim();
+  if (rep.length < 15) { ta && ta.focus(); return; }
+  S.brouillons = S.brouillons || {}; S.brouillons[i] = rep;
+  S.chargeEval[i] = true; rendre();
+  let r;
+  try {
+    const j = await ia('Tu es le recruteur de cette offre et tu notes la réponse d\'un candidat à l\'entretien.\n\n' + contexte(d)
+      + 'QUESTION : ' + q.q + '\nCE QUE LE RECRUTEUR CHERCHE : ' + q.pourquoi + '\nRÉPONSE DU CANDIDAT : ' + rep.slice(0, 3000)
+      + '\n\nSois exigeant mais juste. Réponds avec ce JSON : {"note":0,"bien":["2 à 3 points forts"],"mieux":["2 à 3 améliorations concrètes"],"version":"sa réponse réécrite en mieux, à la première personne, 100 mots maximum"}\nnote sur 10. Les points forts et améliorations le tutoient. La version améliorée garde ses faits : aucune expérience, aucun chiffre qui ne soit ni dans sa réponse ni dans son CV ; là où un chiffre manquerait, écris [chiffre à préciser].', { maxTokens: 1200, temperature: 0.3 });
+    r = { date: new Date().toISOString(), reponse: rep, note: Math.max(0, Math.min(10, Math.round(+j.note || 0))), bien: tab(j.bien).map((x) => txt(x, 300)).slice(0, 4), mieux: tab(j.mieux).map((x) => txt(x, 300)).slice(0, 4), version: txt(j.version, 1200) };
+    d.progres.questions[i] = tab(d.progres.questions[i]).concat(r).slice(-5);
+    sauver();
+  } catch (e) {
+    r = null;
+    alerteLocale(i, e.message);
+  }
+  delete S.chargeEval[i];
+  rendre();
+}
+function alerteLocale(i, msg) {
+  setTimeout(() => {
+    const el = document.querySelector('#q-' + i + ' .entrainer');
+    if (el) el.insertAdjacentHTML('beforeend', '<div class="erreur" style="margin-top:10px">' + esc(msg) + '</div>');
+  }, 0);
+}
+
+// ── Voix : lecture et dictée ──
+function parler(texte) {
+  if (!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(texte);
+  u.lang = 'fr-FR';
+  const v = speechSynthesis.getVoices().find((x) => /^fr/i.test(x.lang));
+  if (v) u.voice = v;
+  u.rate = 1;
+  speechSynthesis.speak(u);
+}
+let _reco = null;
+function dicter(i) {
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return;
+  const bouton = document.getElementById('mic-' + i);
+  if (_reco) { _reco.stop(); return; }
+  const ta = document.getElementById('rep-' + i);
+  const base = ta.value ? ta.value.replace(/\s*$/, ' ') : '';
+  _reco = new R(); _reco.lang = 'fr-FR'; _reco.continuous = true; _reco.interimResults = true;
+  _reco.onresult = (e) => { let t = ''; for (let k = 0; k < e.results.length; k++) t += e.results[k][0].transcript; ta.value = base + t; };
+  _reco.onend = () => { _reco = null; if (bouton) { bouton.classList.remove('micro-on'); bouton.innerHTML = '<i class="fa-solid fa-microphone"></i> Dicter'; } S.brouillons = S.brouillons || {}; S.brouillons[i] = ta.value; };
+  _reco.onerror = () => {};
+  _reco.start();
+  bouton.classList.add('micro-on'); bouton.innerHTML = '<i class="fa-solid fa-stop"></i> Arrêter';
+}
+
+// ── Pitch et jour J ──
+let _chrono = null, _chronoT0 = 0;
+function vPitch(d) {
+  const p = d.sections.pitch, j = d.sections.jourJ || [], c = d.progres.checklist;
+  const bloc = (titre, cible, texte, k) => '<div class="carte"><div class="schema-tete" style="margin-bottom:0"><div><span class="micro">Cible : ' + cible + '</span><h2>' + titre + '</h2></div><button class="btn btn-ghost btn-sm" data-act="lire-pitch" data-k="' + k + '"><i class="fa-solid fa-volume-high"></i> Écouter</button></div><p class="pitch-txt">' + ev(texte) + '</p></div>';
+  return '<div class="grille" style="gap:16px">'
+    + '<div class="carte" style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between"><div><h3>Chrono</h3><p class="sub" style="margin:0">Récite ton pitch sans lire : 30 s pour le court, 2 min pour le long.</p></div><div class="actions"><span class="chrono" id="chrono">0:00</span><button class="btn btn-primary btn-sm" data-act="chrono" id="btn-chrono">' + (_chrono ? 'Stop' : 'Démarrer') + '</button></div></div>'
+    + (p.court ? bloc('Me présenter en 30 secondes', '30 s', p.court, 'court') : '')
+    + (p.long ? bloc('Me présenter en 2 minutes', '2 min', p.long, 'long') : '')
+    + (j.length ? '<div class="carte"><div class="schema-tete" style="margin-bottom:6px"><h3>Check-list du jour J</h3><span class="sub" style="margin:0">' + j.filter((_x, i) => c[i]).length + '/' + j.length + '</span></div>' + j.map((x, i) => '<label class="check' + (c[i] ? ' fait' : '') + '"><input type="checkbox" data-act="check" data-i="' + i + '"' + (c[i] ? ' checked' : '') + '><span>' + ev(x) + '</span></label>').join('') + '</div>' : '')
+    + '<div>' + regenBouton('bd') + '</div></div>';
+}
+
+// ── Chat : questions libres sur le poste, l'annonce et le CV ──
+const SUGGESTIONS = [
+  'Quelles technos vont être demandées, et mon CV y répond-il ?',
+  'Quels sont mes points faibles pour ce poste ?',
+  'Pose-moi une question piège et corrige ma réponse.',
+  'Que dois-je réviser en priorité cette semaine ?',
+];
+function vChat(d) {
+  const msgs = tab(d.chat);
+  // Les chiffres que le candidat a écrits lui-même ne sont pas suspects.
+  msgs.forEach((m) => { if (m.role === 'moi') nombres(m.texte).forEach((n) => _sources.add(n)); });
+  const fil = msgs.map((m) => '<div class="bulle-chat ' + (m.role === 'moi' ? 'moi">' + esc(m.texte) : 'ia">' + ev(m.texte)) + '</div>').join('')
+    + (S.chatCharge === d.id ? '<div class="bulle-chat ia"><i class="fa-solid fa-spinner fa-spin"></i> Je réfléchis…</div>' : '')
+    + (S.chatErreur ? '<div class="erreur">' + esc(S.chatErreur) + '</div>' : '');
+  const vide = msgs.length ? '' : '<div class="chat-vide">Pose n\'importe quelle question sur ce poste : je connais l\'annonce, ton CV' + (d.sections.decodage ? ' et l\'analyse du poste' : '') + '.</div>';
+  const sugg = '<div class="filtres" style="margin:12px 0 0">' + SUGGESTIONS.map((s, i) => '<button class="filtre" data-act="chat-sugg" data-i="' + i + '"' + (S.chatCharge ? ' disabled' : '') + '>' + esc(s) + '</button>').join('') + '</div>';
+  return '<div class="carte">'
+    + '<div class="schema-tete" style="margin-bottom:8px"><h3><i class="fa-regular fa-message" style="color:var(--accent)"></i> Discuter avec ton coach</h3>'
+    + (msgs.length ? '<button class="btn btn-ghost btn-sm" data-act="chat-vider"' + (S.chatCharge ? ' disabled' : '') + '><i class="fa-regular fa-trash-can"></i> Effacer</button>' : '') + '</div>'
+    + '<div class="chat-fil" id="chat-fil">' + vide + fil + '</div>'
+    + (msgs.length ? '' : sugg)
+    + '<div class="chat-saisie"><textarea id="chat-saisie" rows="2" placeholder="Ta question… (Entrée pour envoyer, Maj+Entrée pour aller à la ligne)">' + esc(S.chatBrouillon || '') + '</textarea>'
+    + '<button class="btn btn-primary" data-act="chat-envoyer"' + (S.chatCharge ? ' disabled' : '') + ' aria-label="Envoyer"><i class="fa-solid fa-paper-plane"></i></button></div>'
+    + '<p class="sub" style="margin:10px 0 0;font-size:12px">Le coach ne connaît que l\'annonce et ton CV : vérifie sur le site officiel tout ce qui touche à l\'employeur.</p></div>';
+}
+async function envoyerChat(texte) {
+  const d = dossier();
+  texte = (texte || '').trim();
+  if (!d || !texte || S.chatCharge) return;
+  if (!d.profil) d.profil = await profilCandidat();
+  d.chat = tab(d.chat).concat({ role: 'moi', texte: texte.slice(0, 2000), date: new Date().toISOString() });
+  S.chatBrouillon = ''; S.chatErreur = null; S.chatCharge = d.id;
+  sauver(); rendre();
+  const qs = tab(d.sections.questions);
+  const histo = d.chat.slice(-12).map((m) => (m.role === 'moi' ? 'CANDIDAT : ' : 'COACH : ') + m.texte).join('\n');
+  try {
+    const j = await ia(contexte(d, true)
+      + (qs.length ? 'QUESTIONS D\'ENTRETIEN DÉJÀ PRÉPARÉES :\n' + qs.map((q) => '- ' + q.q).join('\n') + '\n\n' : '')
+      + 'CONVERSATION :\n' + histo + '\n\n'
+      + 'Tu es son coach. Réponds au dernier message du candidat, en tenant compte de la conversation.\n' + REGLES
+      + '- Quand il demande si son CV répond à l\'annonce, pars de ce que l\'annonce écrit vraiment, en citant ses mots entre guillemets ; si elle ne nomme aucune technologie précise, dis-le d\'abord. Puis compare point par point : ce que le CV montre, ce qui manque, sans enjoliver.\n'
+      + '- Si l\'annonce ou le CV ne permettent pas de répondre, dis-le clairement. Une connaissance générale du métier est présentée comme telle (« en général », « souvent »).\n'
+      + '- Sois direct et concret, 250 mots maximum. Pour une liste, une ligne par point commençant par « - ».\n'
+      + 'Réponds avec ce JSON : {"reponse":""}', { maxTokens: 1500, temperature: 0.4 });
+    const rep = txt(j.reponse || Object.values(j).find((v) => typeof v === 'string'), 3000);
+    if (!rep) throw new Error('Réponse vide, renvoie ta question.');
+    d.chat.push({ role: 'ia', texte: rep, date: new Date().toISOString() });
+    d.chat = d.chat.slice(-60);
+    sauver();
+  } catch (e) {
+    S.chatErreur = e.message;
+  }
+  S.chatCharge = false;
+  rendre();
+  const ta = document.getElementById('chat-saisie'); if (ta) ta.focus();
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  Actions
+// ═══════════════════════════════════════════════════════════════════════════
+function nouveauDossier(annonce) {
+  const premiere = annonce.split('\n').map((l) => l.trim()).find((l) => l.length > 8) || 'Nouvelle offre';
+  return {
+    id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    creeLe: new Date().toISOString(), titre: txt(premiere, 90), employeur: '', annonce, profil: '',
+    sections: {}, etat: {}, erreurs: {},
+    progres: { modules: {}, quizMeilleur: null, cartes: {}, questions: {}, checklist: {} },
+  };
+}
+
+function ouvrir(id, onglet) {
+  S.id = id; S.vue = 'dossier'; S.onglet = onglet || 'fiche'; S.quiz = null; S.fc = null; S.ouverts = {}; S.filtreQ = 'tous'; S.brouillons = {}; S.schemaJeu = {}; S.confirmSuppr = null; S.chatBrouillon = ''; S.chatErreur = null;
+  try { history.replaceState(null, '', '#' + id); } catch (e) {}
+  rendre(); window.scrollTo(0, 0);
+}
+
+app.addEventListener('click', async (ev) => {
+  const el = ev.target.closest('[data-act]');
+  if (!el) return;
+  const act = el.dataset.act, d = dossier();
+  if (act === 'check') return; // géré par l'événement change
+  switch (act) {
+    case 'creer': {
+      const annonce = document.getElementById('annonce').value.trim();
+      const msg = document.getElementById('msg-nouveau');
+      if (annonce.length < 80) { msg.textContent = 'Colle le texte complet de l\'annonce (au moins quelques lignes).'; msg.style.color = 'var(--red-fg)'; return; }
+      const nd = nouveauDossier(annonce);
+      S.dossiers.push(nd); sauver();
+      ouvrir(nd.id);
+      generer(nd);
+      break;
+    }
+    case 'lire-url': {
+      const u = document.getElementById('url-annonce').value.trim();
+      const msg = document.getElementById('msg-nouveau');
+      if (!/^https?:\/\//i.test(u)) { msg.textContent = 'Adresse invalide.'; msg.style.color = 'var(--red-fg)'; return; }
+      el.disabled = true; el.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Lecture…';
+      try {
+        const r = await fetch('/api/outils/fetch-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: u }) });
+        const j = await r.json();
+        if (j.erreur) { msg.textContent = j.erreur; msg.style.color = 'var(--red-fg)'; }
+        else { document.getElementById('annonce').value = j.texte; msg.textContent = 'Page lue : vérifie que c\'est bien l\'annonce, puis crée tes révisions.'; msg.style.color = 'var(--green-fg)'; }
+      } catch (e) { msg.textContent = 'Lecture impossible : colle plutôt le texte.'; msg.style.color = 'var(--red-fg)'; }
+      el.disabled = false; el.innerHTML = '<i class="fa-solid fa-link"></i> Lire';
+      break;
+    }
+    case 'ouvrir': ouvrir(el.dataset.id); break;
+    case 'accueil': S.vue = 'accueil'; S.id = null; try { history.replaceState(null, '', location.pathname); } catch (e) {} rendre(); break;
+    case 'onglet': S.onglet = el.dataset.o; S.confirmSuppr = null; rendre(); break;
+    case 'continuer': generer(d); break;
+    case 'regen': if (!S.gen) { if (el.dataset.e === 'quiz') S.quiz = null; generer(d, el.dataset.e); } break;
+    case 'suppr':
+      if (S.confirmSuppr === d.id) { S.dossiers = S.dossiers.filter((x) => x.id !== d.id); sauver(); S.vue = 'accueil'; S.confirmSuppr = null; rendre(); }
+      else { S.confirmSuppr = d.id; rendre(); }
+      break;
+    case 'toggle': S.ouverts[el.dataset.k] = !S.ouverts[el.dataset.k]; rendre(); break;
+    case 'lu': d.progres.modules[el.dataset.i] = true; sauver(); rendre(); break;
+    case 'voir-schema': S.onglet = 'schemas'; rendre(); setTimeout(() => { const s = document.getElementById('schema-' + el.dataset.i); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30); break;
+    case 'jouer': jouerSchema(+el.dataset.i); break;
+    case 'quiz-go': S.quiz = { id: d.id, ordre: melange(d.sections.qcm.map((_q, i) => i)), i: 0, bons: 0, fautes: [], rep: null }; rendre(); break;
+    case 'quiz-fautes': S.quiz = { id: d.id, ordre: melange(S.quiz.fautes), i: 0, bons: 0, fautes: [], rep: null, rattrapage: true }; rendre(); break;
+    case 'quiz-rep': {
+      const z = S.quiz; if (z.rep != null) return;
+      z.rep = +el.dataset.k;
+      const q = d.sections.qcm[z.ordre[z.i]];
+      if (z.rep === q.bonne) z.bons++; else z.fautes.push(z.ordre[z.i]);
+      rendre(); break;
+    }
+    case 'quiz-suiv': {
+      const z = S.quiz; z.i++; z.rep = null;
+      if (z.i >= z.ordre.length && !z.rattrapage) {
+        const pc = Math.round(100 * z.bons / z.ordre.length);
+        d.progres.quizMeilleur = Math.max(d.progres.quizMeilleur || 0, pc); sauver();
+      }
+      rendre(); break;
+    }
+    case 'fc-tourne': S.fc.ret = !S.fc.ret; rendre(); break;
+    case 'fc-filtre': S.fc.filtre = el.dataset.f; S.fc.i = 0; S.fc.ret = false; rendre(); break;
+    case 'fc-note': {
+      const cs = d.sections.cartes, p = d.progres.cartes, f = S.fc;
+      const liste = cs.map((_c, i) => i).filter((i) => f.filtre === 'tout' || p[i] !== 'su');
+      const k = liste[f.i];
+      p[k] = el.dataset.v; sauver();
+      // En mode « pas encore sues », la carte sue sort de la liste : l'index pointe déjà sur la suivante.
+      if (!(f.filtre === 'revoir' && el.dataset.v === 'su')) f.i++;
+      f.ret = false; rendre(); break;
+    }
+    case 'filtreq': S.filtreQ = el.dataset.f; rendre(); break;
+    case 'hasard': {
+      const qs = d.sections.questions, p = d.progres.questions;
+      const vierges = qs.map((_q, i) => i).filter((i) => !tab(p[i]).length);
+      const pool = vierges.length ? vierges : qs.map((_q, i) => i);
+      const i = pool[Math.floor(Math.random() * pool.length)];
+      S.filtreQ = 'tous'; S.ouverts = { ['q' + i]: true }; rendre();
+      setTimeout(() => { const e = document.getElementById('q-' + i); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); parler(qs[i].q); }, 30);
+      break;
+    }
+    case 'lire': parler(d.sections.questions[el.dataset.i].q); break;
+    case 'dicter': dicter(+el.dataset.i); break;
+    case 'evaluer': evaluer(+el.dataset.i); break;
+    case 'lire-pitch': parler(d.sections.pitch[el.dataset.k]); break;
+    case 'chat-envoyer': { const ta = document.getElementById('chat-saisie'); envoyerChat(ta && ta.value); break; }
+    case 'chat-sugg': envoyerChat(SUGGESTIONS[+el.dataset.i]); break;
+    case 'chat-vider': d.chat = []; S.chatErreur = null; sauver(); rendre(); break;
+    case 'chrono': {
+      if (_chrono) { clearInterval(_chrono); _chrono = null; el.textContent = 'Démarrer'; return; }
+      _chronoT0 = Date.now(); el.textContent = 'Stop';
+      _chrono = setInterval(() => {
+        const c = document.getElementById('chrono'); if (!c) { clearInterval(_chrono); _chrono = null; return; }
+        const s = Math.floor((Date.now() - _chronoT0) / 1000); c.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+      }, 250);
+      break;
+    }
+  }
+});
+app.addEventListener('change', (ev) => {
+  const el = ev.target;
+  if (el.dataset.act === 'check') { const d = dossier(); d.progres.checklist[el.dataset.i] = el.checked; sauver(); rendre(); }
+});
+app.addEventListener('input', (ev) => {
+  const m = ev.target.id && ev.target.id.match(/^rep-(\d+)$/);
+  if (m) { S.brouillons = S.brouillons || {}; S.brouillons[m[1]] = ev.target.value; }
+  if (ev.target.id === 'chat-saisie') S.chatBrouillon = ev.target.value;
+});
+app.addEventListener('keydown', (ev) => {
+  if (ev.target.id === 'chat-saisie' && ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); envoyerChat(ev.target.value); return; }
+  if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.matches('[role="button"][data-act]')) { ev.preventDefault(); ev.target.click(); }
+});
+
+// ── Démarrage ──
+(async () => {
+  try { await charger(); }
+  catch (e) { app.innerHTML = '<div class="erreur">' + esc(e.message) + '</div>'; return; }
+  const h = location.hash.slice(1);
+  if (h && S.dossiers.some((d) => d.id === h)) ouvrir(h);
+  else rendre();
+})();
+</script>
+</body>
+</html>
