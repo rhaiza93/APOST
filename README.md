@@ -1,9 +1,10 @@
-<p align="center"><img src="docs/banniere.webp" alt="APOST : 14 sites d'emploi lus, notés avec ton CV, et tes candidatures postées pour toi"></p>
+<p align="center"><img src="docs/banniere.webp" alt="APOST : 14 sites d'emploi lus, notés avec ton CV, et tes candidatures postées pour toi. 100 % gratuit"></p>
 
 <p align="center">
   <a href="https://github.com/rhaiza93/APOST/actions/workflows/tests.yml"><img src="https://github.com/rhaiza93/APOST/actions/workflows/tests.yml/badge.svg" alt="État des tests"></a>
   <img src="https://img.shields.io/badge/Windows-10%20et%2011-0a6cff" alt="Windows 10 et 11">
-  <img src="https://img.shields.io/badge/prix-gratuit-12836b" alt="Gratuit">
+  <img src="https://img.shields.io/badge/100%20%25-gratuit-ffb800" alt="100 % gratuit">
+  <img src="https://img.shields.io/badge/facile-un%20double--clic-12836b" alt="Facile : un double-clic">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-16233a" alt="Licence MIT"></a>
 </p>
 
@@ -17,6 +18,12 @@
 </p>
 
 APOST lit les offres d'emploi à ta place. Une IA note chacune sur 100 par rapport à **ton** CV et à **tes** critères. Si la note dépasse ton seuil, le robot écrit une lettre pour cette offre et postule. Tout tourne sur ton PC.
+
+> ### 100 % gratuit
+> Pas d'abonnement, pas de version payante, pas de publicité, pas de compte à créer chez nous. Les 14 sites, les dix outils et la révision sont ouverts à tout le monde, et les IA conseillées ont une offre gratuite, sans carte bancaire. Le code est libre. Seule option payante, jamais obligatoire : 2Captcha, pour Indeed.
+
+> ### Facile à utiliser
+> Tu double-cliques, tu suis un guide en six étapes, tu cliques sur **Lancer**. Pas de ligne de commande, pas de code : si tu sais remplir un formulaire en ligne, tu sais t'en servir.
 
 [![Aperçu animé d'APOST](docs/apercu.webp)](https://rhaiza93.github.io/APOST/)
 

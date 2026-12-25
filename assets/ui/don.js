@@ -1,7 +1,7 @@
 /* ============================================================
    APOST — fenetre « un petit cafe ? »
    S'ouvre a chaque lancement sur l'accueil, et par tout element [data-don].
-   La photo (don.webp) est une image de synthese : aucune personne reelle.
+   La photo (don.webp) est une image de synthese : un carlin en manque de cafe.
    Neige, vapeur et lueur du lampadaire sont animees par-dessus.
    ============================================================ */
 (function () {
@@ -22,14 +22,14 @@
 
   .don-scene { position: relative; overflow: hidden; background: #0E1626; height: min(408px, calc(100dvh - 300px)); min-height: 190px; }
   .don-plan { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1024 / 580; transform: translateY(-50%); }
-  .don-cam { position: absolute; inset: 0; transform-origin: 64% 34%; animation: don-cam 16s ease-in-out infinite alternate; }
+  .don-cam { position: absolute; inset: 0; transform-origin: 45% 40%; animation: don-cam 16s ease-in-out infinite alternate; }
   .don-cam img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .don-lueur { position: absolute; left: 1%; top: -22%; width: 30%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
+  .don-lueur { position: absolute; left: 26%; top: -25%; width: 30%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
     background: radial-gradient(circle, rgba(255,170,70,.6), rgba(255,140,40,.18) 38%, transparent 68%); animation: don-lueur 5.5s linear infinite; }
-  .don-vap { position: absolute; left: 50.4%; top: 57%; width: 4.6%; height: 17%; border-radius: 50%; opacity: 0; filter: blur(5px);
+  .don-vap { position: absolute; left: 51%; top: 42%; width: 6%; height: 19%; border-radius: 50%; opacity: 0; filter: blur(5px);
     background: radial-gradient(closest-side, rgba(255,255,255,.75), transparent); animation: don-vap 4.2s ease-out infinite; }
-  .don-vap + .don-vap { left: 52%; animation-delay: -1.4s; }
-  .don-vap + .don-vap + .don-vap { left: 51%; animation-delay: -2.8s; }
+  .don-vap + .don-vap { left: 54%; animation-delay: -1.4s; }
+  .don-vap + .don-vap + .don-vap { left: 57%; animation-delay: -2.8s; }
   .don-neige { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   @keyframes don-cam { from { transform: scale(1); } to { transform: scale(1.06); } }
   @keyframes don-lueur { 0%,100% { opacity: .75; } 22% { opacity: .95; } 24% { opacity: .55; } 26% { opacity: .9; } 60% { opacity: .7; } 78% { opacity: 1; } }
@@ -55,7 +55,7 @@
   `;
 
   var SCENE = '<div class="don-scene"><div class="don-plan"><div class="don-cam">' +
-    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Un homme barbu en bonnet, assis sur un carton dans la rue enneigée avec son chien, un café fumant à la main">' +
+    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Un carlin en bonnet et grosse écharpe, langue pendante, devant une tasse de café plus grosse que sa tête, dans une rue enneigée">' +
     '<i class="don-lueur"></i><i class="don-vap"></i><i class="don-vap"></i><i class="don-vap"></i></div></div><canvas class="don-neige"></canvas></div>';
 
   // Neige sur trois profondeurs : fine et lente au loin, large et floue devant.
