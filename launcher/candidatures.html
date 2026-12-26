@@ -235,6 +235,10 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 .coche input { width: 17px; height: 17px; margin: 0; cursor: pointer; accent-color: var(--green-fg); }
 .coche:has(input:checked) { color: var(--green-fg); }
+.coches { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.coches .coche { margin: 0; }
+.note-rel { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--muted); max-width: 75ch; }
+@media (max-width: 560px) { .tabs { gap: 14px; overflow-x: auto; max-width: 100%; } .tab { white-space: nowrap; } }
 /* Déjà partie : la carte s'efface un peu derrière celles qui restent à faire. */
 .carte.faite { background: var(--surface-2); box-shadow: none; }
 .carte.faite .c-titre { color: var(--muted); }
@@ -358,6 +362,7 @@ h1 em { color: var(--accent); font-style: normal; }
     <div class="tabs">
       <button class="tab" data-vue="envoyees">Envoyées <span class="tab-n" id="n-env">0</span></button>
       <button class="tab" data-vue="aMain">À postuler à la main <span class="tab-n" id="n-main">0</span></button>
+      <button class="tab" data-vue="relances">À relancer <span class="tab-n" id="n-rel">0</span></button>
     </div>
     <label class="rech">
       <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
@@ -365,6 +370,7 @@ h1 em { color: var(--accent); font-style: normal; }
     </label>
   </div>
 
+  <p class="note-rel" id="note-rel" hidden></p>
   <div class="filtres" id="filtres"></div>
 
   <div class="liste" id="liste">
@@ -373,8 +379,8 @@ h1 em { color: var(--accent); font-style: normal; }
 </main>
 
 <script>
-let DONNEES = { envoyees: [], aMain: [], stats: {} };
-let VUE = location.hash === '#a-la-main' ? 'aMain' : 'envoyees';
+let DONNEES = { envoyees: [], aMain: [], relances: [], stats: {} };
+let VUE = { '#a-la-main': 'aMain', '#relances': 'relances' }[location.hash] || 'envoyees';
 document.querySelector('.tab[data-vue="' + VUE + '"]').classList.add('on');
 let FILTRE = '';
 // Vrai quand le prochain rendu change de LISTE (arrivee, changement d'onglet),
@@ -477,7 +483,11 @@ function carte(o, envoyee, i) {
   // cette incertitude qu'il faut lever. Les confondre ferait refaire des
   // candidatures deja envoyees.
   const douteux = /v[eé]rifier|[eé]chec|non confirm/i.test(o.etat || '');
-  const etat = envoyee
+  const rel = o.relance != null;
+  const etat = rel
+    ? '<span class="etat ' + (o.traitee ? 'ok' : 'att') + '"><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i>'
+      + (o.traitee === 'relancee' ? 'Relancée' : o.traitee ? 'Classée' : 'Sans réponse depuis ' + o.jours + ' jours') + '</span>'
+    : envoyee
     ? '<span class="etat ok"><i class="fa-solid fa-check" aria-hidden="true"></i>Envoyée</span>'
     : o.postuleeMain
     ? '<span class="etat ok"><i class="fa-solid fa-check" aria-hidden="true"></i>Postulée à la main'
@@ -486,7 +496,7 @@ function carte(o, envoyee, i) {
         ? '<span class="etat dout"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>À vérifier sur le site</span>'
         : '<span class="etat att"><i class="fa-solid fa-hand-point-right" aria-hidden="true"></i>À faire à la main</span>');
 
-  return '<article class="carte' + (!envoyee && o.postuleeMain ? ' faite' : '') + '">'
+  return '<article class="carte' + ((!envoyee && o.postuleeMain) || o.traitee ? ' faite' : '') + '">'
     + '<div class="c-tete"><div class="c-id"><h2 class="c-titre">' + ech(o.nom) + '</h2>'
     + '<p class="c-emp">' + (o.employeur ? '<span class="c-nom">' + ech(o.employeur) + '</span>' : '') + etat + '</p>'
     + '</div><div class="score' + classeScore(o.score) + '" title="Score sur 100 face à ton CV">' + (o.score || '–') + '</div></div>'
@@ -496,15 +506,20 @@ function carte(o, envoyee, i) {
     // groupe…) et les faits bruts ensuite — c'est la nature qui decide si
     // l'offre vaut le coup, pas la ville.
     + '<div class="meta">' + badgesHtml(o) + chips.join('') + '</div>'
-    + (o.justification ? '<p class="justif">' + ech(o.justification) + '</p>' : '')
-    + (o.lettre ? '<details class="plus"><summary>Voir la lettre rédigée par l\'IA</summary>'
+    + (rel ? '<details class="plus"><summary>Lire le message de relance</summary><div class="lettre">' + ech(o.relance) + '</div></details>' : '')
+    + (o.justification && !rel ? '<p class="justif">' + ech(o.justification) + '</p>' : '')
+    + (o.lettre && !rel ? '<details class="plus"><summary>Voir la lettre rédigée par l\'IA</summary>'
         + '<div class="lettre">' + ech(o.lettre) + '</div></details>' : '')
     + '<div class="actions">'
-      + (/^https?:\/\//i.test(o.lien || '') ? '<a class="btn' + (envoyee ? '' : ' bleu') + '" href="' + ech(o.lien) + '" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ouvrir l\'offre</a>' : '')
-      + (o.lettre ? '<button class="btn" data-i="' + i + '"><i class="fa-regular fa-copy"></i>Copier la lettre</button>' : '')
+      + (/^https?:\/\//i.test(o.lien || '') ? '<a class="btn' + (envoyee || rel ? '' : ' bleu') + '" href="' + ech(o.lien) + '" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ouvrir l\'offre</a>' : '')
+      + (rel ? '<button class="btn bleu" data-rel="' + i + '"><i class="fa-regular fa-copy"></i>Copier la relance</button>' : '')
+      + (o.lettre && !rel ? '<button class="btn" data-i="' + i + '"><i class="fa-regular fa-copy"></i>Copier la lettre</button>' : '')
       // La coche n'existe que sur l'onglet « à la main » : c'est le seul
       // endroit ou le robot ne sait pas si la candidature est partie.
-      + (!envoyee && o.lien
+      + (rel ? '<span class="coches">' + [['relancee', 'Relancée'], ['classee', 'Ne pas relancer']].map(function (c) {
+          return '<label class="coche"><input type="checkbox" data-suite="' + i + '" value="' + c[0] + '"' + (o.traitee === c[0] ? ' checked' : '') + '>' + c[1] + '</label>';
+        }).join('') + '</span>' : '')
+      + (!envoyee && !rel && o.lien
           ? '<label class="coche"><input type="checkbox" data-man="' + i + '"' + (o.postuleeMain ? ' checked' : '') + '>'
             + 'Postulé à la main</label>'
           : '')
@@ -839,6 +854,7 @@ function afficher() {
   const tous = DONNEES[VUE] || [];
   const items = filtrer(tous);
   majFiltres();
+  document.getElementById('note-rel').hidden = VUE !== 'relances' || !tous.length;
 
   if (!items.length) {
     // Un filtre qui ne rend rien doit nommer ce qu'il a exclu, et proposer la
@@ -870,7 +886,9 @@ function afficher() {
             : 'Enlève le filtre pour revoir toutes les offres.')
       : FILTRE
       ? '<strong>Aucun résultat pour « ' + ech(FILTRE) + ' »</strong>Essaie un autre poste, une autre entreprise ou une autre ville.'
-      : (VUE === 'envoyees'
+      : (VUE === 'relances'
+          ? '<strong>Personne à relancer</strong>Une candidature apparaît ici 10 jours après son envoi, si aucune réponse n\'a été lue.'
+          : VUE === 'envoyees'
           ? '<strong>Aucune candidature envoyée</strong>Lance un robot depuis le dashboard : les offres au-dessus de ton seuil partiront toutes seules.'
           : '<strong>Rien à reprendre à la main</strong>Toutes les offres repérées ont été traitées par les robots.');
     liste.innerHTML = '<p class="vide"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>' + vide + '</p>';
@@ -891,6 +909,31 @@ function afficher() {
       }).catch(function () {
         b.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>Copie refusée';
       });
+    });
+  });
+
+  liste.querySelectorAll('[data-rel]').forEach(function (b) {
+    const libelle = b.innerHTML;
+    b.addEventListener('click', function () {
+      const o = items[parseInt(b.getAttribute('data-rel'), 10)];
+      navigator.clipboard.writeText(o.relance).then(function () { b.innerHTML = '<i class="fa-solid fa-check"></i>Copiée'; })
+        .catch(function () { b.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>Copie refusée'; })
+        .then(function () { setTimeout(function () { b.innerHTML = libelle; }, 2000); });
+    });
+  });
+  // Une seule des deux cases a la fois ; decocher remet la carte dans la liste.
+  liste.querySelectorAll('[data-suite]').forEach(function (c) {
+    c.addEventListener('change', function () {
+      const o = items[parseInt(c.getAttribute('data-suite'), 10)], avant = o.traitee || '';
+      const poser = function (v) {
+        majCompteurRel((v ? 0 : 1) - (o.traitee ? 0 : 1));
+        o.traitee = v; afficher();
+      };
+      poser(c.checked ? c.value : '');
+      fetch('/api/relances', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lien: o.lien, action: o.traitee || 'annuler' }),
+      }).then(function (r) { if (!r.ok) throw new Error(r.status); }).catch(function () { poser(avant); });
     });
   });
 
@@ -922,6 +965,11 @@ function afficher() {
 // Ce qui reste VRAIMENT a faire : les offres cochees n'y comptent plus. On
 // ajuste le total du serveur plutot que de recompter : la page ne charge que
 // les 200 premieres offres, le total, lui, porte sur tout le suivi.
+let NB_REL = 0;
+function majCompteurRel(delta) {
+  NB_REL = Math.max(0, NB_REL + delta);
+  document.getElementById('n-rel').textContent = NB_REL;
+}
 function majCompteurMain(delta) {
   const st = DONNEES.stats || (DONNEES.stats = {});
   const n = st.nbAMain = Math.max(0, (st.nbAMain || 0) + delta);
@@ -946,8 +994,19 @@ document.getElementById('rech').addEventListener('input', function (e) {
   afficher();
 });
 
+fetch('/api/relances').then(function (r) { return r.json(); }).then(function (j) {
+  DONNEES.relances = j.offres || [];
+  majCompteurRel(j.total || 0);
+  // Sans lecture recente des mails, une reponse recue peut manquer : on le dit.
+  const lu = joursEcoules(j.derniereAnalyse);
+  document.getElementById('note-rel').textContent = 'Candidatures parties il y a 10 à 45 jours. '
+    + (j.derniereAnalyse ? 'Tes mails ont été lus pour la dernière fois le ' + dateLisible(j.derniereAnalyse).split(' · ')[0]
+      + (lu > 3 ? ' : relance la lecture des réponses avant d\'écrire, un recruteur a peut-être déjà répondu.' : '.')
+      : 'Tes mails n\'ont jamais été lus par APOST : vérifie ta boîte avant de relancer.');
+  if (VUE === 'relances') afficher();
+}).catch(function () {});
 fetch('/api/candidatures?limite=200').then(function (r) { return r.json(); }).then(function (j) {
-  DONNEES = j;
+  DONNEES = Object.assign(j, { relances: DONNEES.relances });
   const s = j.stats || {};
   const nE = s.nbEnvoyees || 0, nM = s.nbAMain || 0;
   document.getElementById('n-env').textContent = nE;

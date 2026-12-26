@@ -9,6 +9,8 @@ const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
 const { analyserCsv } = require('../config/csv');
+const etats = require('../config/etats');
+const { prevenir } = require('../config/prevenir');
 
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(ROOT, 'config', 'config.json');
@@ -81,7 +83,7 @@ const enfant = spawn(process.execPath, [scriptPath], {
   env: { ...process.env, APOST_PLANIFIE: '1' },   // dit dans l'en-tete du robot
 });
 
-enfant.on('close', (code) => {
+enfant.on('close', async (code) => {
   const apres = photographier();
   const stats = analyserNouvelles(avant, apres);
   const dureeSec = Math.round((Date.now() - debut) / 1000);
@@ -103,4 +105,10 @@ enfant.on('close', (code) => {
   require('../config/noyau').ecrireFichier(P, JSON.stringify(hist.slice(-200), null, 2));
 
   // Le bilan a l'ecran est celui du robot lui-meme (config/cli.js).
+  let config = {};
+  try { config = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf-8')); } catch (e) { /* notification seule */ }
+  const etat = etats.lireTous()[cle];
+  // Un etat plus ancien que ce passage parlerait d'un autre lancement.
+  const duPassage = etat && new Date(etat.debut).getTime() >= debut - 1000 ? etats.verdict(etat) : null;
+  await prevenir(entree, duPassage, config);
 });

@@ -1,0 +1,42 @@
+name: Un site ne marche plus
+description: Un robot ne se connecte plus, ne trouve plus rien ou n'envoie plus.
+title: "[Site] "
+labels: ["site cassé"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Avant de coller quoi que ce soit, retire ton nom, ton adresse e-mail, ton téléphone et tes mots de passe.** Ce message est public. N'envoie jamais `config.json`.
+  - type: dropdown
+    id: site
+    attributes:
+      label: Quel site ?
+      options: [Apec, Choisir le service public, France Travail, FreeWork, Freelance.com, HelloWork, Indeed, Kicklox, La Sécu Recrute, Le Hibou, Les Jeudis, LinkedIn, Meteojob, Welcome to the Jungle]
+    validations: { required: true }
+  - type: dropdown
+    id: moment
+    attributes:
+      label: À quel moment ça bloque ?
+      options: [La connexion, La lecture des offres, La note donnée par l'IA, L'envoi de la candidature, Je ne sais pas]
+    validations: { required: true }
+  - type: textarea
+    id: lignes
+    attributes:
+      label: Les dernières lignes affichées par le robot
+      description: Celles de la fenêtre noire, ou la fin du fichier du jour dans le dossier `log/`. Relis-les avant d'envoyer.
+      render: text
+    validations: { required: true }
+  - type: input
+    id: depuis
+    attributes:
+      label: Depuis quand ?
+      placeholder: "Ça marchait encore lundi"
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Vérifications
+      options:
+        - label: Je me connecte normalement à ce site avec mon navigateur.
+          required: true
+        - label: J'ai retiré mes informations personnelles.
+          required: true

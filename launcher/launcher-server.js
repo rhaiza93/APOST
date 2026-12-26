@@ -10,6 +10,8 @@ const cvCible = require('../config/cv-cible');
 const { CV_TEMPLATES } = require('../assets/ui/cv-modeles.js');
 const { analyserCsv } = require('../config/csv');
 const cli = require('../config/cli');
+const etats = require('../config/etats');
+const relances = require('../config/relances');
 
 // APOST_PORT / APOST_SANS_NAVIGATEUR : pour tester une seconde instance sans
 // toucher a celle qui tourne.
@@ -558,6 +560,48 @@ function offresManuelles(limite) {
 // Suivi.csv est la memoire complete de la recherche, mais il est illisible a
 // l'oeil nu. Cette lecture le remet en deux piles utiles : ce que le robot a
 // deja envoye, et les bonnes offres qu'il n'a pas pu traiter lui-meme.
+const RELANCES_PATH = path.join(ROOT, 'output', 'relances.json');
+function lireJson(chemin, defaut) { try { return JSON.parse(fs.readFileSync(chemin, 'utf-8')); } catch (e) { return defaut; } }
+function lireRelancesTraitees() { const j = lireJson(RELANCES_PATH, {}); return Array.isArray(j.traitees) ? j.traitees : []; }
+
+// Candidatures parties depuis 10 a 45 jours, sans reponse connue.
+function lireRelances() {
+  const c = lireCandidatures(Infinity);
+  const aLaMain = c.aMain.filter(function (o) { return /\d/.test(o.postuleeMain); })
+    .map(function (o) { return Object.assign({}, o, { date: o.postuleeMain }); });
+  const rep = lireJson(path.join(ROOT, 'output', 'reponses.json'), {});
+  const ent = lireJson(path.join(ROOT, 'output', 'entretiens.json'), []);
+  return {
+    offres: relances.aRelancer({
+      envoyees: c.envoyees.concat(aLaMain), reponses: (rep.reponses || []).concat(rep.aConfirmer || []),
+      entretiens: Array.isArray(ent) ? ent : [], traitees: lireRelancesTraitees(), nom: infosCandidat().nom,
+    }),
+    derniereAnalyse: rep.derniereAnalyse || '',
+  };
+}
+
+// Pastille de chaque robot. Avant cette fonction, rien n'etait note : le suivi
+// dit alors au moins quand le site a donne sa derniere offre.
+function lireEtats() {
+  const sortie = {};
+  for (const [id, e] of Object.entries(etats.lireTous())) sortie[id] = etats.verdict(e);
+  const cfg = lireConfig();
+  const chemin = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
+  if (!fs.existsSync(chemin)) return sortie;
+  const lignes = analyserCsv(fs.readFileSync(chemin, 'utf-8').replace(/^\uFEFF/, ''));
+  const tete = (lignes[0] || []).map(function (h) { return h.trim(); });
+  const iS = tete.indexOf('Source'), iD = tete.indexOf('date_scrap');
+  const vues = {};
+  for (const l of lignes.slice(1)) {
+    const id = etats.idSource(l[iS]), d = dateTriable(l[iD]);
+    if (id && d > (vues[id] || '')) vues[id] = d;
+  }
+  for (const id in vues) {
+    if (!sortie[id]) sortie[id] = { genre: 'ancien', quand: vues[id].replace(' ', 'T'), detail: 'Sa réussite n’avait pas été notée : elle le sera au prochain.' };
+  }
+  return sortie;
+}
+
 function lireCandidatures(limite) {
   const config = lireConfig();
   const chemin = path.join(ROOT, (config.fichiers && config.fichiers.csv) || 'output/Suivi.csv');
@@ -640,7 +684,7 @@ function lireCandidatures(limite) {
     derniere: envoyees.reduce(function (m, o) { const d = dateTriable(o.date); return d > m ? d : m; }, ''),
   };
 
-  const n = Math.min(Math.max(limite || 60, 1), 500);
+  const n = limite === Infinity ? Infinity : Math.min(Math.max(limite || 60, 1), 500);
   const nettoyer = function (o) { delete o._rang; return o; };
   return {
     envoyees: envoyees.slice(0, n).map(nettoyer),
@@ -1471,6 +1515,31 @@ const server = http.createServer(async (req, res) => {
       }
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/etats') {
+      try { return envoyerJson(res, 200, { etats: lireEtats() }); }
+      catch (e) { return envoyerJson(res, 200, { etats: {}, erreur: e.message }); }
+    }
+
+    // ── Relances : la liste, et ce que l'utilisateur en a fait ───────────────
+    if (url.pathname === '/api/relances' && req.method === 'GET') {
+      try {
+        const r = lireRelances();
+        const limite = Math.min(Math.max(parseInt(url.searchParams.get('limite'), 10) || 200, 1), 500);
+        return envoyerJson(res, 200, { offres: r.offres.slice(0, limite), total: r.offres.length, derniereAnalyse: r.derniereAnalyse });
+      } catch (e) { return envoyerJson(res, 200, { offres: [], total: 0, erreur: e.message }); }
+    }
+    if (url.pathname === '/api/relances' && req.method === 'POST') {
+      const { lien, action } = await lireCorpsJson(req);
+      if (!lien || !['relancee', 'classee', 'annuler'].includes(action)) return envoyerJson(res, 400, { erreur: 'Demande incomplète.' });
+      const traitees = lireRelancesTraitees().filter(function (t) { return t.lien !== lien; });
+      if (action !== 'annuler') traitees.push({ lien: String(lien), action: action, date: new Date().toISOString() });
+      try {
+        fs.mkdirSync(path.dirname(RELANCES_PATH), { recursive: true });
+        noyau.ecrireFichier(RELANCES_PATH, JSON.stringify({ traitees: traitees }, null, 2));
+      } catch (e) { return envoyerJson(res, 500, { erreur: e.message }); }
+      return envoyerJson(res, 200, { ok: true });
+    }
+
     // Photo de profil : le premier fichier trouve dans assets/. Absente, le
     // panneau retombe sur les initiales, donc un 404 est un cas normal.
     if (req.method === 'GET' && url.pathname === '/api/profil/photo') {
@@ -2233,11 +2302,15 @@ Consignes de redaction :
     if (url.pathname === '/api/planification') {
       const config = lireConfig();
       if (req.method === 'GET') {
-        return envoyerJson(res, 200, { planifications: config.planifications || {} });
+        return envoyerJson(res, 200, {
+          planifications: config.planifications || {},
+          prevenir: { bulle: !(config.prevenir && config.prevenir.bulle === false), mail: !!(config.prevenir && config.prevenir.mail) },
+          gmail: !!(config.gmail && config.gmail.email && config.gmail.appPassword),
+        });
       }
       if (req.method === 'POST') {
         // { script, heure: 'HH:MM', jours: 'TOUS'|'SEMAINE', actif: bool }
-        const { script, heure, jours, actif } = await lireCorpsJson(req);
+        const { script, heure, jours, actif, prevenir } = await lireCorpsJson(req);
         if (!SCRIPTS[script]) return envoyerJson(res, 400, { erreur: 'Script inconnu.' });
 
         const nomTache = 'APOST_' + script;
@@ -2286,6 +2359,7 @@ Consignes de redaction :
 
           config.planifications = config.planifications || {};
           config.planifications[script] = { heure, jours: jrs };
+          if (prevenir) config.prevenir = { bulle: prevenir.bulle !== false, mail: prevenir.mail === true };
           ecrireConfig(config);
           return envoyerJson(res, 200, { ok: true });
         } catch (e) { return envoyerJson(res, 500, { erreur: e.message }); }

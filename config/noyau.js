@@ -15,6 +15,7 @@ const path = require('path');
 const https = require('https');
 const cli = require('./cli');
 const { mesurerPassage } = require('./bilan');
+const etats = require('./etats');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -1255,7 +1256,30 @@ function _ouvrirFichierLog(nomRobot) {
 // Deux rendus du MEME message : l'ecran le nettoie et le met en page
 // (cli.ecranRobot), le fichier le garde entier, horodate et precede du niveau.
 let _robotCandidat = false;
+// Note le depart puis la fin du passage, pour la pastille du tableau de bord.
+function suivreEtat(nomRobot) {
+  const debut = new Date();
+  const etat = { debut: debut.toISOString(), pid: process.pid };
+  const vu = { erreurs: 0, connexionRefusee: false, fenetreFermee: false };
+  etats.noter(nomRobot, etat);
+  process.on('exit', (code) => {
+    let lues = 0, envoyees = 0;
+    try {
+      viderTamponCsv(_cheminSuivi());
+      const m = mesurerPassage(_cheminSuivi(), nomRobot, debut);
+      envoyees = m[0] ? m[0][1] : 0; lues = m[1] ? m[1][1] : 0;
+    } catch (e) { /* suivi illisible : l'etat garde ses zeros */ }
+    etats.noter(nomRobot, { ...etat, fin: new Date().toISOString(), code: code || 0, lues, envoyees, ...vu });
+  });
+  return (niveau, message) => {
+    vu.connexionRefusee = etats.lireConnexion(message, vu.connexionRefusee);
+    if (niveau === 'err') { vu.erreurs++; if (/(page|context|browser)[^\n]* has been closed/i.test(message)) vu.fenetreFermee = true; }
+    else if (niveau === 'ok') vu.fenetreFermee = false;
+  };
+}
+
 function creerJournal(nomRobot) {
+  let observer = () => {};
   const sansSuivi = ['Rapport', 'Reponses'].includes(nomRobot);
   if (/^Apost_/.test(path.basename(process.argv[1] || ''))) {
     if (!prendreVerrou(nomRobot)) {
@@ -1271,6 +1295,7 @@ function creerJournal(nomRobot) {
         process.exit(1);
       }
       reprendreClics(nomRobot);
+      observer = suivreEtat(nomRobot);
     }
   }
   const versFichier = _ouvrirFichierLog(nomRobot);
@@ -1279,6 +1304,7 @@ function creerJournal(nomRobot) {
   const emettre = (niveau, etiquette) => (...a) => {
     const brut = a.join(' ');
     if (niveau === 'err') _surveillerNavigateur(brut);
+    observer(niveau, brut);
     ecran.dire(niveau, brut);
     noter(etiquette, brut);
   };

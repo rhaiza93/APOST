@@ -25,7 +25,10 @@ let CV_PDF_PATH = CV_GENERIQUE;
 const CSV_HEADERS       = ['Source','ID_offre','Lien offre','date_scrap','TJM','lieu','duree','nom','Employeur','score','justification','lettre_motivation','etat_traitement','candidature'];
 
 
-const CAPTCHA_API_KEY   = (CONFIG.indeed && CONFIG.indeed.captchaApiKey) || '';
+// Contourner un test anti-robot est contraire aux conditions d'Indeed : la cle
+// ne sert que si l'interrupteur des Reglages a ete allume expres.
+const CAPTCHA_AUTO      = !!CONFIG.indeed && CONFIG.indeed.captchaAuto === true && !!CONFIG.indeed.captchaApiKey;
+const CAPTCHA_API_KEY   = CAPTCHA_AUTO ? CONFIG.indeed.captchaApiKey : '';
 
 // Nombre de sondages.
 // 1 sondage = 5 secondes.
@@ -163,9 +166,13 @@ function demanderTexte(message){
 // 2 = automatique : CAPTCHA resolu via l'API 2Captcha, clic et verification
 //     par le script.
 // Dans les deux modes, une page sans CAPTCHA est validee et enchainee seule.
-let MODE_CANDIDATURE = 2;
+let MODE_CANDIDATURE = 1;
 
 async function choisirModeCandidature(){
+  if (!CAPTCHA_AUTO) {
+    if (!PLANIFIE) logDetail('Si Indeed affiche un test anti-robot, le robot t’attend : résous-le dans Edge.');
+    return MODE_CANDIDATURE;
+  }
   const { C, peindre, section } = cli;
   section('Comment veux-tu postuler ?');
   const option = (n, nom, lignes) => {
@@ -530,7 +537,7 @@ async function verifierCompte2Captcha() {
     logCap('!! Aucune cle API 2Captcha configuree (config.indeed.captchaApiKey vide).');
     return false;
   }
-  logCap(`Cle API : ${CAPTCHA_API_KEY.slice(0, 6)}...${CAPTCHA_API_KEY.slice(-4)} (longueur ${CAPTCHA_API_KEY.length})`);
+  logCap(`Cle API presente (longueur ${CAPTCHA_API_KEY.length})`);
   try {
     const res = await fetch('https://2captcha.com/res.php', {
       method: 'POST',
@@ -1428,7 +1435,10 @@ async function passerLaMainPourCaptcha(page, contexte = 'candidature') {
   let dernierRappel = 0;
 
   while (Date.now() - debut < ATTENTE_MAX_MS) {
-    const encore = await page.locator(SELECTEUR).first()
+    // Un reCAPTCHA valide reste affiche, coche : sa reponse remplie suffit.
+    const rempli = await page.evaluate(() => [...document.querySelectorAll('[name="g-recaptcha-response"], [name="cf-turnstile-response"]')]
+      .some((e) => (e.value || '').length > 20)).catch(() => false);
+    const encore = !rempli && await page.locator(SELECTEUR).first()
       .isVisible({ timeout: 1000 }).catch(() => false);
     if (!encore) {
       log(`  ✓  Test resolu en ${Math.round((Date.now() - debut) / 1000)} s : reprise de la candidature.`);
@@ -1454,6 +1464,13 @@ async function passerLaMainPourCaptcha(page, contexte = 'candidature') {
 // ═══════════════════════════════════════════════════════════════════════════════
 async function detecterEtResoudreCaptcha(page, contexte = 'candidature') {
   await sleep(1500);
+
+  // Mode manuel : rien ne part vers 2Captcha, quel que soit l'appelant.
+  if (MODE_CANDIDATURE === 1) {
+    const present = await page.locator('iframe[title*="reCAPTCHA"], iframe[src*="recaptcha.net"], .g-recaptcha, .cf-turnstile, iframe[src*="challenges.cloudflare"]')
+      .first().isVisible({ timeout: 1000 }).catch(() => false);
+    return present && (await passerLaMainPourCaptcha(page, contexte)) ? 'manuel' : null;
+  }
 
   // Photo de l'etat initial : sert de reference pour comparer apres injection.
   brancherEcoutesCaptcha(page);
@@ -2026,6 +2043,9 @@ if (await btnEnvoyer.isVisible({ timeout: 800 }).catch(() => false)) {
       'iframe[title*="reCAPTCHA"], .g-recaptcha, [data-sitekey]'
     ).first().isVisible({ timeout: 500 }).catch(() => false);
 
+    if (captchaResiduel && MODE_CANDIDATURE === 1) {
+      return (await attendreEnvoiManuel(page)) ? 'Envoyée' : PLANIFIE ? 'À faire manuellement (test anti-robot)' : 'À vérifier';
+    }
     if (captchaResiduel) {
       log('    CAPTCHA résiduel avant envoi...');
       await detecterEtResoudreCaptcha(page, 'candidature-final');

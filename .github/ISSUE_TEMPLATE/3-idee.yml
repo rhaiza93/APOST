@@ -1,0 +1,15 @@
+name: Une idée
+description: Un nouveau site, une option, une amélioration.
+title: "[Idée] "
+labels: ["idée"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Quel problème ça réglerait pour toi ?
+    validations: { required: true }
+  - type: textarea
+    id: idee
+    attributes:
+      label: Comment tu l'imagines ?
+      description: Pour un nouveau site, donne son adresse et dis si l'on postule directement dessus.

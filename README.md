@@ -17,10 +17,18 @@
   <a href="#tes-données">Tes données</a>
 </p>
 
+<details>
+<summary><b>In English</b></summary>
+<br>
+APOST is a free, open-source job application assistant that runs on your own Windows PC. It reads job ads on 14 <b>French</b> job sites, scores each one against your CV with AI, then writes a letter and applies when the score is above your threshold. It also ships ten AI tools: CV tailoring, cover letters, ATS check, interview practice and more. No account, no subscription, no server of ours.
+<br><br>
+The interface, the documentation and the supported sites are in French. Some sites forbid automation in their terms: read <a href="#avant-de-ten-servir">the warning</a> before using it.
+</details>
+
 APOST lit les offres d'emploi à ta place. Une IA note chacune sur 100 par rapport à **ton** CV et à **tes** critères. Si la note dépasse ton seuil, le robot écrit une lettre pour cette offre et postule. Tout tourne sur ton PC.
 
 > ### 100 % gratuit
-> Pas d'abonnement, pas de version payante, pas de publicité, pas de compte à créer chez nous. Les 14 sites, les dix outils et la révision sont ouverts à tout le monde, et les IA conseillées ont une offre gratuite, sans carte bancaire. Le code est libre. Seule option payante, jamais obligatoire : 2Captcha, pour Indeed.
+> Pas d'abonnement, pas de version payante, pas de publicité, pas de compte à créer chez nous. Les 14 sites, les dix outils et la révision sont ouverts à tout le monde, et les IA conseillées ont une offre gratuite, sans carte bancaire. Le code est libre. Une seule option est payante, et elle est éteinte par défaut : 2Captcha, pour Indeed.
 
 > ### Facile à utiliser
 > Tu double-cliques, tu suis un guide en six étapes, tu cliques sur **Lancer**. Pas de ligne de commande, pas de code : si tu sais remplir un formulaire en ligne, tu sais t'en servir.
@@ -123,7 +131,7 @@ Clique sur **Lancer**. Selon le site, APOST te demande quel CV envoyer, puis une
 | **France Travail** | France Travail et Gmail | Postule, et lit lui-même le code de connexion reçu par e-mail |
 | **Freelance.com** | Freelance.com | Postule, avec ton tarif et ta disponibilité |
 | **HelloWork** | LinkedIn | Postule, CV et lettre joints |
-| **Indeed** | Gmail | Postule. Un test anti-robot peut apparaître : tu le résous, ou ta clé 2Captcha (payante) s'en charge |
+| **Indeed** | Gmail | Postule. Un test anti-robot peut apparaître : le robot attend que tu le résolves |
 | **Kicklox** | LinkedIn | Postule, avec CV, tarif et message |
 | **La Sécu Recrute** | aucun | Postule quand l'offre le permet |
 | **Le Hibou** | LinkedIn | Postule, lettre et questions comprises |
@@ -147,7 +155,7 @@ Le tien, ou un CV réécrit avec les mots de chaque annonce : dix modèles, avec
 
 ### Programmer un passage
 
-L'horloge à côté d'un site règle l'heure et les jours. Windows lance le robot, à condition que l'ordinateur soit allumé et ta session ouverte.
+L'horloge à côté d'un site règle l'heure et les jours. Windows lance le robot, à condition que l'ordinateur soit allumé et ta session ouverte. À la fin, une notification te dit combien de candidatures sont parties, ou si le passage a raté. Tu peux aussi recevoir ce résumé par e-mail.
 
 ![Programmer un robot le matin](docs/vues/planifier.webp)
 
@@ -158,6 +166,16 @@ L'horloge à côté d'un site règle l'heure et les jours. Windows lance le robo
 | ![Candidatures envoyées](docs/vues/candidatures.webp) | ![Offres à postuler à la main](docs/vues/a-la-main.webp) |
 | **Les réponses des recruteurs, lues dans Gmail et triées** | **Le rapport : sites efficaces, salaires de ton marché** |
 | ![Réponses des recruteurs](docs/vues/reponses.webp) | ![Le rapport](docs/vues/rapport.webp) |
+
+### Relancer au bon moment
+
+Dix jours après l'envoi, une candidature sans réponse passe dans **À relancer**, avec un message prêt à copier. APOST n'écrit à personne à ta place : c'est toi qui l'envoies.
+
+![Candidatures à relancer](docs/vues/relances.webp)
+
+### Savoir si un robot marche encore
+
+Chaque tuile affiche son dernier passage : **Réussi**, **En panne**, **Interrompu** ou **Jamais lancé**. Passe la souris dessus pour lire la cause.
 
 ### Préparer la suite, avec dix outils IA
 
@@ -253,13 +271,15 @@ Le robot a cliqué sur envoyer mais n'a pas vu de confirmation. Ouvre l'offre po
 <details>
 <summary><b>Un site ne marche plus du tout</b></summary>
 <br>
-Il a sans doute changé ses pages. Ouvre une <a href="https://github.com/rhaiza93/APOST/issues">issue</a> avec son nom et les dernières lignes affichées. <b>Relis-les avant de coller</b> : elles peuvent contenir ton adresse.
+Il a sans doute changé ses pages. Sa tuile affiche « En panne » : passe la souris dessus pour lire la cause. Puis <a href="https://github.com/rhaiza93/APOST/issues/new/choose">signale-le</a> avec les dernières lignes affichées. <b>Relis-les avant de coller</b> : elles peuvent contenir ton adresse.
 </details>
 
 ## Avant de t'en servir
 
 > [!WARNING]
 > **Les conditions de certains sites interdisent l'automatisation**, LinkedIn et Indeed notamment. Ton compte peut être limité ou fermé. Garde des volumes raisonnables.
+>
+> L'option 2Captcha contourne une protection d'Indeed. Elle est éteinte par défaut : l'allumer est ton choix et ta responsabilité.
 
 - **Les candidatures partent en ton nom.** Tu réponds de ce qui est envoyé.
 - **Les sites changent.** Un robot peut cesser de fonctionner du jour au lendemain.
@@ -275,7 +295,8 @@ Aucun serveur APOST : rien n'est collecté. Voici ce qui sort de ton PC, parce q
 | Ton CV et tes lettres | Les sites où tu postules |
 | Tes identifiants | Le site concerné, pour s'y connecter |
 | Le nom d'une entreprise ou d'un lieu | DuckDuckGo et Google Maps, quand un outil fait une recherche |
-| Les CAPTCHA d'Indeed | 2Captcha, seulement si tu as rempli cette clé |
+| Les CAPTCHA d'Indeed | 2Captcha, seulement si tu as allumé cette option dans les Réglages (éteinte par défaut) |
+| Le résumé d'un passage programmé | Ta propre adresse Gmail, si tu as coché l'e-mail |
 
 > [!IMPORTANT]
 > Mots de passe et clés sont dans `config/config.json`, **non chiffré**. N'utilise pas APOST sur un ordinateur partagé et n'envoie jamais ce fichier à quelqu'un.
@@ -300,7 +321,7 @@ npm test
 
 GitHub Actions lance ces tests à chaque envoi, avec la syntaxe des scripts et les failles connues des dépendances. Les robots ne sont pas testés automatiquement : il faudrait de vrais comptes. Pour en essayer un sans vider toute une recherche, `APOST_ESSAI=1` l'arrête après une candidature, **réellement envoyée**.
 
-Pour ajouter un site, pars du robot le plus proche dans `scripts/`.
+Pour ajouter un site, pars du robot le plus proche dans `scripts/`. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
 

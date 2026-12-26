@@ -1,0 +1,33 @@
+name: Un autre problème
+description: L'installation, le tableau de bord, un outil IA, le suivi.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Retire ton nom, ton adresse et tes clés avant de coller un texte ou une capture.** Ce message est public.
+  - type: textarea
+    id: quoi
+    attributes:
+      label: Que se passe-t-il ?
+      placeholder: "Quand je clique sur…, il se passe… alors que je m'attendais à…"
+    validations: { required: true }
+  - type: textarea
+    id: refaire
+    attributes:
+      label: Comment le refaire ?
+      placeholder: "1. J'ouvre…\n2. Je clique sur…"
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Ta version de Windows et de Node.js
+      placeholder: "Windows 11, Node 22.12"
+  - type: checkboxes
+    id: ok
+    attributes:
+      label: Vérification
+      options:
+        - label: J'ai retiré mes informations personnelles.
+          required: true

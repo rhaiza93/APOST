@@ -55,6 +55,7 @@
     "jobsUrl2": "",
     "jobsUrl3": "",
     "scoreThresholdLettre": 85,
+    "captchaAuto": false,
     "captchaApiKey": "",
     "captchaAttenteAuto": 3
   },

@@ -26,6 +26,12 @@ c'est poster. Une version tout en jaune a été jugée trop éloignée du produi
 
 Chaque plateforme garde sa couleur (`--hue`), sur son timbre uniquement.
 
+## État des robots
+
+La tuile dit comment s'est passé le dernier passage : `Réussi` (vert), `En panne` (rouge), `Interrompu`
+(ambre), `En cours` (bleu), `Lancé` (résultat inconnu) ou `Jamais lancé` (gris). Le mot porte l'information, la couleur l'appuie.
+La cause est dans l'infobulle et dans la légende du groupe. Règles : `config/etats.js`.
+
 ## Fenêtres noires
 
 Tout passe par `config/cli.js` (couleurs, en-tête, lignes, étapes, fiche de fin) : pas de

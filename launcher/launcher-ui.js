@@ -623,6 +623,10 @@ const CSS = `
 
   .planif-champ { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
   .planif-champ > label { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .planif-cases { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+  .planif-case { display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 500; color: var(--ink); cursor: pointer; }
+  .planif-case input { width: 17px; height: 17px; margin: 0; }
+  .planif-case:has(input:disabled) { color: var(--muted); cursor: default; }
   .planif-heure-input {
     background: var(--surface); border: 1px solid var(--line-strong); color: var(--ink);
     padding: 12px 14px; border-radius: var(--r-md); font-family: var(--mono);
@@ -1137,6 +1141,7 @@ const CSS = `
     display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: none; border-radius: 6px;
     background: none; color: var(--muted); font: 500 13.5px/1.3 var(--sans); text-align: left; cursor: pointer;
   }
+  a.pli-info { text-decoration: none; }
   .pli-info:hover { color: var(--ink); background: var(--surface-2); }
   .etat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--line-strong); }
   .etat-dot.ok { background: var(--green); }
@@ -1170,7 +1175,13 @@ const CSS = `
   .tuile > p { display: none; margin: 0; }
   .tuile-etat { display: inline-flex; align-items: center; gap: 6px; margin-top: 3px; padding: 0; font-size: 12.5px; color: var(--muted); max-width: 100%; }
   .tuile-etat .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--line-strong); flex-shrink: 0; }
-  .tuile-etat.pret .dot { background: var(--green); }
+  /* L'heure programmee prend la place de la date, qui reste dans l'infobulle. */
+  @media (max-width: 1800px) { .tuile:has(.btn-planif.actif) .tuile-quand { display: none; } }
+  .tuile-etat.ok .dot { background: var(--green); }
+  .tuile-etat.encours .dot { background: var(--accent); }
+  .tuile-etat.interrompu .dot { background: var(--amber); }
+  .tuile-etat.panne { color: var(--red-fg); font-weight: 600; }
+  .tuile-etat.panne .dot { background: var(--red); }
   .tuile-etat.manque { color: var(--amber-fg); font-weight: 600; cursor: pointer; text-decoration: underline; }
   .tuile-etat.manque .dot { background: var(--amber); }
   .tuile-pied { display: flex; align-items: center; gap: 4px; }
@@ -1292,7 +1303,7 @@ const PLATEFORMES = [
     desc: "Candidature simplifiée, avec un plafond par jour qui protège ton compte." },
   { id: 'indeed', titre: 'Indeed', mono: 'id', hue: '#5B8DEF', hueFort: '#2557A7', mode: 'auto',
     besoins: ['indeed.jobsUrl'],
-    desc: "Postule pour toi. Indeed <strong>peut</strong> demander un test anti-robot : clé <span class='paye'>2Captcha</span>, ou toi." },
+    desc: "Postule pour toi. Indeed <strong>peut</strong> demander un test anti-robot : le robot attend alors que tu le résolves." },
   { id: 'francetravail', titre: 'France Travail', mono: 'FT', hue: '#8A97FF', hueFort: '#4F5BD5', mode: 'auto',
     besoins: ['francetravail.identifiant', 'francetravail.password', 'francetravail.jobsUrl'],
     desc: "Se connecte à ton espace, lit le code par e-mail, postule avec une lettre." },
@@ -1367,7 +1378,9 @@ document.querySelectorAll('.tuiles').forEach(function (grille) {
   const defaut = legende.textContent;
   const montrer = function (e) {
     const t = e.target.closest('.tuile');
-    if (t) legende.textContent = t.querySelector('h3').textContent + ' : ' + t.querySelector('p').textContent;
+    if (!t) return;
+    const etat = t.querySelector('.tuile-etat.panne, .tuile-etat.interrompu');
+    legende.textContent = t.querySelector('h3').textContent + ' : ' + (etat ? etat.title : t.querySelector('p').textContent);
   };
   const rendre = function () { legende.textContent = defaut; };
   grille.addEventListener('mouseover', montrer); grille.addEventListener('focusin', montrer);
@@ -1403,9 +1416,20 @@ function valeurRemplie(config, cle) {
     return v !== undefined && v !== null && String(v).trim() !== '';
   });
 }
+// La pastille dit comment s'est passe le dernier passage, et quand.
+const ETATS = { ancien: 'Lancé', ok: 'Réussi', panne: 'En panne', encours: 'En cours', interrompu: 'Interrompu' };
+function jourCourt(iso) {
+  const d = new Date(iso), n = new Date();
+  if (isNaN(d)) return '';
+  const ecart = Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+  return ecart === 0 ? d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : ecart === 1 ? 'hier' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' });
+}
+// Un robot tourne dans sa propre fenetre : l'etat se relit au retour sur la page.
+document.addEventListener('visibilitychange', function () { if (!document.hidden) majEtatsPlateformes(); });
 async function majEtatsPlateformes() {
   const config = await fetch('/api/config').then(function (r) { return r.json(); }).catch(function () { return null; });
   if (!config) return;
+  const etats = ((await fetch('/api/etats').then(function (r) { return r.json(); }).catch(function () { return {}; })).etats) || {};
   const rempli = function (cle) { return valeurRemplie(config, cle); };
   PLATEFORMES.forEach(function (p) {
     if (p.bientot) return;
@@ -1414,9 +1438,11 @@ async function majEtatsPlateformes() {
     const manquants = (p.besoins || []).filter(function (c) { return !rempli(c); });
     const texte = badge.querySelector('span:last-child');
     if (!manquants.length) {
-      badge.className = 'tuile-etat pret';
-      texte.textContent = 'Prêt à lancer';
-      badge.removeAttribute('title');
+      const e = etats[p.id];
+      badge.className = 'tuile-etat ' + (e ? e.genre : 'jamais');
+      texte.textContent = e ? ETATS[e.genre] : 'Jamais lancé';
+      if (e && /^(ok|ancien)$/.test(e.genre)) texte.insertAdjacentHTML('beforeend', '<span class="tuile-quand"> · ' + jourCourt(e.quand) + '</span>');
+      badge.title = e ? (e.genre === 'encours' ? '' : 'Dernier passage, ' + new Date(e.quand).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '. ') + e.detail : 'Les réglages sont prêts, il ne reste qu’à le lancer.';
       badge.removeAttribute('role');
       badge.removeAttribute('tabindex');
       badge.onclick = null;
@@ -1643,11 +1669,13 @@ if (btnPassagesTout) btnPassagesTout.addEventListener('click', function () { ouv
 // ---------- Planification des lancements ----------
 let _planifs = {};
 let _planifScript = null;
+let _prevenir = { bulle: true, mail: false }, _gmailPret = false;
 
 async function chargerPlanifications() {
   try {
     const r = await fetch('/api/planification').then(x => x.json());
     _planifs = r.planifications || {};
+    _prevenir = r.prevenir || _prevenir; _gmailPret = !!r.gmail;
   } catch (e) { _planifs = {}; }
   document.querySelectorAll('[data-planif]').forEach(function (btn) {
     const p = _planifs[btn.dataset.planif];
@@ -1731,6 +1759,10 @@ document.querySelectorAll('[data-planif]').forEach(function (btn) {
     document.getElementById('planif-valider').textContent = existante ? 'Enregistrer' : 'Programmer';
     const msg = document.getElementById('planif-msg');
     msg.textContent = ''; msg.style.color = '';
+    document.getElementById('planif-bulle').checked = _prevenir.bulle;
+    const mail = document.getElementById('planif-mail');
+    mail.checked = _prevenir.mail && _gmailPret; mail.disabled = !_gmailPret;
+    document.getElementById('planif-mail-aide').textContent = _gmailPret ? 'Ce choix vaut pour tous les lancements programmés.' : 'Pour l’e-mail, renseigne d’abord Gmail dans Réglages, Comptes.';
     ouvrirModal('modal-planif');
   });
 });
@@ -1745,6 +1777,7 @@ async function envoyerPlanification(actif) {
       script: _planifScript, actif: actif,
       heure: document.getElementById('planif-heure').value,
       jours: _planifJours,
+      prevenir: { bulle: document.getElementById('planif-bulle').checked, mail: document.getElementById('planif-mail').checked },
     }),
   }).then(function (r) { return r.json(); }).catch(function () { return { erreur: 'Le serveur ne répond pas.' }; });
 
@@ -1793,6 +1826,14 @@ function obliterer(date) {
     lEl.textContent = 'Lance une plateforme pour poster la première.';
   }
 })();
+// ---------- Rappel de relance ----------
+fetch('/api/relances?limite=1').then(function (r) { return r.json(); }).then(function (j) {
+  if (!j.total) return;
+  document.getElementById('relances-texte').textContent = j.total.toLocaleString('fr-FR') + ' à relancer';
+  const l = document.getElementById('relances-ligne');
+  l.title = 'Candidatures envoyées il y a 10 à 45 jours, sans réponse';
+  l.hidden = false;
+}).catch(function () {});
 // ---------- Rappel « a faire a la main » ----------
 // Les robots finissent tout, sauf les offres hebergees chez le recruteur. Ce
 // sont les seules qui reclament encore du temps : le rail en fait defiler les
@@ -2631,7 +2672,7 @@ var AIDES = {
 
   'indeed.jobsUrl': AIDE_URL_RECHERCHE("fr.indeed.com", "fr.indeed.com", "https://fr.indeed.com/jobs?q=rssi&l=Paris&fromage=7"),
   'indeed.scoreThresholdLettre': AIDE_SEUIL("prepare une lettre et postule"),
-  'indeed.captchaApiKey': { quoi: "Une cle 2Captcha, pour resoudre les controles anti-robot d'Indeed.", comment: "Indeed en affiche souvent. C'est le seul service payant du projet, et il est facultatif : sans cle, le robot te laisse resoudre le controle a la main dans le navigateur. Cle a creer sur 2captcha.com.", exemple: "" },
+  'indeed.captchaApiKey': { quoi: "Une cle 2Captcha, pour resoudre les controles anti-robot d'Indeed.", comment: "Elle ne sert que si l'interrupteur au-dessus est allume. C'est le seul service payant du projet, et il est facultatif : sans lui, le robot te laisse resoudre le controle a la main dans le navigateur. Cle a creer sur 2captcha.com.", exemple: "" },
 
   'lasecu.jobsUrl': AIDE_URL_RECHERCHE("lasecurecrute.fr", "lasecurecrute.fr", "https://www.lasecurecrute.fr/recherche?famillesMetier=ITD&regions=11&typesContrat=CDI"),
   'lasecu.scoreThresholdCandidature': AIDE_SEUIL("remplit le formulaire et postule"),
@@ -3315,6 +3356,7 @@ function chargerHtml() {
           <p class="pli-sous"><span id="stat-offres"></span> <span id="stat-legende">Lecture du suivi…</span></p>
           <div class="pli-actions">
             <a class="btn-suite" id="cta-manuel" href="/candidatures#a-la-main" hidden></a>
+            <a class="pli-info" id="relances-ligne" href="/candidatures#relances" hidden><i class="fa-regular fa-hourglass-half" aria-hidden="true"></i><span id="relances-texte"></span></a>
             <button class="pli-info" id="statut-ligne"><span class="etat-dot" id="statut-dot"></span><span id="statut-texte">Vérification…</span></button>
             <button class="pli-info" id="passage-ligne" style="display:none"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span id="passage-texte"></span></button>
           </div>
@@ -3477,7 +3519,7 @@ npx playwright install chromium</pre>
       <span class="planif-avert-ico"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
       <div>
         <b>L'ordinateur doit être allumé et ouvert à cette heure-là.</b>
-        <span>Windows ne réveille pas la machine : si le PC est éteint, en veille ou en veille prolongée, le lancement est simplement sauté et reporté au lendemain.</span>
+        <span>S'il est éteint ou en veille, le lancement est sauté jusqu'au lendemain.</span>
       </div>
     </div>
 
@@ -3503,6 +3545,15 @@ npx playwright install chromium</pre>
         <button type="button" data-jour="DIM">D</button>
       </div>
       <span class="aide" id="planif-jours-txt"></span>
+    </div>
+
+    <div class="planif-champ">
+      <label>Te prévenir à la fin ?</label>
+      <div class="planif-cases">
+        <label class="planif-case"><input type="checkbox" id="planif-bulle"> Notification Windows</label>
+        <label class="planif-case"><input type="checkbox" id="planif-mail"> E-mail à moi-même</label>
+      </div>
+      <span class="aide" id="planif-mail-aide"></span>
     </div>
 
     <p class="planif-msg" id="planif-msg"></p>
@@ -3718,8 +3769,15 @@ npx playwright install chromium</pre>
 
           <div class="config-section" data-optionnel data-pf data-chip="2Captcha" style="--hue:#FFC46B;--hue-fort:#A16600">
             <div class="config-section-title"><span class="pf-pastille">2C</span>2Captcha <span class="badge-usage">Utilisé par : Indeed</span></div>
-            <p class="config-desc">Indeed <strong>peut</strong> demander un test anti-robot, ce n'est pas systématique et cette clé n'est pas obligatoire. Avec une clé <a href="https://2captcha.com" target="_blank" rel="noopener">2captcha.com</a> (service payant, moins d'un centime par résolution), le test est résolu automatiquement. Sans clé, le script met la fenêtre au premier plan, attend que tu le résolves, puis reprend la candidature là où elle en était.</p>
-            <label>Clé 2Captcha<input type="password" name="indeed.captchaApiKey" data-opt data-secret><span class="aide">Facultative. Sans elle, le script met en pause et te laisse résoudre le CAPTCHA à la main.</span></label>
+            <p class="config-desc">Quand Indeed affiche un test anti-robot, le robot met la fenêtre au premier plan, attend que tu le résolves, puis reprend. C'est le réglage de départ, et il est gratuit.</p>
+            <label class="cv-bascule">
+              <input type="checkbox" name="indeed.captchaAuto" data-opt>
+              <span class="cv-piste" aria-hidden="true"></span>
+              <span class="cv-bascule-txt">Faire résoudre les tests par 2Captcha
+                <i>Éteint par défaut. <strong>Allumé, tu contournes une protection d'Indeed, ce que ses conditions interdisent : ton compte peut être limité ou fermé.</strong> Service payant de <a href="https://2captcha.com" target="_blank" rel="noopener">2captcha.com</a>, à activer sous ta responsabilité.</i>
+              </span>
+            </label>
+            <label>Clé 2Captcha<input type="password" name="indeed.captchaApiKey" data-opt data-secret><span class="aide">Utilisée seulement si l'interrupteur est allumé.</span></label>
           </div>
 
           <label class="voir-mdp"><input type="checkbox" data-voir-mdp> Afficher les clés de cette page</label>
