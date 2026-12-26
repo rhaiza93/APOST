@@ -1,7 +1,7 @@
 /* ============================================================
    APOST — fenetre « un petit cafe ? »
    S'ouvre a chaque lancement sur l'accueil, et par tout element [data-don].
-   La photo (don.webp) est une image de synthese : un salarie japonais, incline, qui tend son gobelet vide.
+   L'image (don.webp) est une image de synthese : un Japonais fauche en larmes, facon manga, qui tend son gobelet vide.
    Neige et lueur du lampadaire sont animees par-dessus.
    ============================================================ */
 (function () {
@@ -24,7 +24,7 @@
   .don-plan { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1024 / 580; transform: translateY(-50%); }
   .don-cam { position: absolute; inset: 0; transform-origin: 45% 40%; animation: don-cam 16s ease-in-out infinite alternate; }
   .don-cam img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .don-lueur { position: absolute; left: 19%; top: -24%; width: 30%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
+  .don-lueur { position: absolute; left: 60%; top: 0; width: 22%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
     background: radial-gradient(circle, rgba(255,170,70,.6), rgba(255,140,40,.18) 38%, transparent 68%); animation: don-lueur 5.5s linear infinite; }
   .don-neige { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   @keyframes don-cam { from { transform: scale(1); } to { transform: scale(1.06); } }
@@ -50,7 +50,7 @@
   `;
 
   var SCENE = '<div class="don-scene"><div class="don-plan"><div class="don-cam">' +
-    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Un Japonais en costume et écharpe rouge, incliné pour s’excuser, tend à deux mains un gobelet vide vers toi, dans une rue enneigée">' +
+    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Dessin façon manga : un Japonais fauché, en larmes et vêtements rapiécés, tend un gobelet vide vers toi, entouré de courriers URSSAF et impots.gouv">' +
     '<i class="don-lueur"></i></div></div><canvas class="don-neige"></canvas></div>';
 
   // Neige sur trois profondeurs : fine et lente au loin, large et floue devant.
