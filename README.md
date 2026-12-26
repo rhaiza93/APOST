@@ -27,7 +27,7 @@ APOST lit les offres d'emploi à ta place. Une IA note chacune sur 100 par rappo
 
 [![Aperçu animé d'APOST](docs/apercu.webp)](https://rhaiza93.github.io/APOST/)
 
-<p align="center"><b><a href="https://rhaiza93.github.io/APOST/">▶ Regarder la présentation complète (4 min 52, avec les chapitres)</a></b><br>
+<p align="center"><b><a href="https://rhaiza93.github.io/APOST/">▶ Regarder la présentation complète (2 min 30, avec les chapitres)</a></b><br>
 <sub>La personne, les entreprises et les offres montrées sont inventées.</sub></p>
 
 ## Comment ça marche
