@@ -1,8 +1,8 @@
 /* ============================================================
    APOST — fenetre « un petit cafe ? »
    S'ouvre a chaque lancement sur l'accueil, et par tout element [data-don].
-   La photo (don.webp) est une image de synthese : un carlin en manque de cafe.
-   Neige, vapeur et lueur du lampadaire sont animees par-dessus.
+   La photo (don.webp) est une image de synthese : un salarie japonais, incline, qui tend son gobelet vide.
+   Neige et lueur du lampadaire sont animees par-dessus.
    ============================================================ */
 (function () {
   if (window.apostDon) return;
@@ -24,16 +24,11 @@
   .don-plan { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1024 / 580; transform: translateY(-50%); }
   .don-cam { position: absolute; inset: 0; transform-origin: 45% 40%; animation: don-cam 16s ease-in-out infinite alternate; }
   .don-cam img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .don-lueur { position: absolute; left: 26%; top: -25%; width: 30%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
+  .don-lueur { position: absolute; left: 19%; top: -24%; width: 30%; aspect-ratio: 1; border-radius: 50%; mix-blend-mode: screen;
     background: radial-gradient(circle, rgba(255,170,70,.6), rgba(255,140,40,.18) 38%, transparent 68%); animation: don-lueur 5.5s linear infinite; }
-  .don-vap { position: absolute; left: 51%; top: 42%; width: 6%; height: 19%; border-radius: 50%; opacity: 0; filter: blur(5px);
-    background: radial-gradient(closest-side, rgba(255,255,255,.75), transparent); animation: don-vap 4.2s ease-out infinite; }
-  .don-vap + .don-vap { left: 54%; animation-delay: -1.4s; }
-  .don-vap + .don-vap + .don-vap { left: 57%; animation-delay: -2.8s; }
   .don-neige { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   @keyframes don-cam { from { transform: scale(1); } to { transform: scale(1.06); } }
   @keyframes don-lueur { 0%,100% { opacity: .75; } 22% { opacity: .95; } 24% { opacity: .55; } 26% { opacity: .9; } 60% { opacity: .7; } 78% { opacity: 1; } }
-  @keyframes don-vap { 0% { opacity: 0; transform: translateY(18%) scale(.6); } 28% { opacity: .7; } 100% { opacity: 0; transform: translate(26%, -95%) scale(1.7) rotate(14deg); } }
 
   .don-bas { display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; padding: 22px 28px 24px; }
   .don h2 { margin: 0; font: 750 25px/1.1 'Archivo', 'Inter', sans-serif; font-stretch: 112%; letter-spacing: -.02em; }
@@ -51,12 +46,12 @@
     .don-qr { display: none; } .don-bas { grid-template-columns: 1fr; padding: 20px; } .don h2 { font-size: 22px; }
     .don-scene { height: auto; aspect-ratio: 1024 / 580; }
   }
-  @media (prefers-reduced-motion: reduce) { .don, .don::backdrop, .don-cam, .don-lueur, .don-vap { animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .don, .don::backdrop, .don-cam, .don-lueur { animation: none !important; } }
   `;
 
   var SCENE = '<div class="don-scene"><div class="don-plan"><div class="don-cam">' +
-    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Un carlin en bonnet et grosse écharpe, langue pendante, devant une tasse de café plus grosse que sa tête, dans une rue enneigée">' +
-    '<i class="don-lueur"></i><i class="don-vap"></i><i class="don-vap"></i><i class="don-vap"></i></div></div><canvas class="don-neige"></canvas></div>';
+    '<img src="/assets/ui/don.webp" width="1024" height="580" alt="Un Japonais en costume et écharpe rouge, incliné pour s’excuser, tend à deux mains un gobelet vide vers toi, dans une rue enneigée">' +
+    '<i class="don-lueur"></i></div></div><canvas class="don-neige"></canvas></div>';
 
   // Neige sur trois profondeurs : fine et lente au loin, large et floue devant.
   function neiger(boite) {
