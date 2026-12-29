@@ -25,7 +25,7 @@ APOST is a free, open-source job application assistant that runs on your own Win
 The interface, the documentation and the supported sites are in French. Some sites forbid automation in their terms: read <a href="#avant-de-ten-servir">the warning</a> before using it.
 </details>
 
-APOST lit les offres d'emploi à ta place. Une IA note chacune sur 100 par rapport à **ton** CV et à **tes** critères. Si la note dépasse ton seuil, le robot écrit une lettre pour cette offre et postule. Tout tourne sur ton PC.
+APOST est un logiciel gratuit de **candidature automatique** pour Windows : il lit les offres d'emploi à ta place (LinkedIn, Indeed, France Travail, Apec, HelloWork et neuf autres sites). Une IA note chacune sur 100 par rapport à **ton** CV et à **tes** critères. Si la note dépasse ton seuil, le robot écrit une lettre pour cette offre et postule. Tout tourne sur ton PC.
 
 > ### 100 % gratuit
 > Pas d'abonnement, pas de version payante, pas de publicité, pas de compte à créer chez nous. Les 14 sites, les dix outils et la révision sont ouverts à tout le monde, et les IA conseillées ont une offre gratuite, sans carte bancaire. Le code est libre. Une seule option est payante, et elle est éteinte par défaut : 2Captcha, pour Indeed.
