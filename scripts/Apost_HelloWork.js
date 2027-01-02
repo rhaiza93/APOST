@@ -125,10 +125,7 @@ CE QU'IL FAUT FAIRE :
 
 Structure en 2-3 courts paragraphes separes par des retours a la ligne. Sinon (score < ${SEUIL}) mets une chaine vide.>"
 }`;
-  const brut = await appelIA(sys, '');
-  const parsed = parseJsonIA(brut);
-  if (!parsed) log('  Reponse IA non parsable (apres reparation)');
-  return parsed;
+  return noyau.noterOffre(sys, { appel: (p) => appelIA(p, ''), seuil: SEUIL, champ: 'lettre', journal: logWarn });
 }
 // Un envoi n'est acquis que confirme.
 //
@@ -148,8 +145,8 @@ async function envoiConfirme(page, avant) {
 
 (async () => {
   log(C.m+'=== APOST : HelloWork ==='+C.w);
-  if (!URLS.length) { log(C.r+'URL HelloWork non configuree.'+C.w); return; }
-  if (!fs.existsSync(REGLES_PATH)) { log(C.r+'Regles.txt introuvable.'+C.w); return; }
+  if (!URLS.length) { logErr('URL HelloWork non configuree.'); return; }
+  if (!fs.existsSync(REGLES_PATH)) { logErr('Regles.txt introuvable.'); return; }
   const regles = noyau.lireRegles(REGLES_PATH);
   const connus = chargerCsvExistant();
   let context = null;
@@ -264,7 +261,7 @@ async function envoiConfirme(page, avant) {
           await sleep(3000);
           if (!page.url().includes('connexion') && !page.url().includes('login')) break;
         }
-        if (page.url().includes('connexion')||page.url().includes('login')) { log(C.r+'Connexion echouee apres attente.'+C.w); await context.close().catch(()=>{}); return; }
+        if (page.url().includes('connexion')||page.url().includes('login')) { logErr('Connexion echouee apres attente.'); await context.close().catch(()=>{}); return; }
       }
       // Jamais un etat vide par-dessus un fichier valide : voir
     // noyau.sauvegarderSession.
@@ -395,17 +392,20 @@ async function envoiConfirme(page, avant) {
           });
           if (!infos.titre || infos.body.length < 100) { log('    Contenu insuffisant, on passe.'); illisibles++; continue; }
           analysees++;
-          const texte = 'Titre: '+infos.titre+'\nEntreprise: '+infos.entreprise+'\nLieu: '+infos.lieu+'\n\n'+infos.body;
-          const res = await scorerOffre(texte, regles);
-          if (!res || !Number.isFinite(res.score = Number(res.score == null ? NaN : res.score))) { ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,etat_traitement:'Erreur IA',candidature:'Non'}); erreursIA++; connus.add(lien); continue; }
+          const texte = 'Titre: '+infos.titre+'\nEntreprise: '+infos.entreprise+'\nLieu: '+infos.lieu+'\nContrat: '+(infos.contrat||'non precise')+'\nSalaire: '+(infos.salaire||'non precise')+'\n\n'+infos.body;
+          let res;
+          try { res = await scorerOffre(texte, regles); }
+          catch (e) { logErr('    Analyse impossible : ' + e.message); erreursIA++; continue; }
+          const ligne = { Source: 'HelloWork', ID_offre: 'HW_' + Date.now(), 'Lien offre': lien, date_scrap: formatDateHeure(), TJM: infos.salaire, duree: infos.contrat, nom: infos.titre, Employeur: infos.entreprise, lieu: infos.lieu, score: res.score, justification: res.justification || '', lettre_motivation: res.lettre };
           const sc = res.score; const col = sc>=SEUIL?C.v:(sc>=60?C.j:C.r);
           log('    '+col+'Score : '+sc+'/100'+C.w+' '+infos.titre+' @ '+infos.entreprise);
           log('    '+C.g+res.justification+C.w);
-          if (sc < SEUIL) { ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:res.lettre||'',etat_traitement:'Sous le seuil',candidature:'Non'}); sousSeuil++; connus.add(lien); continue; }
+          if (sc < SEUIL) { ajouterCsv({...ligne,etat_traitement:'Sous le seuil',candidature:'Non'}); sousSeuil++; connus.add(lien); continue; }
+          if (!ligne.lettre_motivation) { logWarn('    Offre retenue sans lettre, même redemandée : candidature non envoyée.'); ajouterCsv({...ligne,etat_traitement:'Traitee',candidature:noyau.SANS_LETTRE}); manuelles++; connus.add(lien); continue; }
           log('    '+C.v+'Au-dessus du seuil ('+SEUIL+'), candidature...'+C.w);
           // Le CV a joindre : le tien, ou un CV ecrit pour cette annonce.
           CV_PDF_PATH = await cvCible.cvPourOffre({ cle: 'hellowork', config: CONFIG, offre: texte, regles, generique: CV_GENERIQUE, poste: infos.titre, employeur: infos.entreprise, log });
-          noyau.offreEnCours({ Source: 'HelloWork', ID_offre: 'HW_' + Date.now(), 'Lien offre': lien, date_scrap: formatDateHeure(), TJM: infos.salaire, duree: infos.contrat, nom: infos.titre, Employeur: infos.entreprise, lieu: infos.lieu, score: sc, justification: res.justification, lettre_motivation: res.lettre || '' });
+          noyau.offreEnCours(ligne);
           // Postuler
           // Strategies empilees : l'ancre dediee d'abord, puis le texte visible,
           // qui survit aux refontes bien mieux qu'un href technique.
@@ -417,11 +417,11 @@ async function envoiConfirme(page, avant) {
             'button:has-text("Je postule")',
           ], { nom: 'bouton Postuler HelloWork', log: log, logWarn: logWarn, timeout: 4000 });
           const postBtn = trouvePost ? trouvePost.locator : page.locator('a[href="#postuler"]').first();
-          if (!trouvePost) { ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:res.lettre||'',etat_traitement:'Pas de bouton Postuler',candidature:'Manuelle'}); manuelles++; connus.add(lien); continue; }
+          if (!trouvePost) { ajouterCsv({...ligne,etat_traitement:'Pas de bouton Postuler',candidature:'Manuelle'}); manuelles++; connus.add(lien); continue; }
           await postBtn.click(); await sleep(2500);
           // Upload CV
           const upIn = page.locator('input[type="file"]');
-          if (await upIn.first().count() > 0 && fs.existsSync(CV_PDF_PATH)) { try { await upIn.first().setInputFiles(CV_PDF_PATH); log('    CV uploade.'); await sleep(1500); } catch(_){} }
+          if (await upIn.first().count() > 0 && fs.existsSync(CV_PDF_PATH)) { if (await noyau.joindreFichier(upIn.first(), CV_PDF_PATH, logWarn)) log('    CV uploade.'); await sleep(1500); }
           // Message perso
           const msgToggle = page.locator('[data-cy="motivationFieldButton"], label[for="cover-letter-collapse-funnel"]');
           if (await msgToggle.first().isVisible({timeout:2000}).catch(()=>false)) { await msgToggle.first().click(); log('    Toggle message personnalise.'); await sleep(1500); }
@@ -436,29 +436,29 @@ async function envoiConfirme(page, avant) {
             // que de rendre la main.
             if (await subBtn.first().isDisabled().catch(() => false)) {
               logWarn('    Bouton d\'envoi desactive : un champ obligatoire manque.');
-              ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:(res.lettre||'').slice(0,500),etat_traitement:'Champ obligatoire manquant',candidature:'Manuelle'});
+              ajouterCsv({...ligne,etat_traitement:'Champ obligatoire manquant',candidature:'Manuelle'});
               manuelles++; connus.add(lien); continue;
             }
             const avant = await noyau.temoinEnvoi(page);
             const clique = await subBtn.first().click({ timeout: 8000 }).then(() => true).catch(() => false);
             if (!clique) {
               logWarn('    Le clic d\'envoi n\'a pas abouti.');
-              ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:(res.lettre||'').slice(0,500),etat_traitement:"Clic d'envoi sans effet",candidature:'Manuelle'});
+              ajouterCsv({...ligne,etat_traitement:"Clic d'envoi sans effet",candidature:'Manuelle'});
               echecs++; connus.add(lien); continue;
             }
             if (await envoiConfirme(page, avant)) {
               log('    '+C.v+'Candidature envoyee (confirmee par HelloWork).'+C.w); candidatures++;
-              ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:(res.lettre||'').slice(0,500),etat_traitement:'Candidature envoyee',candidature:'Oui'});
+              ajouterCsv({...ligne,etat_traitement:'Candidature envoyee',candidature:'Oui'});
             } else {
               logWarn('    Envoi non confirme : a verifier sur hellowork.com.');
               aVerifier++;
-              ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:(res.lettre||'').slice(0,500),etat_traitement:'Envoi non confirmé (à vérifier)',candidature:'À vérifier'});
+              ajouterCsv({...ligne,etat_traitement:'Envoi non confirmé (à vérifier)',candidature:'À vérifier'});
             }
           } else {
-            ajouterCsv({Source:'HelloWork','ID_offre':'HW_'+Date.now(),'Lien offre':lien,date_scrap:formatDateHeure(),TJM:infos.salaire,duree:infos.contrat,nom:infos.titre,Employeur:infos.entreprise,lieu:infos.lieu,score:sc,justification:res.justification,lettre_motivation:(res.lettre||'').slice(0,500),etat_traitement:'Formulaire rempli',candidature:'Manuelle'}); manuelles++;
+            ajouterCsv({...ligne,etat_traitement:'Formulaire rempli',candidature:'Manuelle'}); manuelles++;
           }
           connus.add(lien); await sleep(2000);
-        } catch(err) { log('    '+C.r+'Erreur : '+err.message.slice(0,100)+C.w); connus.add(lien); }
+        } catch(err) { logErr('    Erreur : '+err.message.slice(0,140)); connus.add(lien); }
       }
       // Page suivante
       await page.goto(urlPage, {waitUntil:'domcontentloaded',timeout:15000}).catch(()=>{}); await sleep(2000);

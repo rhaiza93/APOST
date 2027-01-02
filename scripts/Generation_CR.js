@@ -41,27 +41,37 @@ if (!fs.existsSync(CSV_PATH)) {
 
 const contenu = fs.readFileSync(CSV_PATH, 'utf-8').replace(/^\uFEFF/, '');
 const lignes = parseCsvContent(contenu);
-const offres = [];
+// Meme regle que l'accueil : selon le robot, un envoi s'ecrit « Envoyée », « Oui » ou « E-mail envoyé ».
+const estEnvoyee = (v) => /^(oui|envoy)/i.test(String(v || '').trim()) || /e-mail envoy/i.test(v || '');
+let offres = [];
 for (let i = 1; i < lignes.length; i++) {
   const cols = lignes[i];
   if (cols.length < CSV_HEADERS.length) continue;
   const o = {};
   CSV_HEADERS.forEach((h, idx) => { o[h] = (cols[idx] || '').trim(); });
-  o.score = o.score === '' ? null : Number(o.score);
+  o.score = noyau.lireNote(o.score);   // « 85/100 » compris
   offres.push(o);
 }
 
+// Une offre retentee a plusieurs lignes : on garde l'envoi s'il existe, sinon la
+// derniere. Sans cela elle comptait deux fois, en echec ET envoyee.
+const parLien = new Map();
+offres.forEach((o, i) => {
+  const cle = o['Lien offre'] || 'ligne ' + i, avant = parLien.get(cle);
+  if (!avant || !estEnvoyee(avant.candidature) || estEnvoyee(o.candidature)) parLien.set(cle, o);
+});
+offres = [...parLien.values()];
 log(`Offres lues : ${offres.length}`);
 
 // --- Statistiques de base ---
 const total = offres.length;
 const avecScore = offres.filter((o) => o.score !== null && !isNaN(o.score));
 const scoreMoyen = avecScore.length ? Math.round(avecScore.reduce((s, o) => s + o.score, 0) / avecScore.length) : 0;
-// Meme regle que l'accueil : selon le robot, un envoi s'ecrit « Envoyée », « Oui » ou « E-mail envoyé ».
-const estEnvoyee = (v) => /^(oui|envoy)/i.test(String(v || '').trim()) || /e-mail envoy/i.test(v || '');
 const candidaturesEnvoyees = offres.filter((o) => estEnvoyee(o.candidature)).length;
 const eligibles75 = avecScore.filter((o) => o.score >= 75).length;
-const tauxConversion = eligibles75 ? Math.round((candidaturesEnvoyees / eligibles75) * 100) : 0;
+// Part des offres eligibles qui ont recu une candidature. Les envois sous 75
+// (seuil regle plus bas) faisaient depasser 100 %.
+const tauxConversion = eligibles75 ? Math.round((avecScore.filter((o) => o.score >= 75 && estEnvoyee(o.candidature)).length / eligibles75) * 100) : 0;
 
 const parSource = {};
 offres.forEach((o) => {
@@ -127,7 +137,8 @@ const tjmBuckets = [
   { label: '700€+', min: 700, max: 999999 },
 ];
 offres.forEach((o) => {
-  o.tjmMoyen = extraireTjmMoyen(o.TJM);
+  // La fonction publique affiche un salaire mensuel, jamais un tarif a la journee.
+  o.tjmMoyen = o.Source === 'Service Public' ? null : extraireTjmMoyen(o.TJM);
   const m = (o.date_scrap || '').trim().replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1').match(/^(\d{2})\/(\d{2})\/(\d{4})/);
   o.statut = estEnvoyee(o.candidature) ? 'Envoyée' : ({ aLaMain: 'À la main', echecs: 'Échec' }[require('../config/bilan').classer(o.candidature)] || 'Non compatible');
   o.dateJour = m ? `${m[3]}-${m[2]}-${m[1]}` : null; // format ISO pour comparaison/tri
@@ -435,16 +446,17 @@ const CSS = `
 
   .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
   @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
+  .charts-grid > div { min-width: 0; }
   .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; font-size: 12.5px; }
   .bar-label { width: 72px; color: var(--ink-soft); flex-shrink: 0; }
   .bar-track { flex: 1; height: 16px; background: #E3E7F4; border-radius: var(--r-sm); overflow: hidden; }
   .bar-fill { height: 100%; border-radius: var(--r-sm); }
   .bar-count { font-family: var(--mono); font-weight: 600; width: 32px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
-  .timeline-chart { display: flex; align-items: flex-end; gap: 3px; height: 140px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-  .timeline-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
+  .timeline-chart { display: flex; align-items: flex-end; gap: min(3px, .3%); height: 140px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .timeline-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
   .timeline-bar { width: 100%; max-width: 18px; background: var(--navy); border-radius: 4px 4px 0 0; }
-  .timeline-lbl { font-size: 10px; color: var(--ink-faint); }
+  .timeline-lbl { font-size: 10px; color: var(--ink-faint); height: 15px; white-space: nowrap; }
 
   .employeur-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; font-size: 12.5px; }
   .employeur-name { width: 158px; flex-shrink: 0; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -647,10 +659,11 @@ function renderTimeline() {
   const el = document.getElementById('chart-timeline');
   if (!STATS.timeline.length) { el.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Pas assez de données.</p>'; return; }
   const max = Math.max.apply(null, STATS.timeline.map((t) => t.count)) || 1;
-  el.innerHTML = STATS.timeline.map((t) => \`
+  const pas = Math.ceil(STATS.timeline.length / 7);   // au plus 7 dates lisibles
+  el.innerHTML = STATS.timeline.map((t, i) => \`
     <div class="timeline-col">
       <div class="timeline-bar" style="height:\${t.count / max * 100}%" title="\${t.label} : \${t.count}"></div>
-      <span class="timeline-lbl">\${t.label}</span>
+      <span class="timeline-lbl">\${i % pas ? '' : t.label}</span>
     </div>
   \`).join('');
 }
@@ -754,7 +767,7 @@ function renderMarche() {
   const cles = [
     { v: euro(m.tjmMedian), l: 'TJM médian',
       d: m.tjmEchantillon ? 'sur ' + m.tjmEchantillon + ' offres chiffrées' : 'aucune offre chiffrée' },
-    { v: m.tjmMin !== null ? euro(m.tjmMin) + ' a ' + euro(m.tjmMax) : '-', l: 'Fourchette', d: 'du minimum au maximum observé' },
+    { v: m.tjmMin !== null ? euro(m.tjmMin) + ' à ' + euro(m.tjmMax) : '-', l: 'Fourchette', d: 'du minimum au maximum observé' },
     { v: m.partPertinente + '%', l: 'Offres pertinentes', d: 'scorent 70 ou plus' },
     { v: (m.topLieux[0] ? m.topLieux[0].lieu : '-'), l: 'Premier bassin',
       d: m.topLieux[0] ? m.topLieux[0].count + ' offres' : '' },
@@ -953,9 +966,6 @@ function buildHtml(dataJson, statsJson, dateGeneration) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>APOST : Dossier de recherche</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style>
 </head>
 <body>

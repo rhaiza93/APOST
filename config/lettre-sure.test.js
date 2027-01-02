@@ -15,6 +15,7 @@ t('durées calculées gardées', 'Depuis 4 ans chez Maison Brume, après 3 ans e
 t('prétentions gardées', 'Je vise 45 000 € brut annuel.', ['45 000'], []);
 t('pourcentage inventé retiré', 'J\'ai refondu le site. J\'ai réduit les délais de 30 % des ETP. Je suis disponible.', ['refondu', 'disponible'], ['30 %']);
 t('coordonnées fictives retirées', 'Bonjour,\nJe pilote des sites.\nJean Dupont\n06 12 34 56 78 | jean.dupont@email.com', ['pilote'], ['Dupont', '34 56']);
+t('certification inventée retirée', 'Je pilote des sites. Je suis certifié PMP et CISSP.', ['pilote'], ['PMP']);
 t('vraies coordonnées gardées', 'Camille Exemple\n06 00 00 00 00 | camille@exemple.fr', ['06 00', 'camille@'], []);
 t('crochets retirés', 'Je pilote des sites. Je connais [nom de l\'outil].', ['pilote'], ['[']);
 { // branche dans le noyau : le JSON d'un robot ressort nettoye

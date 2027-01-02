@@ -441,8 +441,7 @@ function parseJsonSouple(text) {
 async function scorerOffre(info) {
   // Un seul point d'entree : le noyau essaie Mistral, puis Groq, puis Gemini,
   // en retentant chacun une fois si l'echec est passager (quota, 5xx, reseau).
-  const brut = await noyau.appelIA(construirePrompt(info), { ia: CONFIG.ia, log: log });
-  return parseJsonSouple(brut);
+  return noyau.noterOffre(construirePrompt(info), { appel: (p) => noyau.appelIA(p, { ia: CONFIG.ia, log: log }), seuil: SCORE_THRESHOLD_LETTRE, journal: logWarn });
 }
 
 // Bilan de fin de passage. Les premieres lignes repondent a la seule question
@@ -459,7 +458,7 @@ async function scorerOffre(info) {
 // Une fonction appelee depuis un finally doit vivre hors du try qu'il garde.
 function afficherBilan(b) {
   const total = b.envoyees + b.aVerifier + b.echecCandidature + b.sousSeuil
-    + b.profilIncomplet + b.ignorees + b.illisibles;
+    + b.profilIncomplet + b.sansLettre + b.ignorees + b.illisibles;
   log('');
   logTitre('──────── Bilan du passage ────────');
   logOk(`  ${b.envoyees} candidature(s) envoyée(s)`);
@@ -467,6 +466,7 @@ function afficherBilan(b) {
   if (b.echecCandidature) logWarn(`  ${b.echecCandidature} candidature(s) en échec`);
   log(`  ${b.sousSeuil} offre(s) sous le seuil — rien tenté`);
   if (b.profilIncomplet) logWarn(`  ${b.profilIncomplet} bloquée(s) : FreeWork réclame un profil plus complet`);
+  if (b.sansLettre) logWarn(`  ${b.sansLettre} retenue(s) sans lettre : à faire à la main`);
   log(`  ${b.ignorees} déjà traitée(s), ignorée(s)`);
   if (b.illisibles) logWarn(`  ${b.illisibles} offre(s) illisible(s) (404, page cassée, IA muette)`);
   if (b.pagesRatees) logWarn(`  ${b.pagesRatees} page(s) de résultats injoignable(s)`);
@@ -506,8 +506,8 @@ async function connexionDirecteFreeWork(page) {
 
   const champMail = page.locator('input[type="email"], input[name="email"], input[autocomplete="email"]').first();
   const champPass = page.locator('input[type="password"]').first();
-  if (!(await champMail.isVisible({ timeout: 6000 }).catch(() => false))
-      || !(await champPass.isVisible({ timeout: 4000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(champMail, 6000))
+      || !(await noyau.visibleSous(champPass, 4000))) {
     logWarn('  Formulaire e-mail / mot de passe introuvable sur /fr/login.');
     return false;
   }
@@ -699,6 +699,7 @@ async function ouvrirEtapeLinkedIn(page, context) {
     echecCandidature: 0,  // tentative d'envoi, pas aboutie
     sousSeuil: 0,         // score insuffisant : rien tenté
     profilIncomplet: 0,   // FreeWork exige un profil plus complet
+    sansLettre: 0,        // bonne note, mais l'IA n'a pas rendu de lettre
     ignorees: 0,          // déjà traitées (ce passage ou un précédent)
     illisibles: 0,        // fiche non lue : 404, IA muette, page cassée
     pagesRatees: 0,       // page de résultats injoignable
@@ -951,6 +952,9 @@ async function ouvrirEtapeLinkedIn(page, context) {
         // --- Candidature automatique si score >= seuil et lettre générée ---
         if (Number(score) >= SCORE_THRESHOLD_LETTRE && lettreMotivation.trim() && PROFIL_INCOMPLET) {
           candidatureStatut = 'À faire manuellement (profil incomplet)';
+        } else if (Number(score) >= SCORE_THRESHOLD_LETTRE && !lettreMotivation.trim()) {
+          logWarn(`  [Onglet ${numeroOnglet} | ID ${id}] Offre retenue sans lettre : candidature non envoyée.`);
+          candidatureStatut = noyau.SANS_LETTRE;
         } else if (Number(score) >= SCORE_THRESHOLD_LETTRE && lettreMotivation.trim()) {
           try {
             const ouvrir = await noyau.trouverRobuste(jobPage, [
@@ -1046,7 +1050,7 @@ async function ouvrirEtapeLinkedIn(page, context) {
               // se tromper vers « echec » en renvoie une seconde au recruteur.
               const boiteFermee = (await jobPage.locator('#job-application-message').count().catch(() => 1)) === 0;
               const corps = await jobPage.locator('body').innerText({ timeout: 2000 }).catch(() => '');
-              const phrase = /candidature (bien )?(envoy[ée]e|transmise|enregistr[ée]e|prise en compte)|f[ée]licitations|merci pour votre candidature/i.test(corps);
+              const phrase = avantEnvoi !== null && noyau.phraseEnvoi(corps, avantEnvoi);
               if (boiteFermee && phrase) {
                 logOk(`[Onglet ${numeroOnglet} | ID ${id}] Bouton disparu, confirmation affichee : candidature partie.`);
                 envoye = true;
@@ -1115,6 +1119,7 @@ async function ouvrirEtapeLinkedIn(page, context) {
       else if (candidatureStatut === 'À vérifier') bilan.aVerifier++;
       else if (candidatureStatut === 'Échec') bilan.echecCandidature++;
       else if (/profil incomplet/i.test(candidatureStatut)) bilan.profilIncomplet++;
+      else if (candidatureStatut === noyau.SANS_LETTRE) bilan.sansLettre++;
       else bilan.sousSeuil++;
 
       await attendreEntree(`  [Onglet ${numeroOnglet} | ID ${id}] (MODE DEBUG) Appuie sur Entrée pour continuer...\n`);

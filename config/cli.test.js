@@ -30,7 +30,7 @@ assert.ok(!/-----/.test(vu) && /93\/100 {2}postuler/.test(vu) && /Candidature en
 assert.ok(!/\x1b/.test(vu), 'aucune sequence de couleur hors terminal');
 
 // bilan mesure dans le suivi : bonne plateforme, bon moment, deux formats de date
-assert.deepStrictEqual(['Envoyée', 'Oui', 'Externe', 'Échec', 'Non compatible'].map(classer), ['envoyees', 'envoyees', 'aLaMain', 'echecs', 'sousSeuil']);
+assert.deepStrictEqual(['Envoyée', 'Oui', 'Externe', 'Échec', 'Non compatible', 'Plafond quotidien atteint', 'À faire manuellement (lettre absente)'].map(classer), ['envoyees', 'envoyees', 'aLaMain', 'echecs', 'sousSeuil', 'aLaMain', 'aLaMain']);
 const csv = path.join(os.tmpdir(), 'apost-bilan-' + process.pid + '.csv');
 fs.writeFileSync(csv, 'Source;date_scrap;candidature\nApec;2026-12-25 10:00;Envoyée\nApec;2026-12-25 12:01;Envoyée\nApec;25/12/2026 12:05;Externe\nIndeed;2026-12-25 12:05;Oui\n');
 assert.deepStrictEqual(mesurerPassage(csv, 'Apec', new Date(2026, 11, 25, 12, 0)).slice(0, 3), [['Candidatures envoyées', 1], ['Offres lues', 2], ['À faire à la main', 1]]);

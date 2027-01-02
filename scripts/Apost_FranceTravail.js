@@ -167,8 +167,7 @@ Réponds UNIQUEMENT avec un objet JSON valide (rien d'autre), de la forme exacte
 }`;
 }
 async function scorerOffre(info) {
-  const texte = await appelIATexte(construirePromptScoring(info));
-  return parseJsonSouple(texte);
+  return noyau.noterOffre(construirePromptScoring(info), { appel: appelIATexte, seuil: SCORE_THRESHOLD, journal: logWarn });
 }
 
 async function repondreQuestionIA(question) {
@@ -752,7 +751,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre) {
     let libelle = id ? (await pageCand.locator(`label[for="${id}"]`).first().innerText({ timeout: 2500 }).catch(() => '')).trim() : '';
     if (!libelle) libelle = (await sel.getAttribute('aria-label').catch(() => '')) || (await sel.getAttribute('name').catch(() => '')) || 'Choix sans libellé';
     const choix = await repondreQuestionChoixIA(libelle, optionsReelles);
-    await sel.selectOption({ label: choix }).catch(async () => { await sel.selectOption({ index: 1 }).catch(() => {}); });
+    await noyau.choisirDansListe(sel, options, choix, libelle);
     log(`    Choix « ${libelle.slice(0, 40) || 'select'} » → ${String(choix).slice(0, 40)}`);
   }
 
@@ -764,6 +763,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre) {
     'button:has-text("Envoyer ma candidature"), button:has-text("Envoyer la candidature"), input[type="submit"], button[type="submit"]'
   ).last();
 
+  let deja = null;   // le texte d'avant le premier clic
   for (let tentative = 1; tentative <= 2; tentative++) {
     const bouton = trouverBoutonEnvoyer();
     if (!(await bouton.count().catch(() => 0))) {
@@ -773,12 +773,15 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre) {
     await bouton.scrollIntoViewIfNeeded().catch(() => {});
     const avant = await noyau.temoinEnvoi(pageCand);
     await cliquerRobuste(pageCand, bouton, '« Envoyer ma candidature »');
-    await pageCand.waitForTimeout(4000);
+    // Un seul regard a 4 s ratait les confirmations lentes.
+    const preuve = await noyau.preuveEnvoi(pageCand, avant, { url: /confirmation|remercie/i });
+    if (preuve.etat === 'envoyee') { logOk('Candidature confirmée.'); return true; }
 
-    const corps = ((await pageCand.locator('body').innerText({ timeout: 2500 }).catch(() => '')) || '');
-    const urlOk = /confirmation|remercie/i.test(pageCand.url());
-    const texteOk = avant !== null && !!noyau.phraseEnvoi(corps, avant);
-    if (urlOk || texteOk) { logOk('Candidature confirmée.'); return true; }
+    // Les demandes du site APPARUES apres le clic : une consigne deja affichee
+    // (« Veuillez relire… ») faisait cliquer deux fois sur « Envoyer ».
+    deja = deja || new Set(String(avant || '').split('\n').map((l) => l.trim()));
+    const corps = ((await pageCand.locator('body').innerText({ timeout: 2500 }).catch(() => '')) || '')
+      .split('\n').filter((l) => !deja.has(l.trim())).join('\n');
 
     // Message d'erreur de validation ? (ex : « Veuillez confirmer la validité
     // de vos coordonnées. ») → on retente une passe de confirmations.
@@ -811,7 +814,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre) {
 // ══════════════════════════ Programme principal ══════════════════════════════
 (async () => {
   if (!IDENTIFIANT || !MOT_DE_PASSE) {
-    log('⛔ identifiant / mot de passe France Travail manquants dans config.json (onglet « France Travail »).');
+    logErr('Identifiant / mot de passe France Travail manquants dans config.json (onglet « France Travail »).');
     process.exit(1);
   }
 
@@ -893,7 +896,11 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre) {
         noyau.offreEnCours(ligne);
 
         // ── 4. Candidature si le score passe le seuil ──
-        if (resultat.score >= SCORE_THRESHOLD) {
+        if (resultat.score >= SCORE_THRESHOLD && !ligne.lettre_motivation) {
+          logWarn('Offre retenue sans lettre, même redemandée : candidature non envoyée.');
+          ligne.candidature = noyau.SANS_LETTRE;
+          externes++;
+        } else if (resultat.score >= SCORE_THRESHOLD) {
           // Le CV a joindre : le tien, ou un CV écrit pour cette annonce.
           CV_PDF_PATH = await cvCible.cvPourOffre({
             cle: 'francetravail', config: CONFIG,

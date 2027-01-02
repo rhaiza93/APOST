@@ -49,7 +49,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ═══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(content) {
@@ -146,7 +146,7 @@ Réponds UNIQUEMENT avec un JSON valide :
   "justification": "<2-4 phrases>",
   "lettre_motivation": "<si score >= ${SCORE_THRESHOLD}: lettre 100-150 mots, humaine, spécifique, sans tics IA. Interdictions: 'résonne avec mon parcours', 'je serais ravi d\\'échanger sur la manière dont', 'profil hybride', 'approche pragmatique'. Commence par un fait concret. Sinon chaîne vide.>"
 }`;
-  return parseJsonSouple(await appelIATexte(prompt));
+  return noyau.noterOffre(prompt, { appel: appelIATexte, seuil: SCORE_THRESHOLD, journal: logWarn });
 }
 
 async function repondreQuestionTexte(question) {
@@ -463,7 +463,7 @@ async function seConnecterLeHibou(page, context) {
       'input[autocomplete="current-password"]:visible, input[name="session_password"]:visible, input[type="password"]:visible'
     ).first();
 
-    if (await champPass.isVisible({ timeout: 5000 }).catch(() => false)) {
+    if (await noyau.visibleSous(champPass, 5000)) {
       log('  LinkedIn demande les identifiants…');
       // L'e-mail peut etre absent : sur l'ecran de re-authentification, seul le
       // mot de passe est demande, le compte etant deja identifie.
@@ -967,7 +967,11 @@ async function remplirPopupCandidature(page, lettre) {
         noyau.offreEnCours(ligne);
 
         // ── 5. Candidature si score ≥ seuil ──
-        if (resultat.score >= SCORE_THRESHOLD) {
+        if (resultat.score >= SCORE_THRESHOLD && !ligne.lettre_motivation) {
+          logWarn('Offre retenue sans lettre, même redemandée : candidature non envoyée.');
+          ligne.candidature = noyau.SANS_LETTRE;
+          aReprendre++;
+        } else if (resultat.score >= SCORE_THRESHOLD) {
           // Chercher le bouton « Postuler » sur la fiche
           const btnPostuler = page.locator('button:has-text("Postuler"), a:has-text("Postuler")').first();
           if (!(await btnPostuler.count().catch(() => 0)) || !(await btnPostuler.isVisible().catch(() => false))) {

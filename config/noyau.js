@@ -659,13 +659,62 @@ function parseJsonIA(brut) {
       const t = s.match(r);
       return t ? t[1].replace(/\\n/g, '\n').replace(/\\"/g, '"') : '';
     };
-    const score = (s.match(/"score"\s*:\s*(\d+)/) || [])[1];
+    const score = (s.match(/"score"\s*:\s*"?(\d+)/) || [])[1];
     if (score !== undefined) {
-      return { score: parseInt(score, 10), justification: champTexte('justification'), lettre: champTexte('lettre') };
+      const r = { score: parseInt(score, 10), justification: champTexte('justification'), lettre: champTexte('lettre') };
+      // Sans eux, une offre retenue partait sans lettre : la plupart des robots
+      // lisent « lettre_motivation » ou « message », pas « lettre ».
+      for (const c of ['decision', 'lettre_motivation', 'message']) { const v = champTexte(c); if (v) r[c] = v; }
+      return r;
     }
   } catch (_) {}
   return null;
 }
+
+// ── Note d'une offre ─────────────────────────────────────────────────────────
+// Les modeles rendent parfois « 85/100 » ou « 85 % », ou oublient la note. Selon
+// le robot, cela donnait 0 (« Sous le seuil », jamais relue) ou une offre sans
+// note, tout aussi perdue. Ici : un entier de 0 a 100, ou null.
+function lireNote(v) {
+  const m = String(v == null ? '' : v).trim().match(/^(\d{1,3}(?:[.,]\d+)?)\s*(?:%|\/\s*100|points?|pts)?$/i);
+  const n = m ? Math.round(parseFloat(m[1].replace(',', '.'))) : NaN;
+  return n >= 0 && n <= 100 ? n : null;
+}
+
+// Note une offre. Leve une erreur si la note manque : l'offre n'est pas ecrite au
+// suivi et sera relue au prochain passage. Au-dessus du seuil, une lettre absente
+// (oubliee, ou videe par le verrou anti-invention) est redemandee une fois.
+async function noterOffre(prompt, { appel, seuil, champ = 'lettre_motivation', journal = () => {} }) {
+  const brut = await appel(prompt);
+  const r = parseJsonIA(brut);
+  if (!r) throw new Error('Reponse IA illisible : ' + String(brut || '').slice(0, 160));
+  const note = lireNote(r.score);
+  if (note === null) throw new Error('Reponse IA sans note : offre relue au prochain passage');
+  r.score = note;
+  const lue = (x) => String((x && (x[champ] || x.lettre_motivation || x.lettre || x.message)) || '').trim();
+  r[champ] = lue(r);
+  if (note >= seuil && !r[champ]) {
+    journal('  Offre retenue mais aucune lettre : nouvelle demande a l\'IA…');
+    try {
+      r[champ] = lue(parseJsonIA(await appel(prompt + '\n\n---\nCette offre est deja notee ' + note
+        + '/100. N\'ecris maintenant QUE le texte du champ « ' + champ + ' », selon les consignes ci-dessus et avec les seuls faits du CV.'
+        + ' Reponds uniquement par un objet JSON : {"' + champ + '": "<le texte>"}')));
+    } catch (e) { journal('  Seconde demande de lettre impossible : ' + String(e.message).slice(0, 70)); }
+  }
+  return r;
+}
+// Les polices integrees aux PDF ne connaissent que l'alphabet occidental :
+// « 45 000 € » (espace fine) s'imprimait « 45 /000 € », et un emoji de titre
+// d'annonce « Ø=Þ€ », dans une lettre remise a un recruteur.
+function textePdf(texte) {
+  const remplace = { '\u2009': '\u00a0', '\u202f': '\u00a0', '\u2011': '-', '\u2212': '-', '→': '->', '≥': '>=', '≤': '<=', '≈': '~', 'ł': 'l', 'Ł': 'L' };
+  return [...String(texte == null ? '' : texte).normalize('NFC')].map((c) => {
+    if (remplace[c]) return remplace[c];
+    if (/[\n\x20-\x7e\u00a0-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/.test(c)) return c;
+    return c === '\t' ? ' ' : c.normalize('NFD').replace(/[^\x20-\x7e]/g, '');
+  }).join('').replace(/ {2,}/g, ' ').replace(/ +$/gm, '');
+}
+const SANS_LETTRE = 'À faire manuellement (lettre absente)';
 
 // ── Ecriture CSV resistante au verrou d'Excel ────────────────────────────────
 // Suivi.csv ouvert dans Excel rend le fichier inaccessible en ecriture sous
@@ -726,14 +775,13 @@ function finEssai(entete, ligneRendue, max = Number(process.env.APOST_ESSAI) || 
   return _tentatives >= max;
 }
 
-// Rendu maison : point-virgule et retours a la ligne neutralises plutot
-// qu'echappes par des guillemets. Utilise par les robots qui n'avaient pas
-// deja leur propre csvEscape.
+// Rend puis ecrit une ligne. Les guillemets protegent tout contenu : remplacer
+// « ; » et les retours a la ligne abimait la lettre a recopier (« | » a la place
+// des paragraphes) et les liens contenant un « ; », plus jamais reconnus.
 function ecrireLigneCsv(cheminCsv, entetes, ligne, journal = () => {}) {
   const rendu = entetes
-    .map((h) => String(ligne[h] == null ? '' : ligne[h]).replace(/;/g, ',').replace(/[\r\n]+/g, ' | '))
-    // Un guillemet isole avalait les lignes suivantes a la relecture.
-    .map((v) => (v.includes('"') ? '"' + v.replace(/"/g, '""') + '"' : v))
+    .map((h) => String(ligne[h] == null ? '' : ligne[h]))
+    .map((v) => (/[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v))
     .join(';');
   return ecrireCsvBrut(cheminCsv, entetes.join(';'), rendu, journal);
 }
@@ -940,7 +988,7 @@ const _ACTION = '(?:envoy[ée]|transmis|enregistr[ée]|pris(?:e|es)? en compte|r
 const _PREUVES = [
   new RegExp('(?:candidature|dossier|postulation)[^.!?]{0,80}?' + _ACTION, 'iu'),
   new RegExp(_ACTION + '[^.!?]{0,40}?(?:candidature|dossier de candidature)', 'iu'),
-  /merci (?:pour|de|d'avoir)[^.!?]{0,30}(?:candidature|postul)|(?:avez|as) (?:d[ée]j[àa] |bien )?postul[ée]|d[ée]j[àa] postul[ée]|^postul[ée]e?(?!\p{L})|application (?:was |has been )?(?:sent|submitted)/iu,
+  /merci (?:pour|de|d'avoir)[^.!?]{0,30}(?:candidature|postul)|(?:avez|as) (?:d[ée]j[àa] |bien )?postul[ée]|d[ée]j[àa] postul[ée]|^postul[ée]e?(?!\p{L})|(?<!\p{L})elle a bien [ée]t[ée] (?:envoy[ée]e|transmise)|application (?:was |has been )?(?:sent|submitted)/iu,
 ];
 // Tout ce qui precede l'action et la renverse : « n'a pas été envoyée », « non
 // transmise », « sera transmise ». Limites Unicode : \b ignore les accents.
@@ -1918,6 +1966,12 @@ async function choisirOuArreter(question, options, ctx) {
   if (index < 0) throw sansReponse(question);
   return libelle;
 }
+// Par position : le libelle rendu par l'IA est nettoye de ses espaces, pas celui
+// du site. Une liste qui refuse le choix rend l'offre a la main, jamais au hasard.
+async function choisirDansListe(liste, options, choix, question) {
+  await liste.selectOption({ index: options.findIndex((o) => o.trim() === choix) }, { timeout: 5000 })
+    .catch(() => { throw sansReponse(question); });
+}
 
 // Dernier poste et dernier employeur, lus dans le CV de l'utilisateur.
 let _posteActuel = null;
@@ -2468,7 +2522,7 @@ async function joindreFichier(champ, chemin, avertir = () => {}) {
 module.exports = {
   finEssai, offreEnCours, clicEnvoi, clicFait, faiteALaMain, aLaMain, premierNombre, phraseEnvoi, temoinEnvoi, preuveEnvoi, pageVivante, prendreVerrou,
   lettreSure,
-  choisirOuArreter,
+  choisirOuArreter, choisirDansListe,
   sansReponse,
   posteActuel,
   ecrireFichier, lireJson, reparerSuivi, suiviLisible, veilleur, envoisSansIssue, porteLien, visibleSous,
@@ -2485,6 +2539,10 @@ module.exports = {
   analyserUrlsPlateforme,
   STYLE_HUMAIN,
   parseJsonIA,
+  lireNote,
+  noterOffre,
+  SANS_LETTRE,
+  textePdf,
   lireRegles,
   lireTextePdf,
   resumerErreurIA,

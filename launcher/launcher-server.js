@@ -510,50 +510,11 @@ function dateSuiviVersNombre(valeur) {
 // des deux onglets etait perdue sans que personne le sache.
 const A_TRAITER = /manuel|externe|la main|v[eé]rifier|[eé]chec|non confirm|incomplet|captcha|bloqu|quitt|ind[eé]termin|absent|plafond/i;
 
+// Les mieux notees d'abord. Meme liste que la page Candidatures : l'accueil et
+// la page annoncent toujours le meme total.
 function offresManuelles(limite) {
-  const config = lireConfig();
-  const chemin = path.join(ROOT, (config.fichiers && config.fichiers.csv) || 'output/Suivi.csv');
-  if (!fs.existsSync(chemin)) return { offres: [], total: 0 };
-
-  const lignes = lireSuivi(chemin);
-  if (lignes.length < 2) return { offres: [], total: 0 };
-  const entetes = lignes[0].map(function (h) { return (h || '').trim(); });
-  const col = function (ligne, nom) {
-    const i = entetes.indexOf(nom);
-    return i < 0 ? '' : String(ligne[i] == null ? '' : ligne[i]).trim();
-  };
-
-  const faites = new Set(lireManuellesFaites().map(function (f) { return f.lien; }));
-  const vues = new Set();
-  const retenues = [];
-
-  for (let i = 1; i < lignes.length; i++) {
-    const l = lignes[i];
-    const candidature = col(l, 'candidature');
-    // « À faire manuellement (site externe) », « Manuelle », « Externe ».
-    // Meme regle que lireCandidatures : l'accueil et la page annoncent le meme total.
-    if (/^(oui|envoy)/i.test(candidature) || /e-mail envoy/i.test(candidature)) continue;
-    if (!A_TRAITER.test(candidature)) continue;
-    const lien = col(l, 'Lien offre');
-    if (!/^https?:\/\//i.test(lien) || faites.has(lien) || vues.has(lien)) continue;
-    vues.add(lien);
-    retenues.push({
-      lien: lien,
-      nom: col(l, 'nom') || 'Offre sans titre',
-      employeur: col(l, 'Employeur'),
-      source: col(l, 'Source'),
-      lieu: col(l, 'lieu'),
-      score: parseInt(col(l, 'score'), 10) || 0,
-      date: col(l, 'date_scrap'),
-      _rang: dateSuiviVersNombre(col(l, 'date_scrap')),
-    });
-  }
-
-  // Le meilleur score d'abord ; a score egal, l'annonce la plus fraiche, une
-  // offre de trois mois ayant toutes les chances d'etre deja pourvue.
-  retenues.sort(function (a, b) { return (b.score - a.score) || (b._rang - a._rang); });
-  const tete = retenues.slice(0, limite).map(function (o) { delete o._rang; return o; });
-  return { offres: tete, total: retenues.length };
+  const aFaire = lireCandidatures(Infinity).aMain.filter(function (o) { return !o.postuleeMain; });
+  return { offres: aFaire.slice(0, limite), total: aFaire.length };
 }
 
 // ── Mes candidatures ────────────────────────────────────────────────────────
@@ -619,9 +580,8 @@ function lireCandidatures(limite) {
   // seules celles ecartees (croix du dashboard) disparaissent.
   const faites = new Map(lireManuellesFaites().map(function (f) { return [f.lien, f]; }));
   const envoyees = [];
-  const aMain = [];
+  const aFaire = new Map();
   const vuesEnvoi = new Set();
-  const vuesMain = new Set();
 
   for (let i = 1; i < lignes.length; i++) {
     const l = lignes[i];
@@ -657,15 +617,19 @@ function lireCandidatures(limite) {
       // seule a devenir invisible. Elle rejoint le travail a faire, avec son
       // etat, pour que la carte puisse dire pourquoi elle est la.
       const fait = lien && faites.get(lien);
-      if (!/^https?:\/\//i.test(lien) || (fait && fait.action === 'ignoree') || vuesMain.has(lien)) continue;
-      vuesMain.add(lien);
-      aMain.push(Object.assign({}, base, {
+      if (!/^https?:\/\//i.test(lien) || (fait && fait.action === 'ignoree')) continue;
+      // La derniere ligne parle : un ancien « Échec » cachait « À vérifier », et
+      // poussait a postuler une seconde fois.
+      aFaire.set(lien, Object.assign({}, base, {
         justification: col(l, 'justification'),
         etat: candidature,
         postuleeMain: fait ? (fait.date || 'oui') : '',
       }));
     }
   }
+
+  // Retentee apres un echec puis partie : plus rien a faire a la main.
+  const aMain = [...aFaire.values()].filter(function (o) { return !vuesEnvoi.has(o.lien); });
 
   envoyees.sort(function (a, b) { return (b._rang - a._rang) || (b.score - a.score); });
   // Ce qui reste a faire d'abord ; les candidatures deja parties a la main

@@ -38,12 +38,21 @@ t('2 lignes + entete', fs.readFileSync(csv, 'utf-8').trim().split('\n').length =
 
 const avecPointVirgule = { Source: 'Test', nom: 'Dev; Senior', score: 90 };
 N.ecrireLigneCsv(csv, H, avecPointVirgule, jrn);
-const lignes = fs.readFileSync(csv, 'utf-8').trim().split('\n');
-t('le point-virgule ne casse pas les colonnes', lignes[3].split(';').length === 3, lignes[3]);
+const relire = (f) => require('./csv').analyserCsv(fs.readFileSync(f, 'utf-8'));
+t('le point-virgule ne casse pas les colonnes', relire(csv)[3].join('|') === 'Test|Dev; Senior|90', relire(csv)[3]);
 
 const multi = { Source: 'Test', nom: 'ligne1\nligne2', score: 60 };
 N.ecrireLigneCsv(csv, H, multi, jrn);
-t('le retour a la ligne ne cree pas de ligne fantome', fs.readFileSync(csv, 'utf-8').trim().split('\n').length === 5);
+t('le retour a la ligne ne cree pas de ligne fantome', relire(csv).length === 5 && relire(csv)[4][1] === 'ligne1\nligne2');
+const lettre = 'Bonjour,\n\n« J\'ai "livré" ; oui »\r\n\nCamille';
+N.ecrireLigneCsv(csv, H, { Source: 'https://x.fr/a;b', nom: lettre, score: 1 }, jrn);
+t('lettre et lien relus mot pour mot', relire(csv)[5][1] === lettre && relire(csv)[5][0] === 'https://x.fr/a;b', relire(csv)[5]);
+{
+  const g = path.join(dir, 'Attente.csv');
+  fs.writeFileSync(g, 'Source;nom;score\n'); fs.writeFileSync(path.join(dir, 'Attente.en-attente.csv'), 'C;"para 1\n\npara 2";3\n');
+  N.ecrireLigneCsv(g, H, { Source: 'D', nom: 'x', score: 4 }, jrn);
+  t('ligne en attente recollee avec ses paragraphes', relire(g).length === 3 && relire(g)[1][1] === 'para 1\n\npara 2', JSON.stringify(relire(g)));
+}
 
 // Verrou : dossier a la place du fichier -> EPERM/EISDIR a l'append
 const bloque = path.join(dir, 'Bloque.csv');
@@ -126,6 +135,7 @@ t('11 ans n est pas 1 an', N.apparierOption(['1 an', '2 ans', 'Plus de 5 ans'], 
 t('tranche d annees', N.apparierOption(['0 à 2 ans', '3 à 5 ans', '6 ans et plus'], '4') === 1);
 t('salaire en milliers', N.apparierOption(['40 à 45 k€', '45 à 60 k€', 'Plus de 60 k€'], '58 000 €') === 1);
 const P = N.phraseEnvoi;
+t('« Elle a bien été transmise » est une preuve', !!P('Elle a bien été transmise au recruteur.') && !P('Elle sera transmise au recruteur.'));
 t('envoi : phrase nouvelle', !!P('Menu\nVotre candidature a bien été envoyée !', 'Menu'));
 t('envoi : LinkedIn', !!P('Votre candidature a été envoyée à Acme', ''));
 t('envoi : deja affichee avant', !P('Mes candidatures envoyées', 'Mes candidatures envoyées'));

@@ -35,6 +35,11 @@ function sourcesDuPrompt(prompt, regles, annee = new Date().getFullYear()) {
   return [garde, cv, durees(cv, annee), annee, annee + 1].join('\n');
 }
 
+// Certifications et tests connus : cites sans etre ni dans le CV ni dans
+// l'annonce, ils sont inventes. Un sigle se verifie, une phrase vague non.
+const CERTIFS = /(?<![\p{L}\d])(?:PMP|PRINCE\s?2|ITIL|TOGAF|COBIT|CISSP|CISM|CISA|CRISC|CEH|OSCP|CCNA|CCNP|CAPM|PSM|PSPO|CSM|CSPO|SAFe|CKA|CFA|TOEIC|TOEFL|IELTS|CACES|DCG|DSCG|CAPES|(?:ISO\s?(?:\/\s?(?:IEC|CEI)\s?)?\d{4,5}))(?![\p{L}\d])/gu;
+const colle = (s) => String(s).toUpperCase().replace(/[\s/]|IEC|CEI/g, '');
+
 const tel = (s) => s.replace(/\D/g, '').replace(/^33/, '0').slice(-10);
 function verifierLettre(lettre, sourceTxt, identite = {}) {
   const sources = CHIFFRES.sources(sourceTxt), retires = [];
@@ -52,7 +57,7 @@ function verifierLettre(lettre, sourceTxt, identite = {}) {
     .filter((ph) => {
       // Le numero de telephone n'est pas un « chiffre » a verifier.
       const nu = ph.replace(/(?:\+33\s?|0)[1-9](?:[\s.-]?\d{2}){4}/g, '');
-      const garder = !etrangere(ph) && !CHIFFRES.douteux(nu, sources).length;
+      const garder = !etrangere(ph) && (ph.match(CERTIFS) || []).every((c) => colle(sourceTxt).includes(colle(c))) && !CHIFFRES.douteux(nu, sources).length;
       if (!garder) retires.push(ph.trim());
       return garder;
     }).join(' ')).join('\n').replace(/\n{3,}/g, '\n\n').trim();

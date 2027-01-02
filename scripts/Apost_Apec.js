@@ -67,7 +67,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(content) {
@@ -177,7 +177,7 @@ Reponds UNIQUEMENT avec un JSON valide :
   "justification": "<2-4 phrases>",
   "message": "<si score >= ${SEUIL} : message au recruteur de ${CIBLE_MESSAGE} caracteres MAXIMUM, espaces compris. C'est une limite technique du formulaire Apec, pas une preference. Ecris a la premiere personne, cite deux faits concrets du CV qui repondent au besoin, termine par une phrase de disponibilite. Pas d'objet, pas de signature, pas de formule de politesse longue. Sinon chaine vide.>"
 }`;
-  return parseJsonSouple(await appelIATexte(prompt));
+  return noyau.noterOffre(prompt, { appel: appelIATexte, seuil: SEUIL, champ: 'message', journal: logWarn });
 }
 
 async function repondreChoixIA(question, options, regles, contexte) {
@@ -267,7 +267,7 @@ async function seConnecter(page, context) {
 
   log('Ouverture de « Mon espace »…');
   const monEspace = page.locator('#header-monespace a').first();
-  if (await monEspace.isVisible({ timeout: 10000 }).catch(() => false)) {
+  if (await noyau.visibleSous(monEspace, 10000)) {
     await monEspace.click({ timeout: 8000 }).catch(() => {});
   } else {
     // Repli : la page expose la fonction qui ouvre la popin.
@@ -697,7 +697,7 @@ async function postuler(page, info, message, regles) {
   if (/to=ext/i.test(lien)) return { ok: false, raison: 'Candidature sur le site de l\'entreprise' };
 
   const bouton = page.locator('a.btn-primary[href*="postuler-a-une-offre"]').first();
-  if (!(await bouton.isVisible({ timeout: 6000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(bouton, 6000))) {
     return { ok: false, raison: 'Pas de bouton Postuler' };
   }
   await bouton.click({ timeout: 8000 }).catch(() => {});
@@ -828,7 +828,7 @@ async function postuler(page, info, message, regles) {
         let res;
         try { res = await scorerOffre(info, regles); }
         catch (e) { logErr(`Analyse impossible : ${e.message}`); echecs++; continue; }
-        const score = Number(res.score) || 0;
+        const score = res.score;
         log(`  Score : ${couleurScore(score)} — ${res.decision || ''}`);
         if (res.justification) log(`  ${C.gris}${String(res.justification).slice(0, 300)}${C.reset}`);
 
@@ -855,6 +855,10 @@ async function postuler(page, info, message, regles) {
           ligne.etat_traitement = 'Site externe';
           ligne.candidature = 'Manuelle';
           externes++;
+        } else if (!message) {
+          logWarn('Offre retenue sans lettre, même redemandée : candidature non envoyée.');
+          ligne.candidature = noyau.SANS_LETTRE;
+          echecs++;
         } else {
           log(`  ${C.vert}Au-dessus du seuil — candidature…${C.reset}`);
           // Le CV a joindre : le tien, ou un CV ecrit pour cette annonce.

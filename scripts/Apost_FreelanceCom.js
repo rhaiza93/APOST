@@ -103,6 +103,11 @@ function chargerCsvExistant() {
   return connus;
 }
 
+function formatDateHeure(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 function ajouterCsv(d) {
   // Delegue au noyau : meme tampon anti-verrou Excel que les autres robots,
   // avec en plus une derniere tentative d'ecriture a la fermeture du processus.
@@ -160,10 +165,7 @@ CE QU'IL FAUT FAIRE :
 
 Structure en 2-3 courts paragraphes separes par des retours a la ligne. Sinon (score < ${SEUIL}) mets une chaine vide.>"
 }`;
-  const brut = await appelIA(prompt);
-  const parsed = parseJsonIA(brut);
-  if (!parsed) log('  ' + C.j + 'Reponse IA non parsable.' + C.w);
-  return parsed;
+  return noyau.noterOffre(prompt, { appel: appelIA, seuil: SEUIL, champ: 'lettre', journal: logWarn });
 }
 
 // ── Lecture des metadonnees d'une mission ────────────────────────────────────
@@ -499,7 +501,7 @@ async function postuler(page) {
   // bouton "Postuler", mais c'est une simple ancre vers ce formulaire.
   const carte = page.locator('.cw-card')
     .filter({ has: page.locator('.cw-card-title', { hasText: /Candidature/i }) }).first();
-  if (!(await carte.isVisible({ timeout: 6000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(carte, 6000))) {
     return { ok: false, raison: 'Pas de formulaire de candidature' };
   }
   await carte.scrollIntoViewIfNeeded().catch(() => {});
@@ -557,13 +559,13 @@ async function postuler(page) {
   // Verifie tout ce qui manque AVANT d'ouvrir Edge : inutile de fermer le
   // navigateur de l'utilisateur pour lui annoncer ensuite qu'un champ est vide.
   if (!FC.email || !FC.password) {
-    log(C.r + 'Identifiants Freelance.com absents.' + C.w);
+    logErr('Identifiants Freelance.com absents.');
     log('  Ouvre le launcher, bouton Reglages > onglet Comptes > Compte Freelance.com,');
     log('  saisis ton e-mail et ton mot de passe de plateforme.freelance.com, puis Enregistrer.');
     return;
   }
   if (!URLS.length) {
-    log(C.r + 'URL de recherche Freelance.com absente.' + C.w);
+    logErr('URL de recherche Freelance.com absente.');
     log('  Va sur https://plateforme.freelance.com/freelance/missions/search, applique tes');
     log('  filtres, copie l\'adresse complete, puis colle-la dans Reglages > Plateformes & seuils.');
     log('  Sans filtres, le robot postulerait a tout le catalogue : le lancement est donc refuse.');
@@ -573,11 +575,11 @@ async function postuler(page) {
   // arreter le robot, pas etre parcourue au hasard.
   const mauvaise = URLS.find((u) => !/^https?:\/\/plateforme\.freelance\.com\//.test(u));
   if (mauvaise) {
-    log(C.r + 'URL de recherche Freelance.com invalide : ' + mauvaise + C.w);
+    logErr('URL de recherche Freelance.com invalide : ' + mauvaise);
     log('  Attendu une adresse commencant par https://plateforme.freelance.com/');
     return;
   }
-  if (!fs.existsSync(REGLES_PATH)) { log(C.r + 'Regles.txt introuvable : ' + REGLES_PATH + C.w); return; }
+  if (!fs.existsSync(REGLES_PATH)) { logErr('Regles.txt introuvable : ' + REGLES_PATH); return; }
   const regles = noyau.lireRegles(REGLES_PATH);
   const connus = chargerCsvExistant();
 
@@ -686,7 +688,7 @@ async function postuler(page) {
           Source: 'Freelance.com',
           ID_offre: 'FC_' + mission.url.split('/').pop().slice(0, 8),
           'Lien offre': mission.url,
-          date_scrap: new Date().toISOString().split('T')[0],
+          date_scrap: formatDateHeure(),
           TJM: infos.tjm,
           lieu: infos.lieu,
           duree: duree.trim(),
@@ -698,13 +700,6 @@ async function postuler(page) {
         };
         noyau.offreEnCours(ligneBase);
 
-        if (!res || typeof res.score !== 'number') {
-          ajouterCsv({ ...ligneBase, etat_traitement: 'Erreur IA', candidature: 'Non' });
-          connus.add(mission.url);
-          echecs++;
-          continue;
-        }
-
         const sc = res.score;
         const couleur = sc >= SEUIL ? C.v : (sc >= 60 ? C.j : C.r);
         log('    ' + couleur + 'Score : ' + sc + '/100' + C.w + (infos.tjm ? ' — ' + infos.tjm : ''));
@@ -712,7 +707,7 @@ async function postuler(page) {
 
         ligneBase.score = sc;
         ligneBase.justification = res.justification || '';
-        ligneBase.lettre_motivation = (res.lettre || '').slice(0, 1500);
+        ligneBase.lettre_motivation = res.lettre;
 
         if (sc < SEUIL) {
           ajouterCsv({ ...ligneBase, etat_traitement: 'Sous le seuil', candidature: 'Non' });
@@ -736,7 +731,7 @@ async function postuler(page) {
         await sleep(2500);
       } catch (err) {
         echecs++;
-        log('    ' + C.r + 'Erreur : ' + err.message.slice(0, 120) + C.w);
+        logErr('    Erreur : ' + err.message.slice(0, 140));
         connus.add(mission.url);
       }
     }

@@ -11,6 +11,7 @@ const path = require('path');
 const fs = require('fs');
 const { chargerConfig, ROOT } = require('../config/config-loader');
 const noyau = require('../config/noyau');
+const { classer } = require('../config/bilan');
 
 const CONFIG = chargerConfig();
 const IA = CONFIG.ia || {};
@@ -94,13 +95,15 @@ function lireCandidatures() {
   const iCandidature = idx('candidature'), iLien = idx('Lien offre'), iSource = idx('Source');
 
   if (iCandidature < 0 || iEmployeur < 0) {
-    log(C.r + 'Colonnes introuvables dans Suivi.csv.' + C.w);
+    logErr('Colonnes introuvables dans Suivi.csv.');
     log('  En-tetes lus : ' + entetes.join(' | '));
     return [];
   }
 
   // Ce qui compte comme "candidature partie"
-  const estEnvoyee = (v) => /oui|envoy|transmis|postul/i.test(v || '');
+  // « Bouton Postuler absent » n'est pas un envoi ; une offre « À vérifier » ou
+  // faite a la main, si : ses reponses n'etaient jamais rattachees.
+  const estEnvoyee = (v, lien) => classer(v) === 'envoyees' || /v[eé]rifier/i.test(v || '') || noyau.faiteALaMain(lien || '');
   // Employeurs inexploitables pour le rapprochement
   const employeurInutile = (v) => !v || v.trim().length < 2 || /^(null|n\/a|inconnu|-)$/i.test(v.trim());
 
@@ -108,7 +111,7 @@ function lireCandidatures() {
   let sansEmployeur = 0;
   for (let i = 1; i < lignes.length; i++) {
     const c = lignes[i];
-    if (!estEnvoyee(c[iCandidature])) continue;
+    if (!estEnvoyee(c[iCandidature], c[iLien])) continue;
     if (employeurInutile(c[iEmployeur])) { sansEmployeur++; continue; }
     out.push({
       ligne: i,

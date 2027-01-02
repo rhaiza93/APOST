@@ -9,7 +9,7 @@ const nu = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function classer(candidature) {
   const c = String(candidature || '').trim();
   if (/^(oui|envoy)/i.test(c) || /e-mail envoy/i.test(c)) return 'envoyees';
-  if (/manuel|externe|la main|v[eé]rifier|incomplet|captcha|bloqu|quitt|ind[eé]termin|absent|non confirm/i.test(c)) return 'aLaMain';
+  if (/manuel|externe|la main|v[eé]rifier|incomplet|captcha|bloqu|quitt|ind[eé]termin|absent|non confirm|plafond/i.test(c)) return 'aLaMain';
   if (/[eé]chec/i.test(c)) return 'echecs';
   return 'sousSeuil';
 }

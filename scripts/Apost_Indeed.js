@@ -38,7 +38,7 @@ const CAPTCHA_ATTENTE_AUTO = Math.max(
     (CONFIG.indeed?.captchaAttenteAuto ?? 18)
 );
 
-const SCORE_THRESHOLD   = (CONFIG.indeed && CONFIG.indeed.scoreThresholdLettre) || 70;
+const SCORE_THRESHOLD   = Number(CONFIG.indeed && CONFIG.indeed.scoreThresholdLettre) || 70;
 const MAX_CANDIDATURES  = 25;
 const MAX_PAGES         = Number(CONFIG.indeed && CONFIG.indeed.maxPages) || 15;
 
@@ -1693,8 +1693,7 @@ function parseJsonSouple(text) {
 }
 
 async function scorerOffre(info) {
-  const brut = await noyau.appelIA(construirePrompt(info), { ia: CONFIG.ia, log: log });
-  return parseJsonSouple(brut);
+  return noyau.noterOffre(construirePrompt(info), { appel: appelIATexte, seuil: SCORE_THRESHOLD, journal: logWarn });
 }
 
 async function appelIATexte(prompt) {
@@ -2362,10 +2361,10 @@ if (await btnEnvoyer.isVisible({ timeout: 800 }).catch(() => false)) {
         const labelEl = id ? (await page.locator(`label[for="${id}"]`).first().innerText().catch(()=>'')) : '';
         const label = (ariaLabel||labelEl||'').trim();
         const optsReelles = opts.slice(1).map(o=>o.trim()).filter(Boolean);
-        if(!label||optsReelles.length===0){ await sel.selectOption({index:1}).catch(()=>{}); continue; }
+        if(!label||optsReelles.length===0) continue;   // question illisible : jamais de reponse au hasard
         log(`    Select: "${label}" [${optsReelles.slice(0,4).join(' / ')}...]`);
         const choix = await repondreQuestionChoixIA(label, optsReelles);
-        await sel.selectOption({label:choix}).catch(()=>sel.selectOption({index:1}).catch(()=>{}));
+        await noyau.choisirDansListe(sel, opts, choix, label);
         log(`    IA choix: "${choix}"`);
       }
 
@@ -3153,7 +3152,10 @@ if (await btnEnvoyer.isVisible({ timeout: 800 }).catch(() => false)) {
                 candidatureStatut = 'Externe';
               }
             }
-            if (candidatureInterne) {
+            if (candidatureInterne && !String(lettre).trim()) {
+              logWarn(`  [ID ${id}] Offre retenue sans lettre, même redemandée : candidature non envoyée.`);
+              candidatureStatut = noyau.SANS_LETTRE;
+            } else if (candidatureInterne) {
               // Le CV a joindre : le tien, ou un CV écrit pour cette annonce.
               CV_PDF_PATH = await cvCible.cvPourOffre({
                 cle: 'indeed', config: CONFIG,

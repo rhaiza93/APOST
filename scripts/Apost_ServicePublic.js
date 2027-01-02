@@ -70,7 +70,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(contenu) {
@@ -168,10 +168,7 @@ Commence par un fait concret tire du CV qui repond a une mission precise de CETT
 }
 
 async function scorerOffre(info, regles) {
-  const brut = await noyau.appelIA(construirePrompt(info, regles), { ia: CONFIG.ia, log: log });
-  const parsed = noyau.parseJsonIA(brut);
-  if (!parsed) throw new Error('Reponse IA illisible : ' + String(brut || '').slice(0, 160));
-  return parsed;
+  return noyau.noterOffre(construirePrompt(info, regles), { appel: (p) => noyau.appelIA(p, { ia: CONFIG.ia, log: log }), seuil: SEUIL, journal: logWarn });
 }
 
 // ══════════════════════════ Site ═════════════════════════════════════════════
@@ -454,7 +451,7 @@ function canalCandidature(lien) {
             log('  Analyse IA…');
 
             const res = await scorerOffre(info, regles);
-            const score = Number(res.score) || 0;
+            const score = res.score;
             const lettre = String(res.lettre_motivation || '').trim();
             const canal = canalCandidature(info.lienPostuler);
 

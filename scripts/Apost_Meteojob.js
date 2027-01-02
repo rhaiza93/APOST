@@ -79,7 +79,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(content) {
@@ -177,7 +177,7 @@ A FAIRE : ouvre sur un fait concret du CV qui repond au besoin precis de CETTE a
 
 INTERDICTIONS : jamais « votre annonce a retenu toute mon attention », « je serais ravi d'echanger », « mon profil hybride », « force de proposition », « dynamique et motive ». Pas d'objet, pas d'en-tete, pas de crochets ni de champ a completer. Sinon, score sous le seuil : chaine vide.>"
 }`;
-  return parseJsonSouple(await appelIATexte(prompt));
+  return noyau.noterOffre(prompt, { appel: appelIATexte, seuil: SEUIL, champ: 'message', journal: logWarn });
 }
 
 // ══════════════════════════ Navigateur ═══════════════════════════════════════
@@ -285,7 +285,7 @@ async function saisirIdentifiantsLinkedIn(cible) {
   await cible.waitForTimeout(900);
 
   const champPass = cible.locator('input[autocomplete="current-password"]:visible, input[name="session_password"]:visible, input[type="password"]:visible').first();
-  if (!(await champPass.isVisible({ timeout: 5000 }).catch(() => false))) return false;
+  if (!(await noyau.visibleSous(champPass, 5000))) return false;
   await champPass.click().catch(() => {});
   // Le champ email etait vide avant saisie, pas celui-ci : le gestionnaire de
   // mots de passe du navigateur le preremplit et la saisie s'y ajoutait.
@@ -856,7 +856,7 @@ async function postuler(page, info, message) {
         let res;
         try { res = await scorerOffre(info, regles); }
         catch (e) { logErr(`Analyse impossible : ${e.message}`); echecs++; continue; }
-        const score = Number(res.score) || 0;
+        const score = res.score;
         log(`  Score : ${couleurScore(score)} — ${res.decision || ''}`);
         if (res.justification) log(`  ${C.gris}${String(res.justification).slice(0, 300)}${C.reset}`);
 

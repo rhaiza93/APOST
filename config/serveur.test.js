@@ -39,6 +39,13 @@ const portLibre = () => new Promise((r) => { const s = http.createServer().liste
     fs.appendFileSync(suivi, 'Apec;2;https://x.test/2;2026-12-02 10:00;;Paris;;Juriste;ACME;80;;;OK;Oui\n');
     t('nouvelle ligne vue tout de suite', (await get('/api/csv-apercu')).nbEnvoyees === 2);
 
+    // Une offre retentee a plusieurs lignes : la derniere parle, et un envoi abouti la retire.
+    const r = (n, c) => 'Apec;' + n + ';https://x.test/r' + n + ';2026-12-03 10:00;;Paris;;Chef;ACME;85;;;OK;' + c + '\n';
+    fs.appendFileSync(suivi, r(1, 'Échec') + r(2, 'Échec') + r(3, 'Manuelle') + r(1, 'À vérifier') + r(2, 'Envoyée'));
+    const mes = await get('/api/candidatures?limite=100'), accueil = await get('/api/manuelles?limite=10');
+    t('a la main : « Échec » ne cache pas « À vérifier », une offre partie n\'y est plus', mes.aMain.map((o) => o.etat).join() === 'Manuelle,À vérifier' || mes.aMain.map((o) => o.etat).join() === 'À vérifier,Manuelle', mes.aMain);
+    t('accueil et page Candidatures : le meme total', accueil.total === 2 && mes.stats.nbAMain === 2, accueil.total);
+
     // Un « é » coupe entre deux paquets.
     const octets = Buffer.from(JSON.stringify({ gmail: { email: 'hélène@x.test' } })), coupe = octets.indexOf(0xC3) + 1;
     await new Promise((fini, rate) => {

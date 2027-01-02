@@ -218,43 +218,8 @@ Réponds UNIQUEMENT avec un objet JSON valide (rien d'autre), de la forme exacte
 }`;
 }
 async function scorerOffre(info) {
-  const texte = await appelIATexte(construirePromptScoring(info));
-  return parseJsonSouple(texte);
-}
-
-// Seconde chance quand le scoring a rendu un score mais pas de lettre. On ne
-// redemande QUE la lettre : debarrasse du bareme, du JSON a plusieurs champs
-// et des exclusions, le modele s'en sort la ou la reponse complete l'avait
-// laisse tomber.
-async function redemanderLettre(info) {
-  const prompt = `Voici le CV et les regles du candidat :
-
-${noyau.lireRegles(REGLES_PATH)}
-
----
-Offre retenue :
-Titre : ${info.nom}
-Employeur : ${info.employeur || 'non précisé'}
-Lieu : ${info.lieu || 'non précisé'}
-Contrat : ${info.duree || 'non précisé'}
-Rémunération : ${info.tjm || 'non précisée'}
-
-${String(info.description || '').slice(0, 4000)}
-
----
-Écris UNIQUEMENT la lettre de motivation, 100 à 150 mots, en français, qui sonne comme écrite par un vrai humain pressé et sincère.
-INTERDICTION ABSOLUE D'INVENTER : n'affirme aucun diplôme, certification, formation, titre, année d'expérience, employeur, outil ni chiffre absent du CV ci-dessus ; n'utilise QUE des faits réellement présents dans le CV. Dans le doute, reste vague plutôt que d'inventer.
-INTERDICTIONS de style : « Votre recherche de X résonne avec mon parcours », « je serais ravi d'échanger », « profil hybride », « vision technique et stratégique », « approche pragmatique ». Pas de tirets cadratins, pas d'objet, pas d'en-tête, pas de signature.
-Commence par un fait concret tiré du CV ou de CETTE offre. Deux ou trois paragraphes courts séparés par une ligne vide.
-
-Réponds uniquement par un objet JSON : {"lettre_motivation": "<le texte>"}`;
-  try {
-    const r = parseJsonSouple(await appelIATexte(prompt));
-    return String((r && r.lettre_motivation) || '').trim();
-  } catch (e) {
-    logWarn(`  Seconde demande de lettre impossible : ${e.message.slice(0, 70)}`);
-    return '';
-  }
+  // Une lettre oubliee est redemandee une fois (noyau.noterOffre).
+  return noyau.noterOffre(construirePromptScoring(info), { appel: appelIATexte, seuil: SCORE_THRESHOLD, journal: logWarn });
 }
 
 // Les deux fonctions ci-dessous deleguent au noyau. Ce qui change :
@@ -594,6 +559,20 @@ async function trouverBoutonPostuler(page) {
 const MOIS_FR = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
 function dateFr(d = new Date()) { return `${d.getDate()} ${MOIS_FR[d.getMonth()]} ${d.getFullYear()}`; }
 
+// Le modele de lettre porte deja « Madame, Monsieur, », la formule de politesse
+// et la signature : ceux que l'IA ajoute d'elle-meme faisaient doublon.
+function corpsLettre(lettre, nom) {
+  const paras = noyau.textePdf(String(lettre).replace(/\r\n/g, '\n')).split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+  const corps = [];
+  for (const p of paras) {
+    if (/^(?:(?:bien |tr[èe]s )?cordialement|(?:bien|sinc[èe]rement) [àa] vous|sinc[èe]res salutations|respectueusement|je vous prie d'agr[ée]er|veuillez (?:agr[ée]er|recevoir))/i.test(p.replace(/’/g, "'"))) break;
+    if (nom && p.toLowerCase().startsWith(nom.toLowerCase()) && p.length < nom.length + 80) break;
+    const t = (corps.length ? p : p.replace(/^(?:bonjour(?: madame,? monsieur)?|madame,? monsieur)\s*[,.]?\s*/i, '')).replace(/\s*\n\s*/g, ' ');
+    if (t) corps.push(t[0].toUpperCase() + t.slice(1));
+  }
+  return corps;
+}
+
 async function genererLettrePdf(lettre, info) {
   if (!lettre || !lettre.trim()) return null;
   let PDFDocument;
@@ -611,33 +590,31 @@ async function genererLettrePdf(lettre, info) {
     const largeur = doc.page.width - doc.page.margins.left - doc.page.margins.right;
 
     // Expéditeur
-    doc.font('Helvetica-Bold').fontSize(12).fillColor('#111111').text(inf.complet);
+    doc.font('Helvetica-Bold').fontSize(12).fillColor('#111111').text(noyau.textePdf(inf.complet));
     doc.font('Helvetica').fontSize(10).fillColor('#444444');
-    doc.text(inf.ville); doc.text(inf.tel); doc.text(inf.mail);
+    [inf.ville, inf.tel, inf.mail].filter(Boolean).forEach((x) => doc.text(noyau.textePdf(x)));
     // Destinataire (droite)
     doc.moveDown(1.4);
     doc.font('Helvetica').fontSize(10.5).fillColor('#111111')
-      .text(`À l'attention du service Recrutement\n${(info.employeur || 'La Sécurité sociale')}`,
+      .text(`À l'attention du service Recrutement\n${noyau.textePdf(info.employeur) || 'La Sécurité sociale'}`,
         doc.page.margins.left + largeur / 2, doc.y, { width: largeur / 2, align: 'right' });
     // Date (droite)
     doc.moveDown(1.2);
-    doc.text(`${inf.ville.split(',')[0]}, le ${dateFr()}`, doc.page.margins.left, doc.y, { width: largeur, align: 'right' });
+    doc.text(`${inf.ville ? noyau.textePdf(inf.ville.split(',')[0]) + ', le' : 'Le'} ${dateFr()}`, doc.page.margins.left, doc.y, { width: largeur, align: 'right' });
     // Objet
     doc.moveDown(1.4);
     doc.font('Helvetica-Bold').fontSize(11).text('Objet : ', { continued: true })
-      .font('Helvetica').text(`Candidature au poste de ${info.nom || ''}`.trim());
+      .font('Helvetica').text(`Candidature au poste de ${noyau.textePdf(info.nom)}`.trim());
     // Corps
     doc.moveDown(1.2);
     doc.font('Helvetica').fontSize(11).fillColor('#1a1a1a');
     doc.text('Madame, Monsieur,');
     doc.moveDown(0.8);
-    const paras = String(lettre).replace(/\r\n/g, '\n').split(/\n\s*\n/)
-      .map((p) => p.replace(/\s*\n\s*/g, ' ').trim()).filter(Boolean);
-    paras.forEach((p) => { doc.text(p, { align: 'justify', lineGap: 3 }); doc.moveDown(0.7); });
+    corpsLettre(lettre, inf.complet).forEach((p) => { doc.text(p, { align: 'justify', lineGap: 3 }); doc.moveDown(0.7); });
     doc.moveDown(0.3);
     doc.text('Je vous prie d\'agréer, Madame, Monsieur, l\'expression de mes salutations distinguées.', { align: 'justify' });
     doc.moveDown(1.6);
-    doc.font('Helvetica-Bold').fontSize(11).text(inf.complet, doc.page.margins.left, doc.y, { width: largeur, align: 'right' });
+    doc.font('Helvetica-Bold').fontSize(11).text(noyau.textePdf(inf.complet), doc.page.margins.left, doc.y, { width: largeur, align: 'right' });
     doc.end();
     flux.on('finish', resolve);
     flux.on('error', reject);
@@ -1160,27 +1137,6 @@ async function listerChampsBloquants(pageCand) {
   return restants;
 }
 
-// Sonde la page de confirmation en boucle plutot qu'un seul regard apres un
-// delai fixe. lasecurecrute.fr peut mettre une dizaine de secondes a afficher
-// la confirmation (mesure 25/12/2026 : ~12 s de reponse HTTP). L'ancien
-// waitForTimeout(4000) suivi d'une verification unique marquait « Échec » des
-// candidatures pourtant parties des que le site ramait. On s'arrete des que la
-// preuve apparait (URL ou texte), au plus tard au bout de timeoutMs.
-async function confirmationDetectee(pageCand, timeoutMs = 28000) {
-  const limite = Date.now() + timeoutMs;
-  while (Date.now() < limite) {
-    await pageCand.waitForTimeout(2500);
-    const urlOk = /confirmation|remercie/i.test(pageCand.url());
-    const corps = ((await pageCand.locator('body').innerText({ timeout: 3000 }).catch(() => '')) || '');
-    const texteOk = /(candidature|elle)\s.{0,80}(a bien été|envoy[ée]e|transmise|enregistr[ée]e|prise en compte)/i.test(corps)
-      || /votre candidature a été/i.test(corps)
-      || /nous avons bien re[çc]u/i.test(corps)
-      || /merci (pour|de) votre candidature/i.test(corps);
-    if (urlOk || texteOk) return true;
-  }
-  return false;
-}
-
 async function remplirEtEnvoyerCandidature(pageCand, lettre, info) {
   await pageCand.waitForTimeout(2500);
   await fermerBandeauCookies(pageCand);
@@ -1300,13 +1256,14 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre, info) {
       return 'echec';
     }
     await bouton.scrollIntoViewIfNeeded().catch(() => {});
-    noyau.clicEnvoi();
+    const avant = await noyau.temoinEnvoi(pageCand);
     await cliquerRobuste(pageCand, bouton, '« Envoyer »');
 
-    // Sonde la confirmation jusqu'a ~28 s (1re tentative) au lieu d'un seul
-    // regard a 4 s : sur un site lent, la confirmation arrive bien plus tard et
-    // etait ratee, d'ou des « Échec » sur des candidatures reellement parties.
-    if (await confirmationDetectee(pageCand, tentative === 1 ? 28000 : 20000)) {
+    // Jusqu'a 28 s : le site met une douzaine de secondes a repondre (mesure
+    // 25/12/2026). Seule une phrase APPARUE apres le clic compte : « n'a pas été
+    // envoyée » ou « sera transmise au recruteur » passaient pour un envoi.
+    const preuve = await noyau.preuveEnvoi(pageCand, avant, { attente: tentative === 1 ? 28000 : 20000, url: /confirmation|remercie/i });
+    if (preuve.etat === 'envoyee') {
       logOk('Candidature confirmée.');
       return 'envoyee';
     }
@@ -1451,12 +1408,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre, info) {
           // output/), et le formulaire a recu la phrase de repli
           // « Candidature : voir CV joint. » dans le champ motivation.
           // Une candidature creuse envoyee a un vrai recruteur coute plus cher
-          // qu'une candidature non envoyee : on redemande, puis on renonce.
-          if (!String(resultat.lettre_motivation || '').trim()) {
-            logWarn("  Score au-dessus du seuil mais aucune lettre : nouvelle demande a l'IA…");
-            resultat.lettre_motivation = await redemanderLettre(info);
-            ligne.lettre_motivation = resultat.lettre_motivation || '';
-          }
+          // qu'une candidature non envoyee : deja redemandee une fois, on renonce.
           const lettrePrete = String(resultat.lettre_motivation || '').trim();
           if (!lettrePrete) logErr('  Lettre toujours vide : candidature NON envoyée, à reprendre à la main.');
 
@@ -1469,7 +1421,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre, info) {
             if (lettrePrete) logWarn('  Pas de bouton « Postuler » → à faire manuellement (comme WTTJ).');
             ligne.candidature = lettrePrete
               ? 'À faire manuellement (site externe)'
-              : 'À faire manuellement (lettre absente)';
+              : noyau.SANS_LETTRE;
             externes++;
           } else {
             // Le CV a joindre : le tien, ou un CV écrit pour cette annonce.

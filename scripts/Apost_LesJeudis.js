@@ -76,7 +76,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(content) {
@@ -165,7 +165,7 @@ INTERDICTIONS : n'ouvre jamais par « Votre recherche d'un X resonne avec mon pa
 
 A FAIRE : commence par un fait concret tire du CV ou par ce qui accroche dans CETTE offre. Cite un ou deux elements precis de l'annonce (un outil, un contexte, une mission). Varie l'ouverture et la longueur des phrases. Deux ou trois paragraphes courts separes par une ligne vide. Sinon, score sous le seuil : chaine vide.>"
 }`;
-  return parseJsonSouple(await appelIATexte(prompt));
+  return noyau.noterOffre(prompt, { appel: appelIATexte, seuil: SEUIL, champ: 'lettre', journal: logWarn });
 }
 
 
@@ -322,7 +322,7 @@ async function saisirIdentifiantsLinkedIn(cible) {
   await cible.waitForTimeout(900);
 
   const champPass = cible.locator('input[autocomplete="current-password"]:visible, input[name="session_password"]:visible, input[type="password"]:visible').first();
-  if (!(await champPass.isVisible({ timeout: 5000 }).catch(() => false))) return false;
+  if (!(await noyau.visibleSous(champPass, 5000))) return false;
   await champPass.click().catch(() => {});
   // Le champ email etait vide avant saisie, pas celui-ci : le gestionnaire de
   // mots de passe du navigateur le preremplit et la saisie s'y ajoutait.
@@ -875,7 +875,7 @@ async function ouvrirModaleCandidature(page) {
   if (await fermerTutoriel(page)) log("    Tutoriel d'accueil ferme.");
 
   const bouton = page.locator('button').filter({ hasText: /^\s*Postuler\s*→?\s*$/i }).first();
-  if (!(await bouton.isVisible({ timeout: 8000 }).catch(() => false))) return null;
+  if (!(await noyau.visibleSous(bouton, 8000))) return null;
   await bouton.click({ timeout: 6000 }).catch(() => {});
 
   const modale = modaleCandidature(page);
@@ -946,7 +946,7 @@ async function postuler(page, info, lettre, regles, inf) {
   // « Postuler → » de la MODALE, choisi par son libelle : « Annuler » est lui
   // aussi un submit, et le viser enverrait la candidature a la poubelle.
   const envoyer = modale.locator('button').filter({ hasText: /Postuler/i }).last();
-  if (!(await envoyer.isVisible({ timeout: 5000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(envoyer, 5000))) {
     return { ok: false, raison: 'Bouton d\'envoi introuvable dans le formulaire' };
   }
   const avant = await noyau.temoinEnvoi(page);
@@ -1076,7 +1076,7 @@ async function postuler(page, info, lettre, regles, inf) {
         let res;
         try { res = await scorerOffre(info, regles); }
         catch (e) { logErr(`Analyse impossible : ${e.message}`); echecs++; continue; }
-        const score = Number(res.score) || 0;
+        const score = res.score;
         log(`  Score : ${couleurScore(score)} — ${res.decision || ''}`);
         if (res.justification) log(`  ${C.gris}${String(res.justification).slice(0, 300)}${C.reset}`);
 
@@ -1109,6 +1109,10 @@ async function postuler(page, info, lettre, regles, inf) {
           ligne.etat_traitement = 'Site externe';
           ligne.candidature = 'Manuelle';
           externes++;
+        } else if (!lettre) {
+          logWarn('Offre retenue sans lettre, même redemandée : candidature non envoyée.');
+          ligne.candidature = noyau.SANS_LETTRE;
+          echecs++;
         } else {
           log(`  ${C.vert}Au-dessus du seuil — candidature…${C.reset}`);
           // Le CV a joindre : le tien, ou un CV écrit pour cette annonce.

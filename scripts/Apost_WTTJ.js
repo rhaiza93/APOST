@@ -157,8 +157,7 @@ function parseJsonSouple(text) {
 async function scorerOffre(info) {
   // Un seul point d'entree : le noyau essaie Mistral, puis Groq, puis Gemini,
   // en retentant chacun une fois si l'echec est passager (quota, 5xx, reseau).
-  const brut = await noyau.appelIA(construirePrompt(info), { ia: CONFIG.ia, log: log });
-  return parseJsonSouple(brut);
+  return noyau.noterOffre(construirePrompt(info), { appel: (p) => noyau.appelIA(p, { ia: CONFIG.ia, log: log }), seuil: SCORE_THRESHOLD_LETTRE, journal: logWarn });
 }
 
 // ============================================================

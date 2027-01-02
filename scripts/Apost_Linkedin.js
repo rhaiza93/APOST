@@ -299,8 +299,7 @@ function parseJsonSouple(text) {
 async function scorerOffre(info) {
   // Un seul point d'entree : le noyau essaie Mistral, puis Groq, puis Gemini,
   // en retentant chacun une fois si l'echec est passager (quota, 5xx, reseau).
-  const brut = await noyau.appelIA(construirePrompt(info), { ia: CONFIG.ia, log: log });
-  return parseJsonSouple(brut);
+  return noyau.noterOffre(construirePrompt(info), { appel: appelIATexte, seuil: SCORE_THRESHOLD_CANDIDATURE, journal: logWarn });
 }
 
 // --- Appel IA générique avec fallback Mistral -> Groq -> Gemini, renvoie le texte brut ---
@@ -338,30 +337,33 @@ async function analyserChamp(input) {
   }
 }
 
-// Ramene une reponse au format que le champ accepte reellement.
+// Ramene une reponse au format que le champ accepte reellement. Sans reponse
+// fidele possible, l'offre est rendue a la main : ni zero, ni borne du champ.
 function normaliserReponse(reponse, contrainte, libelle) {
   let r = String(reponse == null ? '' : reponse).trim();
+  if (!r) throw noyau.sansReponse(libelle);
 
-  // Le libelle peut suggerer un nombre meme quand le champ est en texte libre
-  const libelleNumerique = /combien|nombre|années?|ans\b|mois\b|expérience|salaire|rémunération|remuneration|prétention|pretention|tjm|taux|montant|tarif/i.test(libelle || '');
+  // Le libelle peut demander un nombre meme quand le champ est en texte libre.
+  // Seulement si la reponse est courte : « Décrivez votre expérience » recevait
+  // « 2018 » a la place de la phrase « J'ai piloté 12 projets depuis 2018 ».
+  const libelleNumerique = r.length <= 30
+    && /combien|nombre|années?|ans\b|mois\b|expérience|salaire|rémunération|remuneration|prétention|pretention|tjm|taux|montant|tarif/i.test(libelle || '');
 
   if (contrainte.numerique || libelleNumerique) {
-    // "entre 400 et 500", "400-500", "400 a 500" : on garde une seule valeur.
-    // On prend la borne haute, qui correspond a la pretention affichee.
-    const nombres = r.replace(/\u202f|\u00a0/g, '').match(/\d+(?:[.,]\d+)?/g);
-    if (nombres && nombres.length) {
-      const valeurs = nombres.map((n) => parseFloat(n.replace(',', '.')));
-      let v = valeurs.length > 1 ? Math.max.apply(null, valeurs) : valeurs[0];
-
-      // Respect des bornes imposees par le champ
+    // Fourchette (« entre 400 et 500 », « 45-50 k€ ») : la borne haute, qui
+    // correspond a la pretention affichee. Sinon le nombre qui porte l'unite :
+    // « depuis 2019, soit 7 ans » vaut 7.
+    const NB = '(\\d{1,3}(?:[ .\\u00a0\\u202f]\\d{3})+(?!\\d)|\\d+(?:[.,]\\d+)?)';
+    const fourchette = r.match(new RegExp(NB + '\\s*(?:k€?|€|euros?|ans?)?\\s*(?:-|–|à|a' + (/^entre /i.test(r) ? '|et' : '') + ')\\s*' + NB + '(\\s*k)?', 'i'));
+    const n = noyau.premierNombre(fourchette ? fourchette[2] + (fourchette[3] || '') : r);
+    if (n !== '') {
+      const v = parseFloat(String(n).replace(',', '.'));
       const min = parseFloat(contrainte.min), max = parseFloat(contrainte.max);
-      if (!isNaN(min) && v < min) v = min;
-      if (!isNaN(max) && v > max) v = max;
-
-      // Un champ number refuse la virgule comme separateur decimal
-      r = Number.isInteger(v) ? String(v) : String(v).replace(',', '.');
+      if (v < min || v > max) throw noyau.sansReponse(libelle);
+      r = String(v);
     } else if (contrainte.numerique) {
-      r = '0';   // champ strictement numerique : ne jamais y laisser du texte
+      if (!/^(non|aucune?|jamais|z[ée]ro)(?!\p{L})/iu.test(r)) throw noyau.sansReponse(libelle);
+      r = '0';
     }
   }
 
@@ -402,11 +404,11 @@ Réponds UNIQUEMENT avec un objet JSON de la forme :
   try {
     const text = await appelIATexte(prompt);
     const parsed = parseJsonSouple(text);
-    return parsed.reponse;
+    if (parsed.reponse != null && String(parsed.reponse).trim()) return parsed.reponse;
   } catch (e) {
     logWarn(`IA injoignable : ${e.message}`);
-    throw noyau.sansReponse(question);
   }
+  throw noyau.sansReponse(question);
 }
 
 // ============================================================
@@ -488,17 +490,17 @@ function genererLettrePDF(texte, cheminSortie) {
   return new Promise((resolve, reject) => {
     if (!PDFDocument) return reject(new Error('pdfkit non installé (npm install pdfkit)'));
     try {
-      const doc = new PDFDocument({ margin: 60 });
+      const doc = new PDFDocument({ size: 'A4', margin: 60 });
       const stream = fs.createWriteStream(cheminSortie);
       doc.pipe(stream);
 
       const idc = identiteCandidat();
-      if (idc.nom) doc.font('Helvetica-Bold').fontSize(13).text(idc.nom, { align: 'left' });
+      if (idc.nom) doc.font('Helvetica-Bold').fontSize(13).text(noyau.textePdf(idc.nom), { align: 'left' });
       if (idc.contact) doc.font('Helvetica').fontSize(10).text(idc.contact, { align: 'left' });
       if (idc.nom || idc.contact) doc.moveDown(2);
 
       doc.font('Helvetica').fontSize(11);
-      const paragraphes = texte.split(/\n{2,}/);
+      const paragraphes = noyau.textePdf(texte).split(/\n{2,}/);
       paragraphes.forEach((p, i) => {
         doc.text(p.trim(), { align: 'left', lineGap: 4 });
         if (i < paragraphes.length - 1) doc.moveDown(1);
@@ -645,7 +647,8 @@ async function remplirCandidatureLinkedIn(page, lettreMotivation, idOffre) {
       const libelle = await obtenirLibelleChamp(modale, input);
       if (!libelle) continue;
 
-      if (/téléphone|telephone|mobile|portable/i.test(libelle)) {
+      if (/téléphone|telephone|mobile|portable/i.test(libelle) && !/mobilit|application/i.test(libelle)) {
+        if (!CONFIG.linkedin.telephone) throw noyau.sansReponse(libelle);
         await input.click();
         await input.pressSequentially(CONFIG.linkedin.telephone, { delay: 50 });
         log(`    Téléphone saisi (champ "${libelle}").`);
@@ -706,14 +709,10 @@ async function remplirCandidatureLinkedIn(page, lettreMotivation, idOffre) {
 
       const libelle = await obtenirLibelleChamp(modale, sel);
       const optionsReelles = options.slice(1).map((o) => o.trim()).filter(Boolean); // sans le placeholder
-      if (!libelle || optionsReelles.length === 0) {
-        await sel.selectOption({ index: 1 }).catch(() => {});
-        continue;
-      }
+      if (!libelle || optionsReelles.length === 0) continue;   // jamais de reponse au hasard
       log(`    Question à choix (menu) détectée : "${libelle}" [${optionsReelles.join(' / ')}]`);
       const choix = await repondreQuestionChoixIA(libelle, optionsReelles);
-      const ok = await sel.selectOption({ label: choix }).catch(() => null);
-      if (!ok) await sel.selectOption({ index: 1 }).catch(() => {});
+      await noyau.choisirDansListe(sel, options, choix, libelle);
       log(`    Réponse IA sélectionnée : "${choix}"`);
     }
 
@@ -761,7 +760,7 @@ async function remplirCandidatureLinkedIn(page, lettreMotivation, idOffre) {
       log(`    Question à choix (radio) détectée : "${question}" [${libelles.join(' / ')}]`);
       const choix = await repondreQuestionChoixIA(question, libelles);
       let indexChoisi = libelles.findIndex((l) => l.trim().toLowerCase() === String(choix).trim().toLowerCase());
-      if (indexChoisi < 0) indexChoisi = 0;
+      if (indexChoisi < 0) throw noyau.sansReponse(question);
 
       const idChoisi = await radios.nth(indexChoisi).getAttribute('id').catch(() => null);
       let clicOk = idChoisi
@@ -1240,7 +1239,7 @@ async function abandonnerCandidature(page) {
               candidatureStatut = 'Plafond quotidien atteint';
             } else {
               const easyApplyBtn = page.locator('button:has-text("Candidature simplifiée")').first();
-              if (await easyApplyBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
+              if (await noyau.visibleSous(easyApplyBtn, 5000)) {
                 // Le CV a joindre : le tien, ou un CV écrit pour cette annonce.
                 CV_PDF_PATH = await cvCible.cvPourOffre({
                   cle: 'linkedin', config: CONFIG,

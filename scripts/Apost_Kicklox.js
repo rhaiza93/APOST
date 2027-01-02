@@ -69,7 +69,7 @@ function formatDateHeure(d = new Date()) {
 // ══════════════════════════ CSV ══════════════════════════════════════════════
 function csvEscape(v) {
   const s = (v == null) ? '' : String(v);
-  if (s.includes('"') || s.includes(';') || s.includes('\n')) return `"${s.replace(/"/g, '""')}"`;
+  if (/[";\r\n]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
 function parseCsvContent(content) {
@@ -166,7 +166,7 @@ Reponds UNIQUEMENT avec un JSON valide :
   "justification": "<2-4 phrases>",
   "message": "<si score >= ${SEUIL} : message de candidature de ${CIBLE_MESSAGE} caracteres MAXIMUM, espaces compris. C'est une limite technique du site, pas une preference : au-dela le message est refuse. Ecris a la premiere personne, cite deux faits concrets du CV qui repondent au besoin de la mission, termine par une phrase de disponibilite. Pas de formule de politesse longue, pas d'objet, pas de signature. Sinon chaine vide.>"
 }`;
-  return parseJsonSouple(await appelIATexte(prompt));
+  return noyau.noterOffre(prompt, { appel: appelIATexte, seuil: SEUIL, champ: 'message', journal: logWarn });
 }
 
 // Question a choix (case a cocher, radio, liste deroulante) : l'IA repond en
@@ -285,7 +285,7 @@ async function saisirIdentifiantsLinkedIn(cible) {
   await cible.waitForTimeout(900);
 
   const champPass = cible.locator('input[autocomplete="current-password"]:visible, input[name="session_password"]:visible, input[type="password"]:visible').first();
-  if (!(await champPass.isVisible({ timeout: 5000 }).catch(() => false))) return false;
+  if (!(await noyau.visibleSous(champPass, 5000))) return false;
   await champPass.click().catch(() => {});
   // Le champ email etait vide avant saisie, pas celui-ci : le gestionnaire de
   // mots de passe du navigateur le preremplit et la saisie s'y ajoutait.
@@ -331,7 +331,7 @@ async function connexionParMotDePasse(page) {
   log('  Repli : connexion Kicklox par e-mail et mot de passe…');
   const email = page.locator('form#login input[name="email"], input[type="email"]').first();
   const pass = page.locator('form#login input[name="password"], input[type="password"]').first();
-  if (!(await email.isVisible({ timeout: 5000 }).catch(() => false))) return false;
+  if (!(await noyau.visibleSous(email, 5000))) return false;
   await email.fill(KX.email).catch(() => {});
   await pass.fill(KX.password).catch(() => {});
   await page.waitForTimeout(400);
@@ -863,11 +863,11 @@ async function choisirOption(question, libelles, regles, contexte) {
     logWarn(`Libelles illisibles pour « ${String(question).slice(0, 50)} » : laissee vide.`);
     return -1;
   }
-  const choix = String(await repondreChoixIA(question, libelles, regles, contexte) || '').toLowerCase().trim();
+  const choix = String(await repondreChoixIA(question, libelles, regles, contexte) || '').trim();
   if (!choix) { logWarn(`Pas de reponse IA pour « ${String(question).slice(0, 50)} » : laissee vide.`); return -1; }
-  let idx = libelles.findIndex((l) => l.toLowerCase().trim() === choix);
-  if (idx < 0) idx = libelles.findIndex((l) => l.toLowerCase().includes(choix.slice(0, 15)));
-  if (idx < 0) idx = libelles.findIndex((l) => choix.includes(l.toLowerCase().slice(0, 15)));
+  // Comparer 15 caracteres confondait « Je suis disponible dans 1 mois » et
+  // « Je suis disponible immediatement ».
+  const idx = noyau.apparierOption(libelles, choix);
   if (idx < 0) { logWarn(`Reponse IA « ${choix.slice(0, 40)} » hors options : laissee vide.`); return -1; }
   return idx;
 }
@@ -937,7 +937,7 @@ async function remplirModale(page, racine, info, message, regles) {
     const cle = (t.libelle + ' ' + t.nom).toLowerCase();
     const champ = champsTexte.nth(t.i);
 
-    if (/tjm|tarif|taux|prix|jour|r[ée]mun|montant|€/.test(cle)) {
+    if (/tjm|tarif|taux|prix|journalier|r[ée]mun|montant|€/.test(cle)) {
       const { valeur, origine } = tarifPropose(info);
       if (valeur) {
         await champ.fill(valeur).catch(() => {});
@@ -945,6 +945,10 @@ async function remplirModale(page, racine, info, message, regles) {
       } else {
         logWarn('Aucun tarif renseigne (ni Reglages, ni fourchette lisible) : le site peut refuser l\'envoi.');
       }
+      continue;
+    }
+    if (/naissance/.test(cle)) {
+      logWarn('Date de naissance demandee : laissee vide, donnee personnelle.');
       continue;
     }
     if (t.type === 'date' || /disponib|d[ée]marrage|d[ée]but|date/.test(cle)) {
@@ -1179,7 +1183,7 @@ async function postuler(page, info, message, regles) {
         let res;
         try { res = await scorerOffre(info, regles); }
         catch (e) { logErr(`Analyse impossible : ${e.message}`); echecs++; continue; }
-        const score = Number(res.score) || 0;
+        const score = res.score;
         log(`  Score : ${couleurScore(score)} — ${res.decision || ''}`);
         if (res.justification) log(`  ${C.gris}${String(res.justification).slice(0, 300)}${C.reset}`);
 
