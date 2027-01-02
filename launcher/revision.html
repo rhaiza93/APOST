@@ -37,7 +37,6 @@ h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: var(--r-pill); padding: 9px 18px; font-size: 13.5px; font-weight: 500; cursor: pointer; font-family: var(--sans); text-decoration: none; transition: background var(--dur) var(--ease), transform 100ms, color var(--dur); white-space: nowrap; }
 .btn:active { transform: scale(.97); }
 .btn-primary { background: var(--accent); color: #fff; } .btn-primary:hover { background: var(--accent-hover); }
-.btn-primary:disabled { background: #9DC3F0; cursor: default; transform: none; }
 .btn-sec { background: var(--surface-2); color: var(--ink); } .btn-sec:hover { background: var(--line); }
 .btn-ghost { background: none; color: var(--accent-fg); padding: 9px 10px; } .btn-ghost:hover { background: var(--accent-soft); }
 .btn-danger { background: var(--red-soft); color: var(--red-fg); }
@@ -50,7 +49,7 @@ h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
 @media (max-width: 760px) { .g2, .g3 { grid-template-columns: 1fr; } }
 
 textarea, input[type=text], input[type=url] { width: 100%; background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md); padding: 10px 14px; font-family: var(--sans); font-size: 14px; color: var(--ink); line-height: 1.5; }
-textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+textarea:focus, input:focus { outline: none; border-color: var(--accent); box-shadow: var(--halo); }
 textarea { resize: vertical; }
 
 .puce { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); color: var(--ink); border-radius: var(--r-pill); padding: 4px 11px; font-size: 12.5px; font-weight: 500; }
@@ -91,7 +90,7 @@ textarea { resize: vertical; }
 .onglet .ok { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
 
 .gen { display: flex; align-items: center; gap: 12px; background: var(--accent-soft); color: var(--accent-fg); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 20px; font-weight: 500; font-size: 13.5px; }
-.gen .barre { flex: 1; height: 6px; border-radius: 6px; background: #D3D8F8; overflow: hidden; }
+.gen .barre { flex: 1; height: 6px; border-radius: 6px; background: var(--piste); overflow: hidden; }
 .gen .barre i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform .5s var(--ease); }
 .erreur { background: var(--red-soft); color: var(--red-fg); border-radius: var(--r-md); padding: 12px 16px; margin-bottom: 16px; font-size: 13.5px; display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
 .attente { text-align: center; padding: 50px 20px; color: var(--muted); }
@@ -134,7 +133,7 @@ textarea { resize: vertical; }
 .points li::before { content: ''; flex-shrink: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 8px; }
 .encadre { border-radius: var(--r-md); padding: 13px 16px; margin-top: 12px; font-size: 13.5px; }
 .encadre.ex { background: var(--surface-2); }
-.encadre.mem { background: #FFF8D6; border: 1px dashed #E8C64A; font-weight: 500; }
+.encadre.mem { background: var(--accent-soft); font-weight: 500; }
 .module-pied { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
 .lu { color: var(--green-fg); font-weight: 600; font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
 
@@ -152,7 +151,7 @@ textarea { resize: vertical; }
 .schema.jeu .sc-notes { display: none; }
 .flux { display: flex; align-items: stretch; gap: 6px; flex-wrap: wrap; }
 .flux .sc-el { flex: 1; min-width: 120px; background: var(--surface-2); border-radius: var(--r-md); padding: 14px 12px; text-align: center; font-weight: 600; font-size: 13.5px; display: flex; flex-direction: column; align-items: center; gap: 8px; justify-content: center; }
-.flux .sc-el span { width: 26px; height: 26px; border-radius: 50%; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
+.flux .sc-el span { width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; }
 .flux .fl { display: flex; align-items: center; color: var(--muted-2); }
 @media (max-width: 640px) { .flux { flex-direction: column; } .flux .fl { justify-content: center; transform: rotate(90deg); } }
 .rond { position: relative; width: min(100%, 400px); aspect-ratio: 1; margin: 0 auto; }
@@ -873,8 +872,8 @@ function progres(d) {
 }
 function anneau(pc) {
   const r = 24, c = 2 * Math.PI * r;
-  return '<div class="anneau"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="' + r + '" fill="none" stroke="#EDEDF0" stroke-width="6"/>'
-    + '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="' + (pc >= 80 ? '#34C759' : '#0071E3') + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - pc / 100)) + '"/></svg><b>' + pc + '%</b></div>';
+  return '<div class="anneau"><svg viewBox="0 0 58 58"><circle cx="29" cy="29" r="' + r + '" fill="none" stroke="var(--piste)" stroke-width="6"/>'
+    + '<circle cx="29" cy="29" r="' + r + '" fill="none" stroke="' + (pc >= 80 ? 'var(--green)' : 'var(--accent)') + '" stroke-width="6" stroke-linecap="round" stroke-dasharray="' + c + '" stroke-dashoffset="' + (c * (1 - pc / 100)) + '"/></svg><b>' + pc + '%</b></div>';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -992,21 +991,22 @@ function vCours(d) {
         + '<div class="illu">' + illustration(m.dessin, i) + '</div><div class="txt"><span class="num">Module ' + (i + 1) + (p.modules[i] ? ' · <span class="lu" style="font-size:12px"><i class="fa-solid fa-check"></i> lu</span>' : '') + '</span><h2>' + ev(m.titre) + '</h2><p class="acc">' + ev(m.accroche) + '</p></div></div>'
         + '<div class="module-corps"><ul class="points">' + m.points.map((x) => '<li>' + ev(x) + '</li>').join('') + '</ul>'
         + (m.exemple ? '<div class="encadre ex"><b>Exemple concret</b><br>' + ev(m.exemple) + '</div>' : '')
-        + (m.retenir ? '<div class="encadre mem"><i class="fa-solid fa-thumbtack" style="color:#C9A400;margin-right:6px"></i>' + ev(m.retenir) + '</div>' : '')
+        + (m.retenir ? '<div class="encadre mem"><i class="fa-solid fa-thumbtack" style="color:var(--accent);margin-right:6px"></i>' + ev(m.retenir) + '</div>' : '')
         + '<div class="module-pied">' + (m.schema ? '<button class="btn btn-ghost btn-sm" data-act="voir-schema" data-i="' + i + '"><i class="fa-solid fa-diagram-project"></i> Voir le schéma</button>' : '<span></span>')
         + (p.modules[i] ? '<span class="lu"><i class="fa-solid fa-circle-check"></i> Module lu</span>' : '<button class="btn btn-primary btn-sm" data-act="lu" data-i="' + i + '"><i class="fa-solid fa-check"></i> J\'ai compris</button>') + '</div></div></article>';
     }).join('');
 }
 
 // ── Schémas ──
-const TEINTES = ['#0071E3', '#5E5CE6', '#0FA3A3', '#34C759', '#FF9F0A', '#E5484D', '#AF52DE'];
+// Une seule teinte, du socle fonce au sommet clair : le blanc reste lisible partout (4,5:1 au moins).
+const teinte = (k, n) => 'color-mix(in srgb, #003B7A ' + Math.round(100 * (1 - k / Math.max(1, n - 1))) + '%, var(--accent))';
 function schemaHtml(sc, i) {
   const n = sc.elements.length;
   let corps = '';
   if (sc.type === 'flux') {
-    corps = '<div class="flux">' + sc.elements.map((e, k) => (k ? '<span class="fl"><i class="fa-solid fa-arrow-right"></i></span>' : '') + '<div class="sc-el" data-k="' + k + '"><span style="background:' + TEINTES[k % 7] + '">' + (k + 1) + '</span>' + ev(e) + '</div>').join('') + '</div>';
+    corps = '<div class="flux">' + sc.elements.map((e, k) => (k ? '<span class="fl"><i class="fa-solid fa-arrow-right"></i></span>' : '') + '<div class="sc-el" data-k="' + k + '"><span>' + (k + 1) + '</span>' + ev(e) + '</div>').join('') + '</div>';
   } else if (sc.type === 'pyramide') {
-    corps = '<div class="pyr">' + sc.elements.map((e, k) => '<div class="sc-el" data-k="' + k + '" style="width:' + (100 - k * (55 / Math.max(1, n - 1))) + '%;background:' + TEINTES[k % 7] + '">' + ev(e) + '</div>').join('') + '</div>';
+    corps = '<div class="pyr">' + sc.elements.map((e, k) => '<div class="sc-el" data-k="' + k + '" style="width:' + (100 - k * (55 / Math.max(1, n - 1))) + '%;background:' + teinte(k, n) + '">' + ev(e) + '</div>').join('') + '</div>';
   } else {
     const centre = sc.type === 'carte';
     const autour = centre ? sc.elements.slice(1) : sc.elements;

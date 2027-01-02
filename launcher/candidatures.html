@@ -48,7 +48,7 @@ h1 em { color: var(--accent); font-style: normal; }
   padding: 15px 17px; box-shadow: var(--shadow-sm);
 }
 /* Une seule tuile porte une action restante : c'est la seule qui s'accentue. */
-.stat.agir { border-color: rgba(42,53,201,.32); background: var(--accent-soft); }
+.stat.agir { border-color: var(--accent-line); background: var(--accent-soft); }
 .stat-n { font-size: 27px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .stat.agir .stat-n { color: var(--accent-fg); }
 /* Un score n'est pas un decompte : le « /100 » evite de lire 89 comme 89
@@ -83,16 +83,6 @@ h1 em { color: var(--accent); font-style: normal; }
   background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums;
 }
 .tab.on .tab-n { background: var(--accent-soft); color: var(--accent-fg); }
-
-.rech { position: relative; margin-bottom: 9px; }
-.rech i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted-2); font-size: 12px; pointer-events: none; }
-.rech input {
-  font-family: inherit; font-size: 13px; color: var(--ink); width: 240px;
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
-  padding: 8px 12px 8px 32px; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-.rech input::placeholder { color: var(--muted-2); }
-.rech input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
 
 /* ── Cartes ── */
 .liste { display: flex; flex-direction: column; gap: 11px; }
@@ -443,7 +433,7 @@ function tamponHtml(o) {
   const mois = moisEcoules(o.date);
   if (mois < 1) return '';
   return '<div class="tampon" title="Candidature envoyée le ' + ech(dateLisible(o.date))
-    + ' — sans retour depuis, une piste à relancer ou à classer.">'
+    + ', sans retour depuis : une piste à relancer ou à classer.">'
     + '<i class="fa-regular fa-hourglass-half" aria-hidden="true"></i>+' + mois + ' mois</div>';
 }
 
@@ -507,14 +497,14 @@ function carte(o, envoyee, i) {
     // groupe…) et les faits bruts ensuite — c'est la nature qui decide si
     // l'offre vaut le coup, pas la ville.
     + '<div class="meta">' + badgesHtml(o) + chips.join('') + '</div>'
-    + (rel ? '<details class="plus"><summary>Lire le message de relance</summary><div class="lettre">' + ech(o.relance) + '</div></details>' : '')
     + (o.justification && !rel ? '<p class="justif">' + ech(o.justification) + '</p>' : '')
-    + (o.lettre && !rel ? '<details class="plus"><summary>Voir la lettre rédigée par l\'IA</summary>'
-        + '<div class="lettre">' + ech(o.lettre) + '</div></details>' : '')
     + '<div class="actions">'
       + (/^https?:\/\//i.test(o.lien || '') ? '<a class="btn' + (envoyee || rel ? '' : ' bleu') + '" href="' + ech(o.lien) + '" target="_blank" rel="noopener"><i class="fa-solid fa-arrow-up-right-from-square"></i>Ouvrir l\'offre</a>' : '')
       + (rel ? '<button class="btn bleu" data-rel="' + i + '"><i class="fa-regular fa-copy"></i>Copier la relance</button>' : '')
       + (o.lettre && !rel ? '<button class="btn" data-i="' + i + '"><i class="fa-regular fa-copy"></i>Copier la lettre</button>' : '')
+      + (rel ? '<details class="plus"><summary>Lire le message de relance</summary><div class="lettre">' + ech(o.relance) + '</div></details>' : '')
+      + (o.lettre && !rel ? '<details class="plus"><summary>Voir la lettre rédigée par l\'IA</summary>'
+          + '<div class="lettre">' + ech(o.lettre) + '</div></details>' : '')
       // La coche n'existe que sur l'onglet « à la main » : c'est le seul
       // endroit ou le robot ne sait pas si la candidature est partie.
       + (rel ? '<span class="coches">' + [['relancee', 'Relancée'], ['classee', 'Ne pas relancer']].map(function (c) {
@@ -1037,11 +1027,11 @@ fetch('/api/candidatures?limite=5000').then(lireReponse).then(function (j) {
   document.getElementById('n-main').textContent = nM;
   document.getElementById('stats').innerHTML =
       '<div class="stat"><div class="stat-n">' + nE + '</div><div class="stat-l">candidature' + (nE > 1 ? 's' : '') + ' envoyée' + (nE > 1 ? 's' : '') + '</div></div>'
-    + '<div class="stat agir"><div class="stat-n" id="s-main">' + nM + '</div><div class="stat-l">à reprendre à la main</div></div>'
+    + '<div class="stat' + (nM ? ' agir' : '') + '"><div class="stat-n" id="s-main">' + nM + '</div><div class="stat-l">à reprendre à la main</div></div>'
     + '<div class="stat"><div class="stat-n">' + (s.scoreMoyen || 0) + '<span class="stat-u">/100</span></div>'
       + '<div class="stat-l">score moyen des envoyées</div></div>'
     + '<div class="stat moment"><div class="stat-l">dernière candidature</div>'
-      + '<div class="stat-v">' + ech(dateLisible(s.derniere) || '—') + '</div></div>';
+      + '<div class="stat-v">' + ech(dateLisible(s.derniere) || 'aucune') + '</div></div>';
   afficher();
 }).catch(function (e) {
   DONNEES.erreur = e.message;

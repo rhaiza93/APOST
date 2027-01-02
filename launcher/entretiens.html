@@ -77,7 +77,7 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 /* Fond opaque plutot que translucide : compose sur --accent-soft, le bleu a
    16% ne laissait que 4,3:1 au compteur, sous le minimum AA. */
-.filtre.on .n { background: #D3D8F8; color: var(--accent-fg); }
+.filtre.on .n { background: #fff; color: var(--accent-fg); }
 
 /* ── Liste ── */
 .liste { display: flex; flex-direction: column; gap: 12px; }
@@ -108,10 +108,10 @@ h1 em { color: var(--accent); font-style: normal; }
   font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: var(--r-pill); white-space: nowrap;
 }
 .tag.type { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
-.tag.statut.attente { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid rgba(224,138,0,.3); }
-.tag.statut.positif { background: var(--green-soft); color: var(--green-fg); border: 1px solid rgba(31,157,87,.3); }
-.tag.statut.refus   { background: var(--red-soft); color: var(--red-fg); border: 1px solid rgba(216,50,31,.28); }
-.tag.statut.offre   { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid rgba(42,53,201,.28); }
+.tag.statut.attente { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid var(--amber-line); }
+.tag.statut.positif { background: var(--green-soft); color: var(--green-fg); border: 1px solid var(--green-line); }
+.tag.statut.refus   { background: var(--red-soft); color: var(--red-fg); border: 1px solid var(--red-line); }
+.tag.statut.offre   { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid var(--purple-line); }
 .item-date { font-family: var(--mono); font-size: 12px; color: var(--muted-2); white-space: nowrap; }
 .chevron { color: var(--muted-2); transition: transform var(--dur) var(--ease); flex-shrink: 0; display: inline-flex; align-items: center; }
 .item.ouvert .chevron { transform: rotate(180deg); }
@@ -168,7 +168,7 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 .btn-ghost:hover { background: var(--line); }
 .btn-ghost:active { transform: scale(.97); }
-.btn-ghost.danger:hover { background: var(--red-soft); border-color: rgba(216,50,31,.3); color: var(--red-fg); }
+.btn-ghost.danger:hover { background: var(--red-soft); border-color: var(--red-line); color: var(--red-fg); }
 
 /* ── Vide ── */
 .vide { text-align: center; padding: 70px 20px; }
@@ -198,7 +198,7 @@ h1 em { color: var(--accent); font-style: normal; }
 /* ── Bandeau d'analyse ── */
 .bandeau-mail {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  background: var(--accent-soft); border: 1px solid rgba(42,53,201,.18);
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
   border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 20px;
 }
 .bandeau-txt b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); }
@@ -229,7 +229,7 @@ h1 em { color: var(--accent); font-style: normal; }
 /* La carte en attente se teinte sur tout son contour plutot que de porter un
    onglet lateral epais : le regroupement sous le titre de section fait deja
    l'essentiel du travail. */
-.mail.attente { border-color: rgba(224,138,0, .38); }
+.mail.attente { border-color: var(--amber-line); }
 /* En position absolue, ce badge se posait sur la date. Place dans le flux, il
    reserve sa largeur en permanence : il apparait au survol sans rien deplacer
    ni recouvrir. */
@@ -243,19 +243,11 @@ h1 em { color: var(--accent); font-style: normal; }
 .mail-entreprise { font-family: var(--sans); font-size: 15px; font-weight: 600; flex: 1; min-width: 0; color: var(--ink); }
 .mail-date { font-family: var(--mono); font-size: 11px; color: var(--muted-2); }
 .type-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: var(--r-pill); white-space: nowrap; }
-.type-tag.entretien { background: var(--green-soft); color: var(--green-fg); border: 1px solid rgba(31,157,87,.3); }
-.type-tag.refus { background: var(--red-soft); color: var(--red-fg); border: 1px solid rgba(216,50,31,.28); }
-.type-tag.accuse_reception { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid rgba(42,53,201,.28); }
-.type-tag.demande_info { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid rgba(224,138,0,.28); }
+.type-tag.entretien { background: var(--green-soft); color: var(--green-fg); border: 1px solid var(--green-line); }
+.type-tag.refus { background: var(--red-soft); color: var(--red-fg); border: 1px solid var(--red-line); }
+.type-tag.accuse_reception { background: var(--purple-soft); color: var(--purple-fg); border: 1px solid var(--purple-line); }
+.type-tag.demande_info { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid var(--amber-line); }
 .type-tag.autre { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
-.mail-filtres { margin-bottom: 18px; }
-.mail-search {
-  width: 100%; box-sizing: border-box; margin-bottom: 12px;
-  background: var(--surface); border: 1px solid var(--line-strong);
-  border-radius: var(--r-md); padding: 10px 14px;
-  font-family: var(--sans); font-size: 14px; color: var(--ink);
-}
-.mail-search:focus { outline: none; border-color: var(--accent); }
 .chips-mail { display: flex; gap: 7px; flex-wrap: wrap; }
 .chip-mail {
   font-size: 12px; font-weight: 600; padding: 5px 12px;
@@ -275,7 +267,7 @@ h1 em { color: var(--accent); font-style: normal; }
 .mail-rdv {
   display: inline-flex; align-items: center; gap: 6px; margin-top: 9px;
   font-size: 12px; font-weight: 600; color: var(--green-fg);
-  background: var(--green-soft); border: 1px solid rgba(31,157,87,.25);
+  background: var(--green-soft); border: 1px solid var(--green-line);
   border-radius: var(--r-sm); padding: 6px 11px;
 }
 /* Le detail des indices etait en monospace 10px : illisible, et il criait plus
@@ -305,7 +297,7 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 .mail-choix button:hover { background: var(--line); }
 .mail-choix button.rejeter { color: var(--muted); }
-.mail-choix button.rejeter:hover { background: var(--red-soft); border-color: rgba(216,50,31,.3); color: var(--red-fg); }
+.mail-choix button.rejeter:hover { background: var(--red-soft); border-color: var(--red-line); color: var(--red-fg); }
 
 /* ── Formulaire ── */
 .overlay {
@@ -363,7 +355,7 @@ h1 em { color: var(--accent); font-style: normal; }
   font-family: var(--sans); font-size: 13px; line-height: 1.6; color: var(--ink);
 }
 .rel-objet:focus, .rel-corps:focus {
-  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(42,53,201,.12);
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-line);
 }
 .rel-etat { font-size: 12.5px; margin-top: 6px; }
 .rel-etat.ok { color: var(--green-fg); }
@@ -412,7 +404,7 @@ h1 em { color: var(--accent); font-style: normal; }
   background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
   padding: 12px 14px; font-family: var(--sans); font-size: 13.5px; line-height: 1.6; color: var(--ink);
 }
-.rep-ia textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+.rep-ia textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--halo); }
 .rep-ia-pied { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; }
 .rep-ia-etat { font-size: 12.5px; color: var(--muted); flex: 1; min-width: 120px; }
 .rep-ia-etat.ko { color: var(--red-fg); }
@@ -428,7 +420,7 @@ h1 em { color: var(--accent); font-style: normal; }
 }
 .champ textarea { min-height: 68px; resize: vertical; line-height: 1.5; }
 .champ input:focus, .champ textarea:focus, .champ select:focus {
-  outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12);
+  outline: none; border-color: var(--accent); box-shadow: var(--halo);
 }
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 480px) { .duo { grid-template-columns: 1fr; } }
@@ -492,12 +484,11 @@ details.details-sup > div { padding-top: 14px; }
   </div>
 
   <div id="vue-entretiens">
-    <div style="margin-bottom:14px">
-      <input id="recherche-entretiens" aria-label="Rechercher dans les entretiens" placeholder="Rechercher : entreprise, poste, contact, notes…"
-        oninput="setRecherche(this.value)"
-        style="width:100%;box-sizing:border-box;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r-md,12px);padding:10px 14px;font-family:var(--sans);font-size:14px;color:var(--ink)">
+    <div class="barre-liste">
+      <div class="filtres" id="filtres"></div>
+      <label class="rech"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="recherche-entretiens" aria-label="Rechercher dans les entretiens" placeholder="Filtrer : entreprise, poste, contact…" oninput="setRecherche(this.value)"></label>
     </div>
-    <div class="filtres" id="filtres"></div>
     <div id="liste"></div>
   </div>
 
@@ -718,7 +709,7 @@ function signalerEchec(message, source) {
     el.setAttribute('role', 'alert');
     el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;'
       + 'max-width:520px;padding:12px 18px;border-radius:10px;background:#FFECEB;color:#C4291D;'
-      + 'border:1px solid #F5C6C2;font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)';
+      + 'border:1px solid var(--red-line);font-size:14px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)';
     document.body.appendChild(el);
   }
   el.textContent = message;
@@ -1058,10 +1049,10 @@ function afficherMails() {
     return true;
   });
 
-  const barre = '<div class="mail-filtres">'
-    + '<input id="recherche-mail" class="mail-search" placeholder="Rechercher : entreprise, poste, objet…" '
-      + 'value="' + esc(rechercheMail) + '" oninput="setRechercheMail(this.value)">'
-    + '<div class="chips-mail">' + chips + '</div>'
+  const barre = '<div class="barre-liste"><div class="chips-mail">' + chips + '</div>'
+    + '<label class="rech"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>'
+    + '<input id="recherche-mail" aria-label="Rechercher dans les réponses" placeholder="Filtrer : entreprise, poste, objet…" '
+      + 'value="' + esc(rechercheMail) + '" oninput="setRechercheMail(this.value)"></label>'
     + '</div>';
 
   const corps = liste.length
@@ -1440,7 +1431,7 @@ async function envoyerRelances() {
         etat.className = 'rel-etat ok';
       } else {
         // Envoi reussi mais sans le CV : a signaler, c'est ce qui etait demande.
-        etat.textContent = '✓ Envoyé à ' + r.mail.expediteur + ' — mais SANS le CV : fichier introuvable, vérifie « Ton CV » dans les Réglages.';
+        etat.textContent = '✓ Envoyé à ' + r.mail.expediteur + ', mais SANS le CV : fichier introuvable, vérifie « Ton CV » dans les Réglages.';
         etat.className = 'rel-etat ko';
       }
       document.getElementById('rel-item-' + i).classList.add('envoye');

@@ -271,7 +271,7 @@ const CSS = `
     padding: 9px 18px;
     transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
-  .search:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+  .search:focus-within { border-color: var(--accent); box-shadow: var(--halo); }
   .search i { color: var(--muted-2); font-size: 13px; }
   .search input {
     flex: 1; border: none; outline: none; background: transparent;
@@ -385,19 +385,21 @@ const CSS = `
     border: 1px solid var(--line); border-radius: var(--r-md); margin-bottom: 8px;
     background: var(--surface);
   }
-  .passage-quand { min-width: 128px; flex-shrink: 0; }
+  .passage-quand { width: 150px; flex-shrink: 0; }
   .passage-script { font-size: 13px; font-weight: 600; }
-  .passage-date { font-family: var(--mono); font-size: 11px; color: var(--muted-2); margin-top: 2px; }
-  .passage-chiffres { display: flex; gap: 20px; flex-wrap: wrap; flex: 1; }
-  .passage-c { text-align: center; min-width: 54px; }
+  .passage-date { font-size: 12px; color: var(--muted-2); margin-top: 2px; }
+  /* Une colonne par chiffre : les passages se comparent de haut en bas. */
+  .passage-chiffres { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; flex: 1; }
+  .passage-c.moy { grid-column: 6; }
+  .passage-c { text-align: right; }
   .passage-c b { display: block; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.1; }
-  .passage-c span { font-size: 10px; color: var(--muted-2); text-transform: uppercase; letter-spacing: 0.05em; }
+  .passage-c span { font-size: 12px; color: var(--muted-2); white-space: nowrap; }
   .passage-c.env b { color: var(--green-fg); }
   .passage-c.ana b { color: var(--ink); }
   .passage-c.seu b { color: var(--muted); }
   .passage-c.man b { color: var(--amber-fg); }
   .passage-c.ech b { color: var(--red-fg); }
-  .passage-duree { font-family: var(--mono); font-size: 11px; color: var(--muted-2); flex-shrink: 0; }
+  .passage-duree { width: 48px; text-align: right; font-size: 12px; color: var(--muted-2); flex-shrink: 0; }
   @media (max-width: 620px) { .passage { flex-wrap: wrap; } }
 
   /* ---- Modale de planification ---- */
@@ -431,8 +433,8 @@ const CSS = `
     border: 1px solid var(--line); border-radius: var(--r-md);
     padding: 14px 16px; margin-bottom: 10px; background: var(--surface);
   }
-  .assist-carte.bien { border-color: #BFE6C9; background: var(--green-soft); }
-  .assist-carte.souci { border-color: #F5C6C2; background: var(--red-soft); }
+  .assist-carte.bien { border-color: var(--green-line); background: var(--green-soft); }
+  .assist-carte.souci { border-color: var(--red-line); background: var(--red-soft); }
   .assist-carte-titre { font-size: 14px; font-weight: 600; margin: 0 0 4px; color: var(--ink); }
   .assist-carte p { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
 
@@ -504,7 +506,7 @@ const CSS = `
     font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
   }
-  .btn-assistant:hover { background: #D3D8F8; }
+  .btn-assistant:hover { background: var(--accent-line); }
   .btn-assistant:disabled { opacity: .55; cursor: not-allowed; }
 
   /* ── Guide de demarrage ─────────────────────────────────────────────────── */
@@ -514,8 +516,8 @@ const CSS = `
   .guide-banniere {
     display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
     margin: 0 0 26px; padding: 18px 22px;
-    border: 1px solid #C3CAF4; border-radius: var(--r-lg);
-    background: linear-gradient(115deg, #F1F7FF 0%, #FFFFFF 60%);
+    border: 1px solid var(--accent-line); border-radius: var(--r-lg);
+    background: var(--surface);
     box-shadow: var(--shadow-sm);
   }
   .guide-banniere[hidden] { display: none; }
@@ -528,7 +530,7 @@ const CSS = `
   .guide-b-sous { margin: 0; font-size: 13px; line-height: 1.55; color: var(--muted); }
   .guide-b-jauge {
     width: 100%; height: 5px; margin-top: 12px; border-radius: 3px;
-    background: #D3D8F8; overflow: hidden;
+    background: var(--piste); overflow: hidden;
   }
   .guide-b-jauge span {
     display: block; height: 100%; background: var(--accent);
@@ -548,7 +550,8 @@ const CSS = `
     display: flex; gap: 14px; padding: 15px 16px;
     border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   }
-  .guide-etape.faite { border-color: #BFE6C9; background: var(--green-soft); }
+  /* Ce qui est fait s'efface : l'oeil va a l'etape suivante. */
+  .guide-etape.faite { background: var(--surface-2); }
   .guide-etape.suivante { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .guide-n {
     display: grid; place-items: center; width: 26px; height: 26px; flex-shrink: 0;
@@ -569,11 +572,11 @@ const CSS = `
      lui-meme au lieu de laisser chercher dans quatre onglets de reglages. */
   .surbrillance { animation: surbrillance 2.4s var(--ease) 1; border-radius: var(--r-md); }
   @keyframes surbrillance {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(42,53,201,0); }
-    12%, 62% { box-shadow: 0 0 0 4px rgba(42,53,201,.30); }
+    0%, 100% { box-shadow: 0 0 0 0 rgba(0,113,227,0); }
+    12%, 62% { box-shadow: 0 0 0 4px rgba(0,113,227,.3); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .surbrillance { animation: none; box-shadow: 0 0 0 4px rgba(42,53,201,.30); }
+    .surbrillance { animation: none; box-shadow: 0 0 0 4px rgba(0,113,227,.3); }
     .guide-b-jauge span { transition: none; }
   }
 
@@ -614,7 +617,7 @@ const CSS = `
   }
   .planif-avert {
     display: flex; gap: 12px; align-items: flex-start;
-    background: var(--amber-soft); border: 1px solid #F5D9A8;
+    background: var(--amber-soft); border: 1px solid var(--amber-line);
     border-radius: var(--r-md); padding: 13px 15px; margin: 18px 0 20px;
   }
   .planif-avert-ico { color: var(--amber-fg); font-size: 15px; line-height: 1.4; flex-shrink: 0; }
@@ -632,7 +635,7 @@ const CSS = `
     padding: 12px 14px; border-radius: var(--r-md); font-family: var(--mono);
     font-size: 21px; font-weight: 600; width: 100%;
   }
-  .planif-heure-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+  .planif-heure-input:focus { outline: none; border-color: var(--accent); box-shadow: var(--halo); }
 
   /* Boutons plutôt qu'un menu déroulant : le natif ne se laisse pas styler */
   .planif-raccourcis { display: flex; gap: 7px; margin-bottom: 9px; }
@@ -706,10 +709,9 @@ const CSS = `
     padding: 10px 13px; border-radius: var(--r-sm);
     border: 1px solid transparent; color: var(--ink);
   }
-  /* Vert quand c'est en place, rouge quand il manque quelque chose :
-     le statut se lit sans avoir a examiner la pastille. */
-  .prereq-item.ok { background: var(--green-soft); border-color: rgba(0, 150, 90, 0.16); }
-  .prereq-item.ko { background: var(--red-soft); border-color: rgba(220, 60, 60, 0.2); }
+  /* Ce qui est en place reste neutre, avec sa coche verte : seul ce qui manque prend un fond. */
+  .prereq-item.ok { background: var(--surface-2); }
+  .prereq-item.ko { background: var(--red-soft); border-color: var(--red-line); }
   .prereq-item .dot {
     width: 22px; height: 22px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -800,7 +802,7 @@ const CSS = `
     padding: 10px 13px; border-radius: var(--r-md); font-family: var(--sans); font-size: 13.5px; width: 100%;
     font-weight: 400; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
   }
-  .config-panel input:focus, .config-panel textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+  .config-panel input:focus, .config-panel textarea:focus { outline: none; border-color: var(--accent); box-shadow: var(--halo); }
   .config-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px 16px; }
   @media (max-width: 680px) { .config-grid2 { grid-template-columns: 1fr; } }
 
@@ -816,7 +818,7 @@ const CSS = `
     .config-grid2 { grid-template-columns: 1fr; }
   }
   .config-section:focus-within { border-color: var(--line-strong); }
-  .config-section.info { border-color: #C3CAF4; background: var(--accent-soft); }
+  .config-section.info { border-color: var(--accent-line); background: var(--accent-soft); }
   /* Une seule ligne de titre : le nom, a quoi il sert, son etat. Autoriser le
      retour a la ligne renvoyait la pastille d'etat seule sous le titre. */
   .config-section-title {
@@ -1663,7 +1665,7 @@ async function chargerPassages() {
         '<div class="passage-c seu"><b>' + e.sousSeuil + '</b><span>sous seuil</span></div>' +
         '<div class="passage-c man"><b>' + e.manuelles + '</b><span>à la main</span></div>' +
         (e.echecs ? '<div class="passage-c ech"><b>' + e.echecs + '</b><span>échecs</span></div>' : '') +
-        (e.scoreMoyen !== null && e.scoreMoyen !== undefined ? '<div class="passage-c"><b>' + e.scoreMoyen + '</b><span>score moy.</span></div>' : '') +
+        (e.scoreMoyen !== null && e.scoreMoyen !== undefined ? '<div class="passage-c moy"><b>' + e.scoreMoyen + '</b><span>score moy.</span></div>' : '') +
       '</div>' +
       '<div class="passage-duree">' + (min ? min + ' min' : e.dureeSec + ' s') + '</div>' +
     '</div>';
@@ -2211,7 +2213,7 @@ function majPuces(panneau) {
         : etat.classList.contains('ok') ? 'ok' : '';
       dot.className = 'pf-dot' + (classe ? ' ' + classe : '');
       dot.title = classe === 'todo' ? 'Il manque un réglage'
-        : classe === 'ok' ? 'Complet' : 'Facultatif — rien à saisir';
+        : classe === 'ok' ? 'Complet' : 'Facultatif, rien à saisir';
     });
   });
 }
@@ -2997,7 +2999,7 @@ function assistProgression() {
   var toutes = assistToutesQuestions();
   var remplies = toutes.filter(function (q) { return (assist.reponses[q.id] || '').trim(); }).length;
   assistEtat(remplies + ' réponse' + (remplies > 1 ? 's' : '') + ' sur ' + toutes.length +
-    ' — plus tu détailles, plus les scores te ressemblent.', '');
+    ' : plus tu détailles, plus les scores te ressemblent.', '');
 }
 
 // Bloquer une fois, pas deux : les questions marquees « nécessaire » font
@@ -3122,7 +3124,7 @@ const GUIDE_TEXTES = {
     aller: function () { return guideAller('profil', '#cv-dropzone'); },
   },
   regles: {
-    pourquoi: "Le barème sur 100 points qui décide de tout : ce qui te vaut des points, ce qui t'en retire, ce qui écarte une offre d'emblée. L'assistant lit ton CV, puis pose les questions qu'un CV ne tranche pas — rémunération plancher, trajet maximum, intitulés refusés, lignes rouges. C'est l'étape la plus longue et celle qui change le plus les résultats.",
+    pourquoi: "Le barème sur 100 points qui décide de tout : ce qui te vaut des points, ce qui t'en retire, ce qui écarte une offre d'emblée. L'assistant lit ton CV, puis pose les questions qu'un CV ne tranche pas : rémunération plancher, trajet maximum, intitulés refusés, lignes rouges. C'est l'étape la plus longue et celle qui change le plus les résultats.",
     bouton: "Ouvrir l'assistant",
     aller: function () { return guideAller('profil', '#regles-textarea', '#btn-assistant-regles'); },
   },
@@ -3132,7 +3134,7 @@ const GUIDE_TEXTES = {
     aller: function () { return guideAller('comptes', 'input[name="linkedin.email"]'); },
   },
   plateformes: {
-    pourquoi: "Fais ta recherche sur le site comme tu le ferais à la main, avec tes filtres, puis colle l'adresse de la page de résultats : le robot parcourt exactement cette liste. Le seuil décide à partir de quelle note il postule — 70 est un bon point de départ.",
+    pourquoi: "Fais ta recherche sur le site comme tu le ferais à la main, avec tes filtres, puis colle l'adresse de la page de résultats : le robot parcourt exactement cette liste. Le seuil décide à partir de quelle note il postule : 70 est un bon point de départ.",
     bouton: 'Régler une plateforme',
     aller: function () { return guideAller('plateformes', 'input[name="freework.jobsUrl"]'); },
   },
@@ -3508,7 +3510,7 @@ npx playwright install chromium</pre>
   <div class="modal assist" role="dialog" aria-modal="true" aria-labelledby="assist-titre">
     <button class="modal-close" data-close>${ICON_CLOSE}</button>
     <h2 id="assist-titre">Générer mes règles</h2>
-    <p class="modal-intro">L'IA lit ton CV, puis le questionnaire reprend ce qu'un CV ne dit jamais : ce que tu refuses, ce que tu vises, ce qui doit peser le plus. Compte une dizaine de minutes — c'est ce temps-là qui décide de la qualité de tous les scores à venir.</p>
+    <p class="modal-intro">L'IA lit ton CV, puis le questionnaire reprend ce qu'un CV ne dit jamais : ce que tu refuses, ce que tu vises, ce qui doit peser le plus. Compte une dizaine de minutes : c'est ce temps-là qui décide de la qualité de tous les scores à venir.</p>
 
     <ol class="assist-fil" id="assist-fil">
       <li data-etape="1"><span class="assist-fil-n">1</span> Lecture du CV</li>
@@ -3632,7 +3634,7 @@ npx playwright install chromium</pre>
               <button type="button" class="btn-assistant" id="btn-assistant-regles"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Générer mes règles avec l'IA</button>
               <button type="button" class="btn-enregistrer" id="btn-save-regles"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Enregistrer mes règles</button>
             </div>
-            <p class="config-hint">L'assistant lit d'abord ton CV — il faut donc l'avoir déposé juste au-dessus — puis déroule un questionnaire en sept étapes : rémunération, trajet, télétravail, intitulés visés et refusés, lignes rouges, et ce qui doit peser le plus dans la note. Il y ajoute les questions que ton parcours appelle en propre. Le fichier produit est relisible et modifiable avant enregistrement. Le bouton « Copier le prompt » reste disponible si tu préfères passer par une IA externe.</p>
+            <p class="config-hint">L'assistant lit d'abord ton CV (il faut donc l'avoir déposé juste au-dessus), puis déroule un questionnaire en sept étapes : rémunération, trajet, télétravail, intitulés visés et refusés, lignes rouges, et ce qui doit peser le plus dans la note. Il y ajoute les questions que ton parcours appelle en propre. Le fichier produit est relisible et modifiable avant enregistrement. Le bouton « Copier le prompt » reste disponible si tu préfères passer par une IA externe.</p>
           </div>
 
           <div class="config-section" data-optionnel data-pf data-chip="Sorties" style="--hue:#9AA6B2;--hue-fort:#4A5561">

@@ -80,11 +80,11 @@ offres.forEach((o) => {
 });
 
 const bandes = [
-  { label: '95-100', min: 95, max: 100, couleur: '#1F9D57', libelle: 'Yeux fermés' },
-  { label: '90-94', min: 90, max: 94, couleur: '#6D77E8', libelle: 'Très forte chance' },
-  { label: '85-89', min: 85, max: 89, couleur: '#0071E3', libelle: 'Pertinente' },
-  { label: '80-84', min: 80, max: 84, couleur: '#E8A800', libelle: 'Ça se tente' },
-  { label: '< 80', min: 0, max: 79, couleur: '#D8321F', libelle: 'Déconseillé' },
+  { label: '95-100', min: 95, max: 100, couleur: '#1E7A34', libelle: 'Yeux fermés' },
+  { label: '90-94', min: 90, max: 94, couleur: '#28A95B', libelle: 'Très forte chance' },
+  { label: '85-89', min: 85, max: 89, couleur: '#7CCB98', libelle: 'Pertinente' },
+  { label: '80-84', min: 80, max: 84, couleur: '#E08A00', libelle: 'Ça se tente' },
+  { label: '< 80', min: 0, max: 79, couleur: '#C9D0DE', libelle: 'Déconseillé' },
 ];
 bandes.forEach((b) => { b.count = avecScore.filter((o) => o.score >= b.min && o.score <= b.max).length; });
 
@@ -303,16 +303,17 @@ const CSS = `
     --stamp: #0071E3;
     --stamp-dark: #0062C4;
     --navy: #1D1D1F;
-    --green: #146238;
-    --amber: #7E4B00;
-    --red: #AE2415;
+    --green: #1E7A34; --green-soft: #E8F8EE;
+    --amber: #8A5400; --amber-soft: #FFF4E3;
+    --red: #C4291D; --red-soft: #FFECEB;
+    --accent-soft: #EAF3FF; --soft: #F4F6FA; --piste: #E3E9F4; --halo: 0 0 0 4px rgba(0,113,227,.14);
     --display: 'Archivo', 'Segoe UI', system-ui, sans-serif;
     --body: 'Inter', 'Archivo', 'Segoe UI', system-ui, sans-serif;
     --mono: 'Inter', 'Archivo', 'Segoe UI', sans-serif;
     --r-lg: 16px; --r-md: 12px; --r-sm: 8px; --r-pill: 980px;
-    --shadow-sm: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
-    --shadow-md: 0 2px 6px rgba(0,0,0,.05), 0 12px 32px rgba(0,0,0,.08);
-    --shadow-lg: 0 4px 12px rgba(0,0,0,.06), 0 24px 64px rgba(0,0,0,.12);
+    --shadow-sm: 0 1px 2px rgba(20,30,60,.04), 0 2px 8px rgba(20,30,60,.04);
+    --shadow-md: 0 2px 6px rgba(20,30,60,.05), 0 12px 32px rgba(20,30,60,.08);
+    --shadow-lg: 0 4px 12px rgba(20,30,60,.08), 0 24px 64px rgba(20,30,60,.18);
     --ease: cubic-bezier(.25,.1,.25,1);
   }
   /* Les barres tirent leur taille de leur style inline, sans animation
@@ -329,10 +330,10 @@ const CSS = `
     -webkit-font-smoothing: antialiased;
   }
   :where(a, button, input, select, [tabindex]):focus-visible {
-    outline: 2px solid var(--stamp); outline-offset: 2px;
+    outline: 3px solid var(--stamp); outline-offset: 2px; border-radius: 6px;
   }
 
-  body::before { content: ''; display: block; height: 5px; background: repeating-linear-gradient(-45deg, #0071E3 0 14px, #fff 14px 28px, #D8321F 28px 42px, #fff 42px 56px); }
+  body::before { content: ''; display: block; height: 5px; background: repeating-linear-gradient(-45deg, #0071E3 0 14px, #fff 14px 28px, #E0342B 28px 42px, #fff 42px 56px); }
   .masthead-title { font-stretch: 112%; font-weight: 750 !important; }
 
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 40px); }
@@ -348,7 +349,7 @@ const CSS = `
   /* Le badge etait un tampon rouge incline. Devenu une pastille sobre. */
   .stamp-badge {
     display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0;
-    background: #EAF3FF; color: var(--stamp-dark);
+    background: var(--accent-soft); color: var(--stamp-dark);
     border: 1px solid rgba(0,113,227,.16); border-radius: var(--r-pill);
     padding: 9px 18px; font-weight: 600; font-size: 13px;
   }
@@ -358,18 +359,18 @@ const CSS = `
     font-size: 13px; color: var(--ink-faint);
   }
 
-  section { padding: 40px 0; border-top: 1px solid var(--line); }
+  section { padding: 34px 0 38px; border-top: 1px solid var(--line); }
   section:first-of-type { border-top: none; }
   .section-label {
-    font-size: 12.5px; font-weight: 600; color: var(--stamp-dark); margin-bottom: 6px;
+    font-size: 20px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.25; color: var(--ink); margin: 0 0 18px;
   }
   .section-title {
-    font-family: var(--display); font-weight: 600; font-size: 26px;
-    margin: 0 0 24px; letter-spacing: -0.02em;
+    font-weight: 600; font-size: 15px;
+    margin: 0 0 16px; letter-spacing: -0.01em;
   }
 
   /* Cadrans */
-  .dials { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .dials { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
   .dial-card {
     display: flex; flex-direction: column; align-items: center; gap: 10px; width: 190px;
     background: var(--paper-raised); border: 1px solid var(--line); border-radius: var(--r-lg);
@@ -383,14 +384,16 @@ const CSS = `
     gap: 12px; flex: 1; min-width: 280px;
   }
   .stat-cell {
-    padding: 20px 22px; background: var(--paper-raised);
+    display: flex; flex-direction: column; justify-content: center; padding: 20px 22px; background: var(--paper-raised);
     border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-sm);
   }
   .stat-cell .num { font-family: var(--display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: -0.02em; }
   .stat-cell .lbl { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; }
   .stat-cell.stamp .num { color: var(--stamp-dark); }
-  .stat-cell.navy .num { color: var(--navy); }
-  .stat-cell.green .num { color: var(--green); }
+  /* Un seul chiffre mene : ce qui est parti. */
+  .stat-cell.stamp { background: var(--accent-soft); border-color: transparent; }
+  .stat-cell.stamp .num { font-size: 44px; }
+  .stat-cell.stamp .lbl { color: var(--stamp-dark); }
 
   /* Fiches en bandeau */
   .filmstrip { display: flex; gap: 14px; overflow-x: auto; padding: 4px 4px 16px; scroll-snap-type: x proximity; }
@@ -412,7 +415,7 @@ const CSS = `
 
   /* Graphiques */
   #erreurs-rapport {
-    border: 1px solid rgba(196,41,29,.28); background: #FFECEB;
+    border: 1px solid #F5C2BE; background: var(--red-soft);
     border-radius: var(--r-md); padding: 16px 20px; margin-bottom: 28px;
   }
   #erreurs-rapport .err-ligne { font-size: 13px; color: var(--red); margin: 3px 0; }
@@ -430,7 +433,7 @@ const CSS = `
 
   .mois-ligne { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
   .mois-lab { font-size: 12.5px; width: 66px; flex-shrink: 0; color: var(--ink-soft); }
-  .mois-piste { display: block; flex: 1; height: 22px; background: #E3E7F4; border-radius: var(--r-sm); overflow: hidden; }
+  .mois-piste { display: block; flex: 1; height: 10px; background: var(--piste); border-radius: var(--r-sm); overflow: hidden; }
   /* La largeur est posee une fois au rendu, l'animation passe par transform :
      animer width relance le calcul de mise en page a chaque image. */
   /* Ces barres sont des <span> : sans display block, leur largeur est ignoree. */
@@ -440,27 +443,28 @@ const CSS = `
 
   .ecart-ligne { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
   .ecart-mot { font-size: 13px; font-weight: 500; width: 132px; flex-shrink: 0; }
-  .ecart-piste { display: block; flex: 1; height: 16px; background: #E3E7F4; border-radius: var(--r-sm); overflow: hidden; }
-  .ecart-barre { display: block; height: 100%; background: var(--amber); border-radius: var(--r-sm); }
+  .ecart-piste { display: block; flex: 1; height: 10px; background: var(--piste); border-radius: var(--r-sm); overflow: hidden; }
+  .ecart-barre { display: block; height: 100%; background: #E08A00; border-radius: var(--r-sm); }
   .ecart-val { font-family: var(--mono); font-size: 11.5px; color: var(--ink-faint); width: 62px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
-  .charts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
-  @media (max-width: 820px) { .charts-grid { grid-template-columns: 1fr; } }
-  .charts-grid > div { min-width: 0; }
+  .charts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; }
+  .charts-grid .large { grid-column: 1 / -1; }
+  @media (max-width: 820px) { .charts-grid { grid-template-columns: minmax(0, 1fr); } }
   .bar-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; font-size: 12.5px; }
   .bar-label { width: 72px; color: var(--ink-soft); flex-shrink: 0; }
-  .bar-track { flex: 1; height: 16px; background: #E3E7F4; border-radius: var(--r-sm); overflow: hidden; }
+  .bar-track { flex: 1; height: 10px; background: var(--piste); border-radius: var(--r-sm); overflow: hidden; }
   .bar-fill { height: 100%; border-radius: var(--r-sm); }
   .bar-count { font-family: var(--mono); font-weight: 600; width: 32px; text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }
 
-  .timeline-chart { display: flex; align-items: flex-end; gap: min(3px, .3%); height: 140px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
-  .timeline-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 6px; }
-  .timeline-bar { width: 100%; max-width: 18px; background: var(--navy); border-radius: 4px 4px 0 0; }
-  .timeline-lbl { font-size: 10px; color: var(--ink-faint); height: 15px; white-space: nowrap; }
+  .timeline-chart { display: flex; align-items: flex-end; gap: clamp(1px, 0.3vw, 4px); height: 150px; margin-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .timeline-col { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; height: 100%; }
+  .timeline-bar { width: 100%; max-width: 28px; min-height: 2px; background: var(--stamp); border-radius: 3px 3px 0 0; }
+  .timeline-lbl { position: absolute; top: calc(100% + 6px); left: 0; font-size: 12px; line-height: 1; color: var(--ink-faint); white-space: nowrap; }
+  .timeline-col:hover .timeline-bar { background: var(--stamp-dark); }
 
   .employeur-row { display: flex; align-items: center; gap: 12px; margin-bottom: 11px; font-size: 12.5px; }
-  .employeur-name { width: 158px; flex-shrink: 0; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .employeur-track { flex: 1; height: 12px; background: #E3E7F4; border-radius: var(--r-sm); overflow: hidden; }
+  .employeur-name { width: 190px; flex-shrink: 0; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .employeur-track { flex: 1; height: 10px; background: var(--piste); border-radius: var(--r-sm); overflow: hidden; }
   .employeur-fill { height: 100%; background: var(--stamp); border-radius: var(--r-sm); }
   .employeur-count { font-family: var(--mono); font-weight: 600; width: 26px; text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -476,19 +480,19 @@ const CSS = `
     border-radius: var(--r-md); padding: 10px 14px;
     transition: border-color var(--ease) .18s, box-shadow var(--ease) .18s;
   }
-  .search-field:focus-within { border-color: var(--stamp); box-shadow: 0 0 0 4px rgba(0,113,227,.12); }
+  .search-field:focus-within { border-color: var(--stamp); box-shadow: var(--halo); }
   .search-field svg { color: var(--ink-faint); flex-shrink: 0; }
   .search-field input { flex: 1; border: none; background: none; font-family: var(--body); font-size: 14.5px; color: var(--ink); outline: none; }
 
   .tab-filter { display: flex; gap: 6px; flex-wrap: wrap; }
   .tab-filter button {
-    background: #F4F6FC; border: 1px solid transparent; border-radius: var(--r-pill);
+    background: var(--soft); border: 1px solid transparent; border-radius: var(--r-pill);
     font-family: var(--body); font-size: 13px; font-weight: 500; color: var(--ink-soft);
     padding: 8px 15px; cursor: pointer;
     transition: background var(--ease) .18s, color var(--ease) .18s;
   }
-  .tab-filter button.active { background: #EAF3FF; color: var(--stamp-dark); font-weight: 600; }
-  .tab-filter button:hover:not(.active) { background: #E3E7F4; color: var(--ink); }
+  .tab-filter button.active { background: var(--accent-soft); color: var(--stamp-dark); font-weight: 600; }
+  .tab-filter button:hover:not(.active) { background: var(--piste); color: var(--ink); }
 
   .range-field { display: flex; flex-direction: column; gap: 7px; min-width: 210px; }
   .range-field label { font-size: 12.5px; color: var(--ink-soft); }
@@ -501,7 +505,7 @@ const CSS = `
     font-family: var(--body); font-size: 13px; border: 1px solid var(--line-strong);
     background: var(--paper-raised); padding: 8px 10px; border-radius: var(--r-sm); color: var(--ink);
   }
-  .date-field-inputs input:focus { outline: none; border-color: var(--stamp); box-shadow: 0 0 0 4px rgba(0,113,227,.12); }
+  .date-field-inputs input:focus { outline: none; border-color: var(--stamp); box-shadow: var(--halo); }
   .filter-count-tag { font-size: 13px; color: var(--ink-soft); margin-left: auto; }
   .filter-count-tag strong { color: var(--ink); font-weight: 600; }
 
@@ -513,30 +517,30 @@ const CSS = `
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   thead th {
     text-align: left; font-size: 12px; font-weight: 600; color: var(--ink-soft);
-    padding: 14px 16px; background: #F4F6FC; border-bottom: 1px solid var(--line);
+    padding: 14px 16px; background: var(--soft); border-bottom: 1px solid var(--line);
     cursor: pointer; white-space: nowrap; transition: color var(--ease) .18s;
   }
   thead th:hover { color: var(--stamp-dark); }
   tbody tr { border-bottom: 1px solid var(--line); cursor: pointer; transition: background var(--ease) .15s; }
   tbody tr:last-child { border-bottom: none; }
-  tbody tr:hover { background: #F5F9FF; }
+  tbody tr:hover { background: var(--accent-soft); }
   tbody td { padding: 13px 16px; vertical-align: middle; }
   .cell-nom { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .cell-lieu { color: var(--ink-soft); max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag-source {
-    font-size: 11.5px; padding: 3px 10px; background: #F4F6FC;
+    display: inline-block; white-space: nowrap; font-size: 12px; padding: 3px 10px; background: var(--soft);
     border-radius: var(--r-pill); color: var(--ink-soft);
   }
   .score-cell { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
-  .pill { font-size: 11.5px; font-weight: 500; padding: 3px 10px; border-radius: var(--r-pill); display: inline-block; }
-  .pill.envoyee { background: #EAF9EF; color: var(--green); }
-  .pill.non-compatible { background: #F4F6FC; color: var(--ink-soft); }
-  .pill.echec { background: #FFECEB; color: var(--red); }
-  .pill.plafond { background: #FFF4E3; color: var(--amber); }
+  .pill { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: var(--r-pill); display: inline-block; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: middle; }
+  .pill.envoyee { background: var(--green-soft); color: var(--green); }
+  .pill.non-compatible { background: var(--soft); color: var(--ink-soft); }
+  .pill.echec { background: var(--red-soft); color: var(--red); }
+  .pill.plafond { background: var(--amber-soft); color: var(--amber); }
 
   .table-plus {
     display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
-    padding: 16px; border-top: 1px solid var(--line); background: #F4F6FC;
+    padding: 16px; border-top: 1px solid var(--line); background: var(--soft);
   }
   .table-plus button {
     background: var(--stamp); color: #fff; border: none; border-radius: var(--r-pill);
@@ -549,7 +553,7 @@ const CSS = `
   footer { text-align: center; padding: 44px 0 64px; font-size: 12.5px; color: var(--ink-faint); }
 
   /* Modale */
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; align-items: flex-start; justify-content: center; padding: 6vh 20px; z-index: 100; overflow-y: auto; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(18,24,40,.42); display: none; align-items: flex-start; justify-content: center; padding: 6vh 20px; z-index: 100; overflow-y: auto; }
   .modal-overlay.open { display: flex; }
   .modal {
     background: var(--paper-raised); border: 1px solid var(--line); border-radius: 20px;
@@ -558,20 +562,20 @@ const CSS = `
   }
   @keyframes pageIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: scale(1); } }
   .modal-close {
-    position: absolute; top: 18px; right: 18px; background: #F4F6FC; border: none; border-radius: 50%;
-    width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+    position: absolute; top: 18px; right: 18px; background: var(--soft); border: none; border-radius: 50%;
+    width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
     cursor: pointer; color: var(--ink-soft); transition: background var(--ease) .18s;
   }
-  .modal-close:hover { background: #E3E7F4; color: var(--ink); }
+  .modal-close:hover { background: var(--piste); color: var(--ink); }
   .modal h3 { font-family: var(--display); font-weight: 600; font-size: 22px; margin: 0 0 4px; padding-right: 34px; letter-spacing: -0.02em; }
-  .modal-employeur { color: var(--stamp-dark); font-size: 13.5px; font-weight: 500; margin-bottom: 18px; }
+  .modal-employeur { color: var(--ink-soft); font-size: 13.5px; font-weight: 500; margin-bottom: 18px; }
   .modal-meta {
     display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-soft);
     margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--line);
   }
   .modal-meta span { display: flex; align-items: center; gap: 5px; }
   .modal-section { margin-bottom: 20px; }
-  .modal-section h4 { font-size: 12.5px; font-weight: 600; color: var(--stamp-dark); margin: 0 0 8px; }
+  .modal-section h4 { font-size: 13px; font-weight: 600; color: var(--ink); margin: 0 0 8px; }
   .modal-section p { margin: 0; white-space: pre-line; font-size: 14px; line-height: 1.6; }
   .modal-link { color: var(--stamp-dark); text-decoration: none; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
   .modal-link:hover { text-decoration: underline; }
@@ -579,7 +583,7 @@ const CSS = `
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 5px; }
-  ::-webkit-scrollbar-thumb:hover { background: #B8B8BF; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--ink-faint); }
 `;
 
 // ============================================================
@@ -587,18 +591,15 @@ const CSS = `
 // ============================================================
 const JS = `
 function scoreCouleur(score) {
-  if (score === null || isNaN(score)) return '#8B8778';
-  if (score >= 95) return '#1F7A4D';
-  if (score >= 90) return '#0071E3';
-  if (score >= 85) return '#0071E3';
-  if (score >= 80) return '#A8631A';
-  return '#B32020';
+  if (score === null || isNaN(score)) return 'var(--ink-faint)';
+  // Memes seuils que le cachet de « Mes candidatures ».
+  if (score >= 85) return 'var(--green)';
+  if (score >= 70) return 'var(--amber)';
+  return 'var(--ink-soft)';
 }
-function statutClasse(candidature) {
-  if (/^(oui|envoy)/i.test(candidature || '') || /e-mail envoy/i.test(candidature || '')) return 'envoyee';
-  if (candidature === 'Échec') return 'echec';
-  if (candidature === 'Plafond quotidien atteint') return 'plafond';
-  return 'non-compatible';
+// La couleur suit le meme classement que le filtre de statut.
+function statutClasse(statut) {
+  return { 'Envoyée': 'envoyee', 'À la main': 'plafond', 'Échec': 'echec' }[statut] || 'non-compatible';
 }
 
 // --- Cadrans : demi-cercle rempli, valeur au centre ---
@@ -610,7 +611,7 @@ function dessinerCadran(id, valeur, suffixe) {
   // avec la valeur au centre se lit d'un coup d'oeil et vieillit mieux.
   el.innerHTML = \`
     <svg width="180" height="100" viewBox="0 0 180 100" role="img" aria-label="\${valeur}\${suffixe}">
-      <path d="M \${cx - r} \${cy} A \${r} \${r} 0 0 1 \${cx + r} \${cy}" fill="none" stroke="#E3E7F4" stroke-width="12" stroke-linecap="round"/>
+      <path d="M \${cx - r} \${cy} A \${r} \${r} 0 0 1 \${cx + r} \${cy}" fill="none" stroke="#E3E9F4" stroke-width="12" stroke-linecap="round"/>
       <path id="\${id}-arc" d="M \${cx - r} \${cy} A \${r} \${r} 0 0 1 \${cx + r} \${cy}" fill="none" stroke="#0071E3" stroke-width="12" stroke-linecap="round"
         stroke-dasharray="\${Math.PI * r}" stroke-dashoffset="\${Math.PI * r}"/>
       <text x="\${cx}" y="\${cy - 6}" text-anchor="middle"
@@ -648,7 +649,7 @@ function renderBandes() {
   const max = Math.max.apply(null, STATS.bandes.map((b) => b.count)) || 1;
   el.innerHTML = STATS.bandes.map((b) => \`
     <div class="bar-row">
-      <span class="bar-label">\${b.label}</span>
+      <span class="bar-label" title="\${b.libelle || ''}">\${b.label}</span>
       <div class="bar-track"><div class="bar-fill" style="width:\${b.count / max * 100}%;background:\${b.couleur}"></div></div>
       <span class="bar-count">\${b.count}</span>
     </div>
@@ -659,11 +660,12 @@ function renderTimeline() {
   const el = document.getElementById('chart-timeline');
   if (!STATS.timeline.length) { el.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Pas assez de données.</p>'; return; }
   const max = Math.max.apply(null, STATS.timeline.map((t) => t.count)) || 1;
-  const pas = Math.ceil(STATS.timeline.length / 7);   // au plus 7 dates lisibles
+  // Huit dates au plus sous l'axe : au-dela elles se chevauchaient et elargissaient la page.
+  const pas = Math.ceil(STATS.timeline.length / 8);
   el.innerHTML = STATS.timeline.map((t, i) => \`
     <div class="timeline-col">
       <div class="timeline-bar" style="height:\${t.count / max * 100}%" title="\${t.label} : \${t.count}"></div>
-      <span class="timeline-lbl">\${i % pas ? '' : t.label}</span>
+      \${i % pas ? '' : '<span class="timeline-lbl">' + t.label + '</span>'}
     </div>
   \`).join('');
 }
@@ -787,7 +789,7 @@ function renderMarche() {
         '<span class="mois-val">' + (x.median ? x.median + '€' : '-') + '</span>' +
         '<span class="mois-vol">' + x.volume + ' off.</span>' +
       '</div>').join('');
-  } else elMois.innerHTML = '<p style="color:#888;font-size:13px;">Pas assez d’offres chiffrées pour tracer une évolution.</p>';
+  } else elMois.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Pas assez d’offres chiffrées pour tracer une évolution.</p>';
 
   // TJM par tranche de score
   const elScore = document.getElementById('chart-tjm-score');
@@ -801,7 +803,7 @@ function renderMarche() {
         '<span class="mois-val">' + (x.median ? x.median + '€' : '-') + '</span>' +
         '<span class="mois-vol">' + x.volume + ' off.</span>' +
       '</div>').join('');
-  } else elScore.innerHTML = '<p style="color:#888;font-size:13px;">Aucune offre chiffrée à croiser avec les scores.</p>';
+  } else elScore.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Aucune offre chiffrée à croiser avec les scores.</p>';
 
   // Écarts de compétences
   const elEc = document.getElementById('chart-ecarts');
@@ -813,7 +815,7 @@ function renderMarche() {
         '<span class="ecart-piste"><span class="ecart-barre" style="width:' + Math.round((e.ecart / max) * 100) + '%"></span></span>' +
         '<span class="ecart-val">' + e.occurrences + ' offres</span>' +
       '</div>').join('');
-  } else elEc.innerHTML = '<p style="color:#888;font-size:13px;">Pas encore assez d’offres pour dégager un écart net.</p>';
+  } else elEc.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Pas encore assez d’offres pour dégager un écart net.</p>';
 
   // Lieux
   const elLieux = document.getElementById('chart-lieux');
@@ -822,10 +824,10 @@ function renderMarche() {
     elLieux.innerHTML = m.topLieux.map((l) =>
       '<div class="ecart-ligne">' +
         '<span class="ecart-mot">' + ech(l.lieu) + '</span>' +
-        '<span class="ecart-piste"><span class="ecart-barre" style="background:var(--ink);width:' + Math.round((l.count / max) * 100) + '%"></span></span>' +
+        '<span class="ecart-piste"><span class="ecart-barre" style="background:var(--stamp);width:' + Math.round((l.count / max) * 100) + '%"></span></span>' +
         '<span class="ecart-val">' + l.count + '</span>' +
       '</div>').join('');
-  } else elLieux.innerHTML = '<p style="color:#888;font-size:13px;">Aucun lieu renseigné.</p>';
+  } else elLieux.innerHTML = '<p style="color:var(--ink-faint);font-size:13px;">Aucun lieu renseigné.</p>';
 
   requestAnimationFrame(() => {
   });
@@ -845,14 +847,14 @@ function renderTable() {
   tbody.innerHTML = visibles.map((o) => {
     const scoreVal = o.score === null ? '-' : o.score + '%';
     const coul = scoreCouleur(o.score);
-    const cls = statutClasse(o.candidature);
+    const cls = statutClasse(o.statut);
     return \`<tr data-idx="\${OFFRES.indexOf(o)}">
       <td><span class="tag-source">\${ech(o.Source || '-')}</span></td>
       <td class="cell-nom" title="\${ech(o.nom)}">\${ech(o.nom || '-')}</td>
       <td>\${ech((o.Employeur && o.Employeur !== 'Null') ? o.Employeur : '-')}</td>
       <td class="cell-lieu" title="\${ech(o.lieu)}">\${ech(o.lieu || '-')}</td>
       <td class="score-cell" style="color:\${coul}">\${scoreVal}</td>
-      <td><span class="pill \${cls}">\${ech(o.candidature || '-')}</span></td>
+      <td><span class="pill \${cls}" title="\${ech(o.candidature)}">\${ech(o.candidature || '-')}</span></td>
     </tr>\`;
   }).join('');
   tbody.querySelectorAll('tr').forEach((tr) => {
@@ -982,78 +984,75 @@ function buildHtml(dataJson, statsJson, dateGeneration) {
     <div class="masthead-meta">
       <span>Généré le ${dateGeneration}</span>
       <span>Réf. APOST-${new Date().getFullYear()}</span>
-      <span style="color:#16a34a;font-weight:700">Moteur v2.1</span>
+      <span>Moteur v2.1</span>
     </div>
   </div>
 
   <div id="erreurs-rapport" style="display:none"></div>
 
   <section>
-    <div class="section-label">01 : Indicateurs clés</div>
+    <h2 class="section-label">Indicateurs clés</h2>
     <div class="dials">
       <div class="dial-card"><div id="dial-score"></div><div class="dial-label">Score moyen</div></div>
       <div class="dial-card"><div id="dial-conversion"></div><div class="dial-label">Taux de conversion</div></div>
       <div class="stat-strip">
-        <div class="stat-cell stamp"><div class="num">${offres.length}</div><div class="lbl">Offres analysées</div></div>
-        <div class="stat-cell navy"><div class="num">${eligibles75}</div><div class="lbl">Éligibles ≥75%</div></div>
-        <div class="stat-cell green"><div class="num">${candidaturesEnvoyees}</div><div class="lbl">Candidatures envoyées</div></div>
+        <div class="stat-cell"><div class="num">${offres.length}</div><div class="lbl">Offres analysées</div></div>
+        <div class="stat-cell"><div class="num">${eligibles75}</div><div class="lbl">Éligibles ≥75%</div></div>
+        <div class="stat-cell stamp"><div class="num">${candidaturesEnvoyees}</div><div class="lbl">Candidatures envoyées</div></div>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="section-label">02 : Meilleures pistes</div>
+    <h2 class="section-label">Meilleures pistes</h2>
     <div class="filmstrip" id="filmstrip"></div>
   </section>
 
   <section>
-    <div class="section-label">03 : Analyse</div>
+    <h2 class="section-label">Analyse</h2>
     <div class="charts-grid">
-      <div><h3 class="section-title" style="font-size:16px;">Répartition par score</h3><div id="chart-bandes"></div></div>
-      <div><h3 class="section-title" style="font-size:16px;">Activité par jour</h3><div class="timeline-chart" id="chart-timeline"></div></div>
-      <div><h3 class="section-title" style="font-size:16px;">Répartition par source</h3><div id="chart-source"></div></div>
-      <div><h3 class="section-title" style="font-size:16px;">Distribution des TJM</h3><div id="chart-tjm"></div></div>
-    </div>
-    <div style="margin-top:28px;">
-      <h3 class="section-title" style="font-size:16px;">Top employeurs ciblés</h3>
-      <div id="chart-employeurs"></div>
+      <div><h3 class="section-title">Répartition par score</h3><div id="chart-bandes"></div></div>
+      <div><h3 class="section-title">Répartition par source</h3><div id="chart-source"></div></div>
+      <div class="large"><h3 class="section-title">Activité par jour</h3><div class="timeline-chart" id="chart-timeline"></div></div>
+      <div><h3 class="section-title">Distribution des TJM</h3><div id="chart-tjm"></div></div>
+      <div><h3 class="section-title">Top employeurs ciblés</h3><div id="chart-employeurs"></div></div>
     </div>
   </section>
 
   <section>
-    <div class="section-label">04 : Mon marché</div>
-    <p style="color:#555;font-size:14px;margin:-8px 0 22px;max-width:620px;">
+    <h2 class="section-label">Mon marché</h2>
+    <p style="color:var(--ink-soft);font-size:14px;margin:-10px 0 20px;max-width:72ch;">
       Ce que ces ${offres.length} offres disent du marché réel pour ton profil : ce qu'il paie,
       où il se trouve, et ce qui te manque pour viser plus haut.
     </p>
     <div class="marche-cles" id="marche-cles"></div>
     <div class="charts-grid" style="margin-top:28px;">
       <div>
-        <h3 class="section-title" style="font-size:16px;">TJM médian, mois par mois</h3>
+        <h3 class="section-title">TJM médian, mois par mois</h3>
         <div id="chart-tjm-mois"></div>
       </div>
       <div>
-        <h3 class="section-title" style="font-size:16px;">Le TJM suit-il ton score ?</h3>
+        <h3 class="section-title">Le TJM suit-il ton score ?</h3>
         <div id="chart-tjm-score"></div>
       </div>
     </div>
     <div class="charts-grid" style="margin-top:28px;">
       <div>
-        <h3 class="section-title" style="font-size:16px;">Ce qui te manque</h3>
-        <p style="color:#666;font-size:13px;margin:-6px 0 12px;">
+        <h3 class="section-title">Ce qui te manque</h3>
+        <p style="color:var(--ink-soft);font-size:13px;margin:-6px 0 12px;">
           Termes fréquents dans les offres où tu scores mal, et rares dans celles où tu scores bien.
         </p>
         <div id="chart-ecarts"></div>
       </div>
       <div>
-        <h3 class="section-title" style="font-size:16px;">Où sont les offres</h3>
+        <h3 class="section-title">Où sont les offres</h3>
         <div id="chart-lieux"></div>
       </div>
     </div>
   </section>
 
   <section>
-    <div class="section-label">05 : Registre complet</div>
+    <h2 class="section-label">Registre complet</h2>
     <div class="filters-bar" style="margin-bottom:20px;">
       <div class="search-field">${ICON_SEARCH}<input id="f-recherche" type="text" placeholder="Rechercher un titre, un employeur, un lieu..."></div>
       <div class="tab-filter" id="tab-source"><button class="active" data-value="">Toutes sources</button></div>

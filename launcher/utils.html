@@ -260,7 +260,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .panel-title { font-family: var(--display); font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
 .panel-desc { font-size: 13px; color: var(--muted); margin-top: 3px; }
 .panel-close { background: var(--bg3); border: 1px solid var(--border); color: var(--muted); border-radius: 50%; width: 36px; height: 36px; cursor: pointer; font-size: 15px; line-height: 1; transition: all var(--dur) var(--ease); flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-.panel-close:hover { background: rgba(216,50,31,.12); border-color: rgba(216,50,31,.3); color: var(--red); }
+.panel-close:hover { background: var(--red-soft); border-color: var(--red-line); color: var(--red); }
 .panel-close:active { transform: scale(.94); }
 
 .panel-body { padding: 26px 28px; display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; overflow-y: auto; }
@@ -276,7 +276,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
   font-family: var(--sans); font-size: 14px; width: 100%; transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
 }
 .field textarea { min-height: 130px; resize: vertical; line-height: 1.5; }
-.field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--indigo); background: var(--surface); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
+.field input:focus, .field textarea:focus, .field select:focus { outline: none; border-color: var(--indigo); background: var(--surface); box-shadow: var(--halo); }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 @media (max-width: 620px) { .field-row { grid-template-columns: 1fr; } }
 
@@ -348,14 +348,14 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 
 /* ── Sous-conteneurs génériques (cartes internes des panels) ── */
 .sub-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--r-md); padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-.sub-card.accent { border-color: rgba(42,53,201,.25); background: var(--accent-soft); }
+.sub-card.accent { border-color: var(--accent-line); background: var(--accent-soft); }
 .sub-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .sub-card-title { font-family: var(--display); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
 .pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase; padding: 3px 9px; border-radius: var(--r-pill); font-weight: 700; }
-.pill-green { color: var(--green-fg); background: var(--green-soft); border: 1px solid rgba(31,157,87,.3); }
-.pill-amber { color: var(--amber-fg); background: var(--amber-soft); border: 1px solid rgba(224,138,0,.32); }
-.pill-red { color: var(--red-fg); background: var(--red-soft); border: 1px solid rgba(216,50,31,.3); }
-.pill-indigo { color: var(--accent-fg); background: var(--accent-soft); border: 1px solid rgba(42,53,201,.28); }
+.pill-green { color: var(--green-fg); background: var(--green-soft); border: 1px solid var(--green-line); }
+.pill-amber { color: var(--amber-fg); background: var(--amber-soft); border: 1px solid var(--amber-line); }
+.pill-red { color: var(--red-fg); background: var(--red-soft); border: 1px solid var(--red-line); }
+.pill-indigo { color: var(--accent-fg); background: var(--accent-soft); border: 1px solid var(--accent-line); }
 
 /* ── Feuille de lettre (aperçu type courrier) ── */
 .letter-sheet-wrap { display: none; }
@@ -375,19 +375,19 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .letter-sheet .ls-sign { margin-top: 22px; text-align: right; font-weight: 700; }
 
 /* ── Simulation d'entretien ── */
-.simu-question { background: var(--accent-soft); border: 1px solid rgba(42,53,201,.25); border-radius: var(--r-md); padding: 18px 20px; font-size: 14px; line-height: 1.5; color: var(--text); }
+.simu-question { background: var(--accent-soft); border: 1px solid var(--accent-line); border-radius: var(--r-md); padding: 18px 20px; font-size: 14px; line-height: 1.5; color: var(--text); }
 .simu-progress { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 .simu-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 4px; }
 .mic-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: var(--r-md); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-family: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: all var(--dur) var(--ease); }
-.mic-btn.recording { background: var(--red-soft); border-color: rgba(216,50,31,.4); color: var(--red); animation: micPulse 1.2s ease-out infinite; }
+.mic-btn.recording { background: var(--red-soft); border-color: rgba(224,52,43,.4); color: var(--red); animation: micPulse 1.2s ease-out infinite; }
 .simu-voix { padding: 9px 12px; border-radius: var(--r-md); border: 1px solid var(--border2); background: var(--surface); color: var(--text); font-family: inherit; font-size: 13px; max-width: 200px; cursor: pointer; }
 .pf-frame { width: 100%; height: 480px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg3); margin-top: 10px; display: block; }
 .pf-hint { font-size: 13px; color: var(--muted); margin-top: 8px; line-height: 1.5; }
 .pf-edit { margin-top: 12px; }
 .pf-edit summary { cursor: pointer; color: var(--indigo); font-weight: 500; font-size: 14px; padding: 4px 0; }
 .pf-json { width: 100%; min-height: 220px; margin-top: 10px; font-family: var(--mono); font-size: 12px; background: var(--surface); color: var(--text); border: 1px solid var(--border2); border-radius: var(--r-md); padding: 12px; resize: vertical; }
-.pf-json:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 4px rgba(42,53,201,.12); }
-@keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(216,50,31,.45); } 70% { box-shadow: 0 0 0 10px rgba(216,50,31,0); } 100% { box-shadow: 0 0 0 0 rgba(216,50,31,0); } }
+.pf-json:focus { outline: none; border-color: var(--indigo); box-shadow: var(--halo); }
+@keyframes micPulse { 0% { box-shadow: 0 0 0 0 rgba(224,52,43,.45); } 70% { box-shadow: 0 0 0 10px rgba(224,52,43,0); } 100% { box-shadow: 0 0 0 0 rgba(224,52,43,0); } }
 
 .result-block.type-titre { background: var(--accent-soft); }
 .result-block.type-titre .dot { background: var(--indigo); }
@@ -422,21 +422,21 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 
 /* Badges red flags */
 .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: var(--r-pill); font-size: 13px; font-weight: 600; margin: 3px; }
-.badge-excellent { background: var(--green-soft); color: var(--green-fg); border: 1px solid rgba(31,157,87,.3); }
-.badge-correct { background: var(--accent-soft); color: var(--indigo); border: 1px solid rgba(42,53,201,.3); }
-.badge-attention { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid rgba(224,138,0,.3); }
-.badge-eviter { background: var(--red-soft); color: var(--red-fg); border: 1px solid rgba(216,50,31,.3); }
+.badge-excellent { background: var(--green-soft); color: var(--green-fg); border: 1px solid var(--green-line); }
+.badge-correct { background: var(--accent-soft); color: var(--indigo); border: 1px solid var(--accent-line); }
+.badge-attention { background: var(--amber-soft); color: var(--amber-fg); border: 1px solid var(--amber-line); }
+.badge-eviter { background: var(--red-soft); color: var(--red-fg); border: 1px solid var(--red-line); }
 
 /* ── Bandeau trajet (red flags) ── */
 .trajet-banner { display: flex; flex-direction: column; gap: 12px; border-radius: var(--r-md); padding: 18px 20px; border: 1px solid; margin-bottom: 4px; }
-.trajet-banner.vert { background: var(--green-soft); border-color: rgba(31,157,87,.3); }
-.trajet-banner.orange { background: var(--amber-soft); border-color: rgba(224,138,0,.32); }
-.trajet-banner.rouge { background: var(--red-soft); border-color: rgba(216,50,31,.32); }
+.trajet-banner.vert { background: var(--green-soft); border-color: var(--green-line); }
+.trajet-banner.orange { background: var(--amber-soft); border-color: var(--amber-line); }
+.trajet-banner.rouge { background: var(--red-soft); border-color: var(--red-line); }
 .trajet-head { display: flex; align-items: center; gap: 12px; }
 .trajet-verdict-ico { width: 42px; height: 42px; border-radius: var(--r-md); display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; }
-.trajet-banner.vert .trajet-verdict-ico { background: rgba(31,157,87,.15); }
-.trajet-banner.orange .trajet-verdict-ico { background: rgba(224,138,0,.15); }
-.trajet-banner.rouge .trajet-verdict-ico { background: rgba(216,50,31,.15); }
+.trajet-banner.vert .trajet-verdict-ico { background: var(--green-line); color: var(--green-fg); }
+.trajet-banner.orange .trajet-verdict-ico { background: var(--amber-line); color: var(--amber-fg); }
+.trajet-banner.rouge .trajet-verdict-ico { background: var(--red-line); color: var(--red-fg); }
 .trajet-verdict-txt { font-family: var(--display); font-size: 17px; font-weight: 600; }
 .trajet-banner.vert .trajet-verdict-txt { color: var(--green-fg); }
 .trajet-banner.orange .trajet-verdict-txt { color: var(--amber-fg); }
@@ -455,7 +455,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .offres-list { display: flex; flex-direction: column; gap: 8px; max-height: 300px; overflow-y: auto; }
 .offre-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg3); border-radius: var(--r-md); cursor: pointer; transition: background 150ms; border: 1px solid transparent; }
 .offre-item:hover { background: var(--line); }
-.offre-item.checked { border-color: rgba(42,53,201,.4); background: var(--accent-soft); }
+.offre-item.checked { border-color: var(--accent-line); background: var(--accent-soft); }
 .offre-item input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; accent-color: var(--indigo); flex-shrink: 0; }
 .offre-nom { font-size: 14px; font-weight: 600; }
 .offre-meta { font-size: 13px; color: var(--muted); }
@@ -489,7 +489,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
 .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); gap: 12px; }
 .tpl-card { border: 2px solid var(--border); border-radius: var(--r-md); padding: 0; cursor: pointer; overflow: hidden; transition: all var(--dur) var(--ease); background: var(--surface); }
 .tpl-card:hover { border-color: var(--border2); box-shadow: var(--shadow-sm); transform: translateY(-1px); }
-.tpl-card.selected { border-color: var(--indigo); box-shadow: 0 0 0 2px rgba(42,53,201,.25); }
+.tpl-card.selected { border-color: var(--indigo); box-shadow: 0 0 0 2px var(--accent-line); }
 .tpl-preview { height: 96px; display: block; position: relative; overflow: hidden; background: #fff; border-bottom: 1px solid var(--border); }
 .tpl-preview i { display: block; }
 .tpl-name { padding: 9px 11px 11px; font-size: 12.5px; font-weight: 600; text-align: center; line-height: 1.3; }
@@ -621,7 +621,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="actions">
         <button class="btn-run" onclick="lancer('ldm')"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button>
         <button class="btn-copy" id="ldm-copy" onclick="copier('ldm-letter')" style="display:none">Copier</button>
-        <button class="btn-copy" id="ldm-pdf" onclick="exportLdmPdf(this)" style="display:none;background:rgba(52,199,89,0.12);border-color:rgba(52,199,89,0.3);color:var(--green-fg)">📄 Télécharger PDF</button>
+        <button class="btn-copy fort" id="ldm-pdf" onclick="exportLdmPdf(this)" style="display:none"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Télécharger PDF</button>
         <span class="status" id="ldm-status"></span>
       </div>
       <div class="letter-sheet-wrap" id="ldm-letter"></div>
@@ -677,7 +677,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="actions">
         <button class="btn-run" onclick="lancer('redflags')"><i class="fa-solid fa-flag"></i> Analyser</button>
         <button class="btn-copy" id="redflags-copy" onclick="copier('redflags-result')" style="display:none">Copier</button>
-        <button class="btn-copy" id="redflags-pdf" onclick="exportRedflagsPdf(this)" style="display:none;background:rgba(52,199,89,0.12);border-color:rgba(52,199,89,0.3);color:var(--green-fg)">📄 PDF</button>
+        <button class="btn-copy fort" id="redflags-pdf" onclick="exportRedflagsPdf(this)" style="display:none"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> PDF</button>
         <span class="status" id="redflags-status"></span>
       </div>
       <div class="result" id="redflags-result"></div>
@@ -721,7 +721,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="field">
         <label>Partir d'un retour mail déjà détecté (optionnel)</label>
         <select id="reponse-source" onchange="chargerRetourMail()">
-          <option value="">— je colle le mail moi-même —</option>
+          <option value="">Je colle le mail moi-même</option>
         </select>
       </div>
       <div class="field"><label>Mail reçu <span style="color:var(--red-fg)">*</span></label><textarea id="reponse-mail" placeholder="Colle ici le mail du recruteur, en entier (objet, corps, signature)…" style="min-height:180px"></textarea></div>
@@ -735,7 +735,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
           <div class="field"><label>Disponibilité</label><input type="text" id="reponse-dispo" placeholder="ex : immédiate, ou à partir du 15/09"></div>
           <div class="field"><label>Statut</label>
             <select id="reponse-statut">
-              <option value="">— non précisé —</option>
+              <option value="">Non précisé</option>
               <option value="Freelance / indépendant">Freelance / indépendant</option>
               <option value="Salarié (CDI)">Salarié (CDI)</option>
               <option value="Ouvert aux deux (salarié ou freelance)">Ouvert aux deux</option>
@@ -779,7 +779,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="actions">
         <button class="btn-run" onclick="lancer('entretien')"><i class="fa-solid fa-microphone"></i> Préparer l'entretien</button>
         <button class="btn-copy" id="entretien-copy" onclick="copier('entretien-result')" style="display:none">Copier</button>
-        <button class="btn-copy" id="entretien-pdf" onclick="exportEntretienPdf(this)" style="display:none;background:rgba(52,199,89,0.12);border-color:rgba(52,199,89,0.3);color:var(--green-fg)">📄 Fiche PDF</button>
+        <button class="btn-copy fort" id="entretien-pdf" onclick="exportEntretienPdf(this)" style="display:none"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> Fiche PDF</button>
         <span class="status" id="entretien-status"></span>
       </div>
       <div class="result" id="entretien-result"></div>
@@ -805,7 +805,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="simu-progress" id="simu-progress"></div>
         <div class="simu-question" id="simu-question"></div>
         <div class="simu-controls">
-          <button class="mic-btn" id="simu-mic" onclick="toggleMic()">🎤 Répondre à voix haute</button>
+          <button class="mic-btn" id="simu-mic" onclick="toggleMic()"><i class="fa-solid fa-microphone" aria-hidden="true"></i> Répondre à voix haute</button>
           <button class="btn-copy" onclick="lireQuestion()"><i class="fa-solid fa-volume-high"></i> Réécouter</button>
           <select id="simu-voix" class="simu-voix" title="Choisir la voix du recruteur" onchange="lireQuestion()"></select>
         </div>
@@ -839,8 +839,8 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="actions">
         <button class="btn-run" onclick="lancer('cv')"><i class="fa-solid fa-file-lines"></i> Adapter mon CV</button>
         <button class="btn-copy" id="cv-copy" onclick="copier('cv-result')" style="display:none">Copier</button>
-        <button class="btn-copy" id="cv-download-pdf" onclick="telechargerCvPdf(this)" style="display:none;background:rgba(255,59,48,0.12);border-color:rgba(255,59,48,0.3);color:var(--red)"><i class="fa-solid fa-file-lines"></i> Télécharger en PDF</button>
-        <button class="btn-copy" id="cv-download" onclick="telechargerCv(this)" style="display:none;background:rgba(52,199,89,0.12);border-color:rgba(52,199,89,0.3);color:var(--green-fg)"><i class="fa-solid fa-palette"></i> Version HTML</button>
+        <button class="btn-copy fort" id="cv-download-pdf" onclick="telechargerCvPdf(this)" style="display:none"><i class="fa-solid fa-file-lines"></i> Télécharger en PDF</button>
+        <button class="btn-copy fort" id="cv-download" onclick="telechargerCv(this)" style="display:none"><i class="fa-solid fa-palette"></i> Version HTML</button>
         <span class="status" id="cv-status"></span>
       </div>
       <div class="result" id="cv-result"></div>
@@ -870,7 +870,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <div class="field"><label>Lien à mettre en avant (optionnel)</label><input type="text" id="portfolio-lien" placeholder="ex : ton site ou ton LinkedIn"></div>
       <div class="actions">
         <button class="btn-run" onclick="genererPortfolio(this)"><i class="fa-solid fa-globe"></i> Générer l'aperçu</button>
-        <button class="btn-copy" id="portfolio-dl" onclick="telechargerPortfolio(this)" style="display:none;background:rgba(52,199,89,0.12);border-color:rgba(52,199,89,0.3);color:var(--green-fg)"><i class="fa-solid fa-download"></i> Télécharger le portfolio</button>
+        <button class="btn-copy fort" id="portfolio-dl" onclick="telechargerPortfolio(this)" style="display:none"><i class="fa-solid fa-download"></i> Télécharger le portfolio</button>
         <span class="status" id="portfolio-status"></span>
       </div>
       <div id="portfolio-preview-wrap" style="display:none">
@@ -1135,8 +1135,8 @@ function telechargerBlob(blob, nom) {
 // Export PDF générique (titre + texte markdown léger) via le serveur pdfkit.
 async function exportPdfDoc(bouton, titre, texte, sousTitre) {
   if (!texte || !texte.trim()) return;
-  const lib = bouton ? bouton.textContent : '';
-  if (bouton) { bouton.disabled = true; bouton.textContent = '📄 Génération…'; }
+  const lib = bouton ? bouton.innerHTML : '';
+  if (bouton) { bouton.disabled = true; bouton.textContent = 'Génération…'; }
   try {
     const r = await fetch('/api/outils/pdf-doc', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1145,7 +1145,7 @@ async function exportPdfDoc(bouton, titre, texte, sousTitre) {
     if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j.erreur) m = j.erreur; } catch (e) {} throw new Error(m); }
     telechargerBlob(await r.blob(), (titre || 'document').replace(/[^\w\-À-ÿ]+/g, '_').slice(0, 60) + '.pdf');
   } catch (e) { alert('PDF impossible : ' + e.message); }
-  finally { if (bouton) { bouton.disabled = false; bouton.textContent = lib; } }
+  finally { if (bouton) { bouton.disabled = false; bouton.innerHTML = lib; } }
 }
 
 // ── UI ────────────────────────────────────────────────────────────────────────
@@ -1599,7 +1599,7 @@ async function util_ldm() {
   if (!offreRaw) return setSt('ldm', 'Colle une offre ou une URL.', 'error');
   const { regles } = await getCfg();
   const tons = {direct:'direct, sûr de toi, sans fioritures',chaleureux:'chaleureux, sincère, humain',concis:'ultra-court (3 paragraphes de 2 phrases max)'};
-  setSt('ldm', '✨ Génération en cours…', 'loading');
+  setSt('ldm', 'Génération en cours…', 'loading');
   try {
     const offre = await resoudreEntree(offreRaw);
     const prompt = `Tu es un expert en rédaction de candidatures. Voici le profil du candidat :\n\n${partieCv(regles)}\n\n---\nOffre :\n${offre}\n\n---\nGénère une lettre de motivation en français. Style : ${tons[ton]}.\n\nRÉPONDS EXACTEMENT dans ce format (rien d'autre) :\nENTREPRISE: <nom de l'entreprise, ou "-" si introuvable>\nDESTINATAIRE: <service ou personne à qui s'adresse la lettre, ex : "Service Recrutement">\nOBJET: Candidature au poste de <intitulé exact du poste>\n---\n<corps de la lettre : 3 paragraphes séparés par une ligne vide>\n\nRÈGLES pour le corps :\n- Texte brut, AUCUN markdown (pas de **, pas de #, pas de puces).\n- PAS de salutation ("Madame, Monsieur"), PAS de formule de politesse finale, PAS de signature : uniquement les 3 paragraphes.\n- Paragraphe 1 : ce qui t'attire dans CE poste précis (spécifique).\n- Paragraphe 2 : 1-2 réalisations concrètes du CV qui répondent à l'offre.\n- Paragraphe 3 : disponibilité + phrase de clôture courte.\nINTERDICTIONS : "Votre offre a retenu toute mon attention", "Je me permets de vous soumettre", "fort intérêt", "profil hybride", "approche pragmatique", "vision technique et stratégique".\n\nTu n'ÉVALUES PAS l'offre : aucun score, aucun pourcentage, aucune note d'adéquation, aucun commentaire sur la correspondance du profil. Le corps ne contient que la lettre adressée au recruteur.`;
@@ -1655,7 +1655,7 @@ async function util_ldm() {
     el.classList.add('visible');
     document.getElementById('ldm-copy').style.display = 'inline-flex';
     document.getElementById('ldm-pdf').style.display = 'inline-flex';
-    setSt('ldm', '✓ Lettre générée : « 📄 Télécharger PDF » pour la version formatée');
+    setSt('ldm', '✓ Lettre générée : « Télécharger PDF » pour la version formatée');
     setTimeout(() => setSt('ldm', ''), 4000);
   } catch(e) { setSt('ldm', e.message, 'error'); }
 }
@@ -1694,7 +1694,7 @@ Le titre exact à mettre en en-tête du CV pour maximiser le score ATS sur ce po
 
 ## 3 actions concrètes
 Actions précises pour améliorer le score (reformulations, ajouts, restructurations).`;
-  setSt('ats', '🎯 Analyse du CV en cours…', 'loading');
+  setSt('ats', 'Analyse du CV en cours…', 'loading');
   try {
     const res = await appelIA(prompt);
     const el = document.getElementById('ats-result');
@@ -1783,14 +1783,14 @@ async function util_redflags() {
   let lieuPoste = document.getElementById('redflags-lieu').value.trim();
   let contexte = document.getElementById('redflags-contexte').value.trim();
   if (!offreRaw) return setSt('redflags', 'Colle une offre ou une URL.', 'error');
-  setSt('redflags', '🚩 Analyse en cours…', 'loading');
+  setSt('redflags', 'Analyse en cours…', 'loading');
   try {
     const offre = await resoudreEntree(offreRaw);
 
     // Ce que l'utilisateur a saisi lui-meme fait foi ; le reste est lu dans
     // l'offre, puis reaffiche pour qu'il puisse corriger.
     if (!entreprise || !lieuPoste || !contexte) {
-      setSt('redflags', '🔎 Lecture de l\'offre…', 'loading');
+      setSt('redflags', 'Lecture de l\'offre…', 'loading');
       const d = await deduireDeLOffre(offre);
       if (!entreprise) entreprise = d.entreprise;
       if (!lieuPoste) lieuPoste = d.lieu;
@@ -1799,7 +1799,7 @@ async function util_redflags() {
       document.getElementById('redflags-lieu').value = lieuPoste;
       document.getElementById('redflags-contexte').value = contexte;
       document.getElementById('redflags-deduit-etat').textContent =
-        entreprise ? '· ' + entreprise + (lieuPoste ? ' — ' + lieuPoste : '') : '· entreprise non nommée dans l\'offre';
+        entreprise ? '· ' + entreprise + (lieuPoste ? ', ' + lieuPoste : '') : '· entreprise non nommée dans l\'offre';
     }
 
     // Ordre de confiance : les avis Google Maps lus dans un vrai navigateur,
@@ -1809,7 +1809,7 @@ async function util_redflags() {
     let detailAvis = '';
 
     if (entreprise) {
-      setSt('redflags', "🗺️ Lecture des avis Google Maps…", 'loading');
+      setSt('redflags', "Lecture des avis Google Maps…", 'loading');
       // Le lieu evite d'ouvrir la fiche d'une societe voisine : « Capgemini
       // Paris » tombait sur BCG Platinion, « Capgemini Issy » sur la bonne.
       const m = await avisGoogleMaps(entreprise + (lieuPoste ? ' ' + lieuPoste : ''), entreprise);
@@ -1821,7 +1821,7 @@ async function util_redflags() {
         sourceAvis = 'maps';
         detailAvis = m.avis.length + ' avis Google Maps sur « ' + (m.lieu || entreprise) + ' »';
       } else {
-        setSt('redflags', "🌐 Pas d'avis Maps, recherche web…", 'loading');
+        setSt('redflags', "Pas d'avis Maps, recherche web…", 'loading');
         avisWeb = (await rechercheWeb('avis salariés ' + entreprise + ' glassdoor indeed')).slice(0, 3500);
         sourceAvis = avisWeb ? 'web' : 'bloque';
         detailAvis = (m && m.erreur) ? m.erreur : '';
@@ -1832,12 +1832,12 @@ async function util_redflags() {
     // ── Calcul des temps de trajet ──
     let trajetHtml = '';
     if (domicile) {
-      setSt('redflags', '🚗 Estimation des temps de trajet…', 'loading');
+      setSt('redflags', 'Estimation des temps de trajet…', 'loading');
       const trajet = await estimerTrajet(domicile, lieuPoste, offre);
       if (trajet) trajetHtml = renderTrajet(trajet, domicile);
     }
 
-    setSt('redflags', '🚩 Analyse en cours…', 'loading');
+    setSt('redflags', 'Analyse en cours…', 'loading');
     // On demande du JSON plutot que du markdown libre : le rendu est alors
     // fait par de vrais composants, chaque partie a sa place, et rien ne
     // depend de la mise en forme improvisee par le modele.
@@ -1930,30 +1930,30 @@ Les minutes sont des entiers. La moto est generalement 25-35% plus rapide que la
 function renderTrajet(t, domicile) {
   // On prend le meilleur mode motorisé en heure de pointe comme référence du verdict
   const refPointe = Math.min(t.voiture?.pointe || 999, t.moto?.pointe || 999);
-  let niveau, ico, verdict;
-  if (refPointe < 40) { niveau = 'vert'; ico = '🟢'; verdict = 'Trajet confortable'; }
-  else if (refPointe <= 60) { niveau = 'orange'; ico = '🟠'; verdict = 'Trajet à surveiller'; }
-  else { niveau = 'rouge'; ico = '🔴'; verdict = 'Trajet pénalisant'; }
+  let niveau, verdict;
+  if (refPointe < 40) { niveau = 'vert'; verdict = 'Trajet confortable'; }
+  else if (refPointe <= 60) { niveau = 'orange'; verdict = 'Trajet à surveiller'; }
+  else { niveau = 'rouge'; verdict = 'Trajet pénalisant'; }
 
-  const mode = (nom, emoji, data) => data ? `
+  const mode = (nom, icone, data) => data ? `
     <div class="trajet-mode">
-      <div class="trajet-mode-nom">${emoji} ${nom}</div>
+      <div class="trajet-mode-nom"><i class="fa-solid fa-${icone}" aria-hidden="true"></i> ${nom}</div>
       <div class="trajet-mode-temps"><span class="creux">${escapeHtml(data.creux)} min</span><span class="pointe">${escapeHtml(data.pointe)} min</span></div>
       <div class="trajet-mode-temps"><span class="trajet-mode-label">heure creuse</span><span class="trajet-mode-label">heure de pointe</span></div>
     </div>` : '';
 
   return `<div class="trajet-banner ${niveau}">
     <div class="trajet-head">
-      <div class="trajet-verdict-ico">${ico}</div>
+      <div class="trajet-verdict-ico"><i class="fa-solid fa-route" aria-hidden="true"></i></div>
       <div>
         <div class="trajet-verdict-txt">${verdict} · ${refPointe} min en pointe</div>
         <div class="trajet-verdict-sub">${escPf(domicile)} → ${escPf(t.lieuPoste || 'lieu du poste')}${t.distanceKm ? ' · ~' + escapeHtml(t.distanceKm) + ' km' : ''}</div>
       </div>
     </div>
     <div class="trajet-modes">
-      ${mode('Voiture', '🚗', t.voiture)}
-      ${mode('Moto', '🏍️', t.moto)}
-      ${mode('Transports', '🚆', t.transports)}
+      ${mode('Voiture', 'car-side', t.voiture)}
+      ${mode('Moto', 'motorcycle', t.moto)}
+      ${mode('Transports', 'train', t.transports)}
     </div>
   </div>`;
 }
@@ -1988,7 +1988,7 @@ async function util_comparaison() {
   const cRaw = document.getElementById('comp-offre-c').value.trim();
   if (!aRaw || !bRaw) return setSt('comparaison', 'Renseigne au moins les offres A et B (URL ou texte).', 'error');
   const { regles } = await getCfg();
-  setSt('comparaison', '🔗 Lecture des offres…', 'loading');
+  setSt('comparaison', 'Lecture des offres…', 'loading');
   try {
     const a = await resoudreEntree(aRaw);
     const b = await resoudreEntree(bRaw);
@@ -2009,8 +2009,8 @@ async function util_comparaison() {
 // ── Export PDF lettre (mise en page formelle côté serveur) ────────────────────
 async function exportLdmPdf(btn) {
   if (!_ldmData) return;
-  const lib = btn ? btn.textContent : '';
-  if (btn) { btn.disabled = true; btn.textContent = '📄 Génération…'; }
+  const lib = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.textContent = 'Génération…'; }
   try {
     const r = await fetch('/api/outils/pdf-lettre', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -2020,7 +2020,7 @@ async function exportLdmPdf(btn) {
     telechargerBlob(await r.blob(), 'Lettre_motivation.pdf');
     setSt('ldm', '✓ PDF téléchargé'); setTimeout(() => setSt('ldm', ''), 2500);
   } catch(e) { setSt('ldm', 'PDF impossible : ' + e.message, 'error'); }
-  finally { if (btn) { btn.disabled = false; btn.textContent = lib; } }
+  finally { if (btn) { btn.disabled = false; btn.innerHTML = lib; } }
 }
 
 // ── Entretien : brief éclair + simulation vocale ─────────────────────────────
@@ -2114,11 +2114,11 @@ async function chargerListeRetours() {
       .slice(0, 40);
   } catch(e) { _retoursMail = []; }
   if (!_retoursMail.length) {
-    sel.innerHTML = '<option value="">— aucun retour mail détecté : colle le mail ci-dessous —</option>';
+    sel.innerHTML = '<option value="">Aucun retour détecté : colle le mail ci-dessous</option>';
     return;
   }
   const jour = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR'); };
-  sel.innerHTML = '<option value="">— je colle le mail moi-même —</option>' +
+  sel.innerHTML = '<option value="">Je colle le mail moi-même</option>' +
     _retoursMail.map((m, i) => {
       const lib = [jour(m.date), m.employeur, (m.sujet || '').slice(0, 70)].filter(Boolean).join(' · ');
       return `<option value="${i}">${escapeHtml(lib)}</option>`;
@@ -2323,7 +2323,7 @@ async function util_entretien() {
   const offreRaw = document.getElementById('entretien-offre').value.trim();
   if (!offreRaw) return setSt('entretien', 'Colle une offre ou une URL.', 'error');
   const { regles } = await getCfg();
-  setSt('entretien', '🎤 Préparation en cours…', 'loading');
+  setSt('entretien', 'Préparation en cours…', 'loading');
   try {
     const offre = await resoudreEntree(offreRaw);
     const prompt = `Tu es coach carrière. Profil du candidat :\n\n${partieCv(regles)}\n\n---\nOffre :\n${offre}\n\n---\nPrépare-le à l'entretien. Suis exactement ce plan (titres ## et listes) :\n\n## Résumé de l'entreprise\n## Résumé du poste\n## Questions RH probables\n5 questions numérotées, chacune suivie d'une piste de réponse (1 phrase) taillée pour le CV.\n\n## Questions techniques probables\n5 questions numérotées + piste de réponse.\n\n## Pièges à éviter\nListe à puces.\n\n## Réponses STAR prêtes\n2 histoires STAR (Situation, Tâche, Action, Résultat) basées sur des réalisations réelles du CV.\n\n## Questions intelligentes à poser au recruteur\n5 questions.${SANS_INVENTION}`;
@@ -2345,7 +2345,7 @@ async function startSimu() {
   const btn = document.getElementById('simu-start');
   const offreRaw = document.getElementById('simu-offre').value.trim();
   const { regles } = await getCfg();
-  setSt('simu', '🎬 Préparation des questions…', 'loading'); btn.disabled = true;
+  setSt('simu', 'Préparation des questions…', 'loading'); btn.disabled = true;
   try {
     const offre = offreRaw ? await resoudreEntree(offreRaw) : '';
     const prompt = `Tu es un recruteur français chaleureux qui mène un entretien à l'ORAL. Profil du candidat :\n\n${partieCv(regles)}\n\n${offre ? ('Offre visée :\n' + offre + '\n\n') : ''}Génère 6 questions d'entretien comme tu les poserais VRAIMENT à voix haute : phrases naturelles, parlées, variées, parfois avec une petite intro ("Dites-moi,…", "J'aimerais comprendre…", "Racontez-moi…"). Évite absolument le style liste/robotique et le jargon RH. Mélange RH et technique, du plus simple au plus pointu. Réponds UNIQUEMENT par les 6 questions, une par ligne, numérotées 1. à 6., sans aucun autre texte ni astérisque.`;
@@ -2356,7 +2356,7 @@ async function startSimu() {
     document.getElementById('simu-zone').style.display = '';
     btn.innerHTML = '<i class="fa-solid fa-arrow-rotate-right"></i> Recommencer';
     afficherQuestion();
-    setSt('simu', 'À toi : écoute la question et réponds à voix haute 🎤');
+    setSt('simu', 'À toi : écoute la question et réponds à voix haute');
     document.getElementById('simu-zone').scrollIntoView({ behavior: 'smooth', block: 'start' });
   } catch(e) { setSt('simu', e.message, 'error'); }
   finally { btn.disabled = false; }
@@ -2390,9 +2390,9 @@ function toggleMic() {
   try { speechSynthesis.cancel(); } catch(e) {}
   reco = new SR(); reco.lang = 'fr-FR'; reco.continuous = true; reco.interimResults = true;
   const base = document.getElementById('simu-answer').value ? document.getElementById('simu-answer').value + ' ' : '';
-  reco.onstart = () => { recording = true; micBtn.classList.add('recording'); micBtn.textContent = '⏹ Arrêter'; setSt2("🎙️ À l'écoute…"); };
+  reco.onstart = () => { recording = true; micBtn.classList.add('recording'); micBtn.innerHTML = '<i class="fa-solid fa-stop" aria-hidden="true"></i> Arrêter'; setSt2("À l'écoute…"); };
   reco.onerror = (e) => setSt2('Micro : ' + (e.error || 'erreur'), 'error');
-  reco.onend = () => { recording = false; micBtn.classList.remove('recording'); micBtn.textContent = '🎤 Répondre à voix haute'; };
+  reco.onend = () => { recording = false; micBtn.classList.remove('recording'); micBtn.innerHTML = '<i class="fa-solid fa-microphone" aria-hidden="true"></i> Répondre à voix haute'; };
   reco.onresult = (e) => {
     let txt = '';
     for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
@@ -2408,7 +2408,7 @@ async function analyserReponse() {
   const { regles } = await getCfg();
   const mots = (rep.match(/\S+/g) || []).length;
   const parasites = (rep.match(/\b(euh|heu|ben|bah|du coup|en fait|voil[aà]|genre|tu vois)\b/gi) || []).length;
-  setSt2('🧠 Analyse…', 'loading');
+  setSt2('Analyse…', 'loading');
   try {
     const prompt = `Tu es un coach en entretien qui parle simplement, comme un humain (pas un robot RH).
 
@@ -2452,7 +2452,7 @@ Ne mets JAMAIS de note à une réponse hors sujet : une note sous-entend qu'il y
     if (simu.questions !== serie || simu.questions[simu.idx] !== q) return;
     // Les mesures n'ont de sens que si l'IA a bien evalue une vraie reponse
     const horsSujet = /##\s*Réponse hors[- ]sujet/i.test(res);
-    const meta = horsSujet ? '' : `## 📊 Mesures\n- Longueur : ${mots} mots ${mots < 40 ? '(un peu court)' : mots > 200 ? '(un peu long)' : '(bon rythme)'}\n- Mots parasites : ${parasites} ${parasites > 3 ? '(à réduire)' : '(ok)'}`;
+    const meta = horsSujet ? '' : `## Mesures\n- Longueur : ${mots} mots ${mots < 40 ? '(un peu court)' : mots > 200 ? '(un peu long)' : '(bon rythme)'}\n- Mots parasites : ${parasites} ${parasites > 3 ? '(à réduire)' : '(ok)'}`;
     const el = document.getElementById('simu-feedback');
     el.innerHTML = renderBlocs(res); signalerChiffres(el, partieCv(regles) + ' ' + rep + ' ' + q);
     if (meta) el.insertAdjacentHTML('beforeend', renderBlocs(meta)); el.classList.add('visible');
@@ -2469,7 +2469,7 @@ async function util_cv() {
   const offreRaw = document.getElementById('cv-offre').value.trim();
   if (!offreRaw) return setSt('cv', 'Colle une offre ou une URL.', 'error');
   const { regles } = await getCfg();
-  setSt('cv', '📄 Adaptation en cours…', 'loading');
+  setSt('cv', 'Adaptation en cours…', 'loading');
   try {
     const offre = await resoudreEntree(offreRaw);
     // Le prompt vit dans cv-modeles.js : robots et application demandent le meme CV.
@@ -2483,7 +2483,7 @@ async function util_cv() {
     let md = `## ${d.titre || 'CV adapté'}\n${d.accroche || ''}\n\n## Compétences clés\n${(d.competences||[]).map(c=>'- '+c).join('\n')}\n\n## Expériences\n`;
     (d.experiences||[]).forEach(e => { md += `### ${e.poste||''} : ${e.entreprise||''} (${e.dates||''})\n${(e.points||[]).map(p=>'- '+p).join('\n')}\n\n`; });
     if ((d.certifications||[]).length) md += `## Certifications\n${d.certifications.map(c=>'- '+c).join('\n')}\n\n`;
-    if ((d.motsClesAts||[]).length) md += `## 🔑 Mots-clés ATS intégrés\n${d.motsClesAts.map(c=>'- '+c).join('\n')}`;
+    if ((d.motsClesAts||[]).length) md += `## Mots-clés ATS intégrés\n${d.motsClesAts.map(c=>'- '+c).join('\n')}`;
     const el = document.getElementById('cv-result');
     el.innerHTML = renderBlocs(md); el.classList.add('visible');
     document.getElementById('cv-copy').style.display = 'inline-flex';
@@ -2534,8 +2534,8 @@ function annoncerTenue(html, prefixe) {
     const msg = !m.tient
       ? '⚠ CV trop dense : il déborde sur une 2e page. Allège tes puces dans Regles.txt, puis relance.'
       : m.k < 0.85
-        ? prefixe + ' — tient sur 1 page (mise en page resserrée à ' + Math.round(m.k * 100) + ' %)'
-        : prefixe + ' — tient sur 1 page A4';
+        ? prefixe + ' : tient sur 1 page (mise en page resserrée à ' + Math.round(m.k * 100) + ' %)'
+        : prefixe + ' : tient sur 1 page A4';
     setSt('cv', msg, m.tient ? '' : 'error');
     setTimeout(function () { setSt('cv', ''); }, m.tient ? 7000 : 12000);
   });
@@ -2698,7 +2698,7 @@ function renderPortfolioPreview() {
 }
 async function genererPortfolio(btn) {
   const { regles } = await getCfg();
-  setSt('portfolio', '🌐 Génération en cours…', 'loading'); btn.disabled = true;
+  setSt('portfolio', 'Génération en cours…', 'loading'); btn.disabled = true;
   try {
     const prompt = `À partir de ce CV :\n\n${partieCv(regles)}\n\n---\nExtrais un MAXIMUM d'informations pour un portfolio complet, SANS rien inventer (uniquement des faits présents dans le CV). Inclus TOUTES les expériences. Réponds UNIQUEMENT par un JSON valide (aucun texte autour, pas de balises de code), de cette forme exacte :\n{"nom":"","titre":"","accroche":"3 phrases percutantes","contact":{"tel":"","email":"","lieu":"","linkedin":"","github":""},"stats":[{"valeur":"9+","label":"ans d'expérience"},{"valeur":"20","label":"projets menés"}],"competences":["8 à 14 compétences clés"],"outils":["technos/outils"],"softskills":["4 à 6"],"experiences":[{"poste":"","entreprise":"","dates":"","lieu":"","points":["2-4 puces avec chiffres si présents"]}],"projets":[{"nom":"","desc":"1 phrase","lien":""}],"certifications":["..."],"formations":[{"intitule":"","etablissement":"","annee":""}],"langues":[{"langue":"","niveau":""}],"secteurs":["..."]}\n\nPour "stats", déduis 2 à 4 chiffres réels et parlants à partir du CV. Si une rubrique est absente du CV, mets un tableau vide.`;
     const res = await appelIA(prompt);
@@ -2880,7 +2880,7 @@ Renvoie un tableau d'objets :
         ? `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0;font-style:italic">Adresse lue sur <a href="${escapeHtml(lienWeb(trouvees[0].source))}" target="_blank" rel="noopener" style="color:var(--accent)">${escapeHtml(trouvees[0].source)} ↗</a></p>`
         : `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0">Aucune adresse sur leur site : ils recrutent via un formulaire. ${lienWeb(e.siteLu) ? `<a href="${escapeHtml(e.siteLu)}" target="_blank" rel="noopener" style="color:var(--accent)">Ouvrir le site ↗</a>` : escapeHtml(e.rechercheErreur || '')}</p>`;
       html += `
-      <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px" id="spont-card-${i}">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:16px" id="spont-card-${i}">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <strong style="font-size:15px">${escapeHtml(e.nom)}</strong>
@@ -2893,13 +2893,13 @@ Renvoie un tableau d'objets :
         <div style="margin-top:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           ${trouvees.length > 1 ? `
           <select id="spont-choix-${i}" onchange="document.getElementById('spont-email-${i}').value=this.value"
-            style="background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-size:13px">
+            style="background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-size:13px">
             ${trouvees.map(a => `<option value="${escapeHtml(a.email)}">${escapeHtml(a.email)}</option>`).join('')}
           </select>` : ''}
           <label style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
             E-mail : <input type="email" id="spont-email-${i}" value="${escapeHtml(trouvees.length ? trouvees[0].email : '')}"
               placeholder="${trouvees.length ? '' : 'à saisir toi-même'}"
-              style="background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-size:13px;width:260px">
+              style="background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:7px 10px;color:var(--text);font-size:13px;width:260px">
           </label>
           ${lienCarrieres}
           <button class="btn-run" style="font-size:12px;padding:8px 14px"
@@ -3023,7 +3023,7 @@ Postes cibles : ${e.postesCibles}`;
       btn.disabled = false;
       return;
     }
-    if (!objet) objet = `Candidature spontanée — ${e.nom}`;
+    if (!objet) objet = `Candidature spontanée : ${e.nom}`;
 
     // Garde-fou anti-crochets : l'IA laisse parfois des placeholders type
     // "[ancien employeur si pertinent]". On les remplace par les vraies infos
@@ -3054,22 +3054,21 @@ Postes cibles : ${e.postesCibles}`;
 
     draftEl.style.display = 'block';
     draftEl.innerHTML = `
-      <div style="background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;padding:14px">
+      <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px">
         <label style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px;margin-bottom:10px">
           Objet :
           <input type="text" id="spont-objet-${idx}" value="${escapeHtml(mail.objet)}"
-            style="background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px">
+            style="background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:8px 10px;color:var(--text);font-size:13px">
         </label>
         <label style="font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:4px">
           Corps :
           <textarea id="spont-corps-${idx}" rows="10"
-            style="background:rgba(255,255,255,0.06);border:1px solid var(--border2);border-radius:8px;padding:10px;color:var(--text);font-size:13px;line-height:1.6;resize:vertical">${escapeHtml(mail.corps)}</textarea>
+            style="background:var(--surface);border:1px solid var(--border2);border-radius:8px;padding:10px;color:var(--text);font-size:13px;line-height:1.6;resize:vertical">${escapeHtml(mail.corps)}</textarea>
         </label>
         <p style="font-size:11px;color:var(--muted2);margin:8px 0 0">Ton CV PDF sera joint automatiquement en pièce jointe.</p>
         <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
-          <button class="btn-run" style="background:rgba(52,211,153,0.15);border-color:rgba(52,211,153,0.3);color:var(--green-fg);font-size:13px;padding:10px 18px"
-            onclick="confirmerEnvoi(${idx}, this)"><i class="fa-solid fa-paper-plane"></i> Envoyer</button>
-          <button class="btn-copy" style="font-size:12px;padding:8px 14px"
+          <button class="btn-run" onclick="confirmerEnvoi(${idx}, this)"><i class="fa-solid fa-paper-plane"></i> Envoyer</button>
+          <button class="btn-copy" style="display:inline-flex"
             onclick="document.getElementById('spont-draft-${idx}').style.display='none'">Annuler</button>
           <span id="spont-sendstatus-${idx}" style="font-size:12px"></span>
         </div>

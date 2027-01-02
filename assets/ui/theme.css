@@ -18,6 +18,11 @@
   --amber: #E08A00; --amber-soft: #FFF4E3; --amber-fg: #8A5400;
   --red: #E0342B;   --red-soft: #FFECEB;   --red-fg: #C4291D;
   --purple: #5E5CE6; --purple-soft: #EFEEFF; --purple-fg: #4B49C8;
+  /* Contours des fonds pales, rail des jauges, halo de saisie. */
+  --accent-line: #BCD9F8; --green-line: #BFE6C9; --amber-line: #F5D9A8; --red-line: #F5C2BE; --purple-line: #CFCEF7;
+  --piste: #E3E9F4; --halo: 0 0 0 4px rgba(0,113,227,.14);
+  /* Largeur commune des pages internes : le titre ne bouge pas d'une page a l'autre. */
+  --page: 1320px;
 
   --sans: 'Inter', -apple-system, 'Segoe UI', system-ui, sans-serif;
   --display: 'Archivo', 'Inter', 'Segoe UI', sans-serif;
@@ -50,6 +55,8 @@ a { text-underline-offset: 3px; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); }
 ::-webkit-scrollbar-thumb:hover { background: var(--muted-2); }
 input, textarea, select { accent-color: var(--accent); }
+/* Un display pose par une classe ne doit pas reveler un element masque. */
+[hidden] { display: none !important; }
 
 /* Dentelure de timbre : demi-cercles creuses sur les quatre bords. */
 .timbre {
@@ -117,18 +124,65 @@ h2, h3, .modal h2, .panel-title { font-weight: 650; letter-spacing: -.015em; }
 .pill-btn { background: var(--surface); border-color: var(--line); font-weight: 550; }
 .pill-btn:hover { background: var(--accent-soft); border-color: transparent; }
 .pill-btn i, .pill-btn.primary i { color: currentColor; }
-.btn, .btn-ghost, .btn-copy, .btn-sec { font-weight: 600; }
-.btn:not(.bleu):not(.btn-primary):hover, .btn-ghost:hover, .btn-copy:hover, .btn-sec:hover, .btn-secondary:hover { background: var(--accent-soft); }
-.btn-primary:disabled { background: var(--line); color: var(--muted); }
+/* Bouton secondaire : blanc, un filet, la meme taille partout. Le gris d'avant se perdait sur le fond de page. */
+.btn:not(.btn-primary, .btn-ghost, .btn-danger), .btn-ghost:not(.btn), .btn-copy, .btn-annuler, .btn-secondary {
+  font-size: 13px; font-weight: 600; line-height: 20px; padding: 7px 15px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-pill); color: var(--ink);
+}
+.btn:not(.bleu, .btn-primary, .btn-ghost, .btn-danger), .btn-ghost:not(.btn), .btn-copy, .btn-annuler, .btn-secondary { background: var(--surface); }
+.btn.btn-ghost { font-weight: 600; }
+.btn.bleu { border-color: var(--accent); color: #fff; }
+.btn.btn-sm { padding: 5px 13px; font-size: 12.5px; }
+.btn:not(.bleu, .btn-primary, .btn-danger):hover, .btn-ghost:hover, .btn-copy:hover, .btn-annuler:hover, .btn-secondary:hover { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-fg); }
+.btn.btn-ghost:hover { border-color: transparent; }
+/* Le document pret a telecharger : ce qu'on vient chercher apres une generation. */
+.btn-copy.fort { background: var(--accent-soft); border-color: var(--accent-line); color: var(--accent-fg); }
+.btn-copy.fort:hover { background: var(--accent-line); }
+:is(.btn, .btn-primary, .btn-run, .btn-copy, .btn-ghost, .btn-annuler, .pill-btn, .btn-assistant, .btn-enregistrer, .pp-gen):disabled,
+.btn-run:disabled:hover {
+  background: var(--piste); border-color: var(--piste); color: var(--muted); opacity: 1; cursor: not-allowed; transform: none;
+}
+
+/* ── Champs : meme fleche, meme halo ── */
+select:not(#_) {
+  appearance: none; -webkit-appearance: none; padding-right: 36px; text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%235D6068' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center;
+}
+.rech { position: relative; display: block; }
+.rech i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted-2); font-size: 12px; pointer-events: none; }
+.rech input {
+  width: 300px; max-width: 100%; padding: 8px 14px 8px 36px; font: 400 13.5px/20px var(--sans); color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.barre .rech { margin-bottom: 9px; }
+:is(.rech input, .simu-voix, .rel-objet, .rel-corps):focus { border-color: var(--accent); box-shadow: var(--halo); outline: none; }
+
+/* ── Onglets : texte cale sur le bord de page, filet bleu sous l'actif ── */
+.onglets, .tabs { gap: 24px; }
+.onglet, .tab { padding: 10px 0 13px; font-size: 14px; }
+.onglet.on::after { left: 0; right: 0; }
+.onglets:has(> :nth-child(7)) { gap: 4px clamp(14px, 1.55vw, 24px); }
+@media (max-width: 1400px) { .onglets:has(> :nth-child(7)) .onglet { font-size: 13.5px; } .onglets:has(> :nth-child(7)) .onglet > i:first-child:not(.fa-spinner) { display: none; } }
+
+/* ── Listes vides, erreurs et chargement : un seul gabarit ── */
+.vide:not(.carte) { padding: 64px 24px; font-size: 14px; }
+.vide-ico, .vide:not(.carte) > i {
+  display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; margin: 0 auto 16px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent-fg); font-size: 20px; opacity: 1;
+}
+.vide h3, .vide strong { font-size: 17px; font-weight: 650; letter-spacing: -.015em; margin-bottom: 5px; }
+.vide:has(> .fa-triangle-exclamation) > i { background: var(--red-soft); color: var(--red-fg); }
 
 /* ── Pages internes : le bord « par avion » court en haut de la feuille ── */
 body:has(> .appnav)::before {
   content: ''; position: fixed; z-index: 45; top: 0; right: 0; left: 268px; height: 5px;
   background: var(--avion);
 }
-.page { padding-top: 48px; }
+.page { max-width: var(--page); padding: 48px 28px 56px; }
 .page .head, .page .tete { margin-bottom: 26px; }
-.page .head p, .page .sous, .page .page-sub { font-size: 15px; color: var(--muted); max-width: 62ch; }
+.page .head p, .page .sous, .page .page-sub { font-size: 15px; color: var(--muted); max-width: 72ch; text-wrap: pretty; }
 @media (max-width: 1180px) { body:has(> .appnav)::before { left: 248px; } }
 @media (max-width: 860px) {
   .shell > .sidebar { padding: 12px 14px; }
@@ -148,13 +202,31 @@ body:has(> .appnav)::before {
 
 /* ── Mes candidatures ── */
 .stat-n { font-weight: 700; font-size: 28px; }
+.stat { padding: 13px 18px; }
 .stat.agir { background: var(--accent-soft); border-color: transparent; }
 .stat.agir .stat-n, .stat.agir .stat-l { color: var(--accent-fg); }
 .tab.on { color: var(--accent-fg); border-bottom-color: var(--accent); font-weight: 600; }
 .tab.on .tab-n { background: var(--accent-soft); color: var(--accent-fg); }
 .facette-btn.on { background: var(--accent); border-color: var(--accent); }
 .page > .liste > .carte, .page .carte { box-shadow: var(--shadow-sm); }
-.carte:hover, .item:hover { transform: none; }
+.carte:hover, .item:hover, .mail.ouvrable:hover, .dossier:hover { transform: none; }
+/* La fiche se lit en trois temps : le poste, ce que l'IA en dit, quoi faire.
+   Les faits bruts perdent leur boite ; seule la nature de l'employeur la garde. */
+.carte .meta { gap: 6px 8px; margin-top: 11px; }
+.chip { padding: 0; border: none; background: none; font-size: 12.5px; }
+.carte .meta .chip + .chip { margin-left: 6px; }
+.justif { color: #3C3F47; max-width: 96ch; margin-top: 10px; text-wrap: pretty; }
+.carte .actions { margin-top: 14px; gap: 9px; align-items: center; }
+.carte .plus { margin: 0; }
+.actions > .plus > summary { padding: 7px 8px; line-height: 20px; }
+.actions > .plus[open] { flex-basis: 100%; order: 1; }
+/* Le lien reste sous le curseur quand la lettre s'ouvre dessous. */
+@supports selector(::details-content) {
+  .actions > .plus, .actions > .plus[open] { display: contents; }
+  .actions > .plus::details-content { flex-basis: 100%; order: 1; }
+  .actions > .plus:not([open])::details-content { display: none; }
+}
+.actions .lettre { margin-top: 4px; max-width: 96ch; }
 /* Le score est un cachet : deux cercles d'encre, comme une obliteration. */
 .score, .score.moyen, .score.bas {
   width: 50px; height: 50px; background: none; font-size: 16px; font-weight: 800;
@@ -163,9 +235,20 @@ body:has(> .appnav)::before {
 .tampon { font-family: var(--sans); letter-spacing: 0; text-transform: none; background: none; box-shadow: none; opacity: .9; }
 
 /* ── Entretiens ── */
+.barre-liste { display: flex; align-items: center; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 20px; }
+.barre-liste :is(.filtres, .chips-mail) { margin: 0; }
+.filtre, .chip-mail { font-family: var(--sans); font-size: 13px; font-weight: 550; padding: 7px 14px; line-height: 18px; background: var(--surface); }
+.item-date, .mail-date { font-size: 12.5px; color: var(--muted); }
+.type-tag { font-size: 12px; }
+.mail-poste, .mail-indices, .mail-choix .choix-label { font-size: 12.5px; }
+/* « Lire » se pose dans le coin au survol : il ne decale plus la date. */
+.mail-lire { position: absolute; right: 16px; bottom: 13px; font-size: 12.5px; }
+.mail:has(.mail-choix) .mail-lire { display: none; }
+.mail-choix button { border-radius: var(--r-pill); font-size: 12.5px; background: var(--surface); border-color: var(--line-strong); }
+.mail-choix button:hover { background: var(--accent-soft); border-color: var(--accent-line); }
 .onglet.on { font-weight: 600; color: var(--accent-fg); border-bottom-color: var(--accent); }
 .onglet.on::after { background: var(--accent); }
-.filtre.on, .chip-mail.on { background: var(--accent-soft); border-color: transparent; color: var(--accent-fg); }
+.filtre.on, .chip-mail.on:not(#_) { background: var(--accent-soft); border-color: transparent; color: var(--accent-fg); }
 .filtre.on .n { background: #fff; color: var(--accent-fg); }
 .fait-lab, .bloc h4, .micro, .result-block-title { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
 
@@ -174,15 +257,31 @@ body:has(> .appnav)::before {
 
 /* ── Utilitaires ── */
 .famille-num { display: none; }
-.famille-tete { min-height: 66px; align-items: flex-start; }
+.famille[data-etape="1"] { --famille-teinte: var(--accent-fg); }
+.famille[data-etape="2"] { --famille-teinte: var(--purple-fg); }
+.famille[data-etape="3"] { --famille-teinte: var(--green-fg); }
+.famille-tete { min-height: 52px; align-items: flex-start; }
 .famille-tete h2 { font-size: 18px; }
 .famille-tete p { font-size: 13.5px; text-wrap: pretty; }
 .outil:hover { transform: none; }
+/* Les dix outils tiennent a l'ecran, portable compris. */
+.page:has(> .familles) { padding-bottom: 20px; }
+.familles { margin-bottom: 16px; }
+@media (max-height: 800px) { .page:has(> .familles) { padding-top: 32px; } .page > .familles .outil { padding: 10px 14px; } .page > .familles .outils { gap: 8px; } .page > .familles .famille-tete { min-height: 46px; margin-bottom: 10px; } }
 .outil:hover .outil-ico { transform: none; }
 .outil-ico.timbre { border-radius: 0; background: color-mix(in srgb, var(--famille-teinte, var(--accent)) 14%, #fff); color: var(--famille-teinte, var(--accent)); }
-.outil-txt b { font-size: 14.5px; font-weight: 650; }
-.panel { border-radius: 20px; }
+.outils { gap: 10px; }
+.outil { padding: 13px 15px; gap: 14px; border-radius: var(--r-lg); }
+.outil-txt b { font-size: 15px; font-weight: 650; }
+.outil-txt i { font-size: 12.5px; }
+.pill { font-size: 12px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.trajet-mode-label { font-size: 12px; letter-spacing: 0; text-transform: none; }
+.panel { border-radius: 20px; scroll-margin-top: 28px; }
 .panel-emoji { background: var(--accent-soft); color: var(--accent-fg); }
+/* Le panneau garde la teinte de l'etape d'ou il vient. */
+:is(#panel-cv, #panel-ldm, #panel-ats, #panel-spontanee, #panel-portfolio) .panel-emoji { background: var(--purple-soft); color: var(--purple-fg); }
+:is(#panel-reponse, #panel-entretien, #panel-simu) .panel-emoji { background: var(--green-soft); color: var(--green-fg); }
+.panel-close:hover { background: var(--line); border-color: transparent; color: var(--ink); }
 
 /* ── Revision ── */
 .illu { background: linear-gradient(180deg, #E3EFFF, #FFF5DC); }
@@ -192,6 +291,9 @@ body:has(> .appnav)::before {
 @media (prefers-reduced-motion: reduce) {
   .rail-don .vap { animation: none; opacity: .8; }
 }
-/* Ici la couleur dit un etat : tons fonces, lisibles sous du blanc. */
-.choix.statuts button[data-v="positif"].on { background: var(--green-fg); }
-.choix.statuts button[data-v="refus"].on { background: var(--red-fg); }
+/* Ici la couleur dit un etat : la meme pastille que sur la fiche. */
+.choix.statuts button.on { font-weight: 600; border-color: currentColor; }
+.choix.statuts button[data-v="attente"].on { background: var(--amber-soft); color: var(--amber-fg); }
+.choix.statuts button[data-v="positif"].on { background: var(--green-soft); color: var(--green-fg); }
+.choix.statuts button[data-v="offre"].on { background: var(--purple-soft); color: var(--purple-fg); }
+.choix.statuts button[data-v="refus"].on { background: var(--red-soft); color: var(--red-fg); }

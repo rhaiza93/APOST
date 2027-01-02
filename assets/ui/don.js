@@ -96,7 +96,7 @@
   }
   function ouvrir() {
     if (!boite) creer();
-    if (!boite.open) { boite.showModal(); neiger(boite); }
+    if (!boite.open) { boite.showModal(); boite.focus(); neiger(boite); }
   }
   window.apostDon = { ouvrir: ouvrir };
 

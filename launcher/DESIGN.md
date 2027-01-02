@@ -22,8 +22,11 @@ c'est poster. Une version tout en jaune a été jugée trop éloignée du produi
 | `--accent-soft` | `#EAF3FF` | fond d'un élément sélectionné, bouton « Lancer » |
 | `--ink` / `--muted` | `#1D1D1F` / `#5D6068` | texte |
 | `--bg` / `--surface` | `#F6F8FC` / `#FFFFFF` | fond / cartes |
+| `--accent-line`, `--green-line`, `--amber-line`, `--red-line`, `--purple-line` | pâles | contour d'un fond `-soft` |
+| `--piste` / `--halo` | `#E3E9F4` / bleu à 14 % | rail d'une jauge, bouton désactivé / champ en saisie |
 | `--jaune` | `#FFCE1F` | le grand timbre ; version pâle pour le café. Rien d'autre |
 
+Jamais de `rgba(...)` ou de code couleur écrit dans une page : il existe un token.
 Chaque plateforme garde sa couleur (`--hue`), sur son timbre uniquement.
 
 ## État des robots
@@ -31,6 +34,20 @@ Chaque plateforme garde sa couleur (`--hue`), sur son timbre uniquement.
 La tuile dit comment s'est passé le dernier passage : `Réussi` (vert), `En panne` (rouge), `Interrompu`
 (ambre), `En cours` (bleu), `Lancé` (résultat inconnu) ou `Jamais lancé` (gris). Le mot porte l'information, la couleur l'appuie.
 La cause est dans l'infobulle et dans la légende du groupe. Règles : `config/etats.js`.
+
+## Composants
+
+- Largeur des pages internes : `--page` (1320 px), la même partout. Le titre ne bouge pas d'un écran à l'autre.
+- Boutons : un seul bleu plein par zone. Le secondaire est blanc avec un filet, 13 px. Le document prêt
+  à télécharger prend `.btn-copy.fort`. Désactivé : fond `--piste`, jamais une simple opacité.
+- Filtres à gauche, recherche à droite (`.barre-liste`, `.rech`), sur une seule ligne.
+- Fiche d'offre : le poste, les faits sans boîte (seule la nature de l'employeur garde sa pastille),
+  l'avis de l'IA, puis les actions. La lettre s'ouvre sous la ligne d'actions.
+- Ce qui est fait ou en place s'efface (fond neutre, coche verte). Ce qui manque prend la couleur.
+- Liste vide ou erreur : `.vide`, icône ronde, titre, une phrase. Rouge seulement pour une erreur.
+- Graphiques (rapport, schémas de Révision) : une seule teinte bleue. Vert, ambre et gris seulement
+  pour une tranche de score, avec les seuils du cachet (85 et 70).
+- Texte d'interface : 12 px au moins.
 
 ## Fenêtres noires
 
