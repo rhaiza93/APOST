@@ -15,6 +15,10 @@ config/config.json
 # enregistrement des Réglages.
 config/config.json.bak
 config/config.json.tmp
+# Toute autre copie : temporaire laissé par une coupure, fichier illisible mis de côté
+config/config.json.*
+*.illisible
+*.tmp
 config.json.bak
 config.json.tmp
 # Écritures en cours et copies de fichiers abîmés : même contenu que l'original.
