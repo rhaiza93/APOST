@@ -1,9 +1,13 @@
 // Banc d'essai des robots : charge un script de scripts/ sans lancer son
 // programme principal, avec une config, une IA et un journal fictifs, et sert
 // des pages HTML locales a la place des vrais sites. Utilise par les tests seuls.
-const fs = require('fs'), path = require('path');
-const noyau = require('./noyau');
-const DOSSIER = path.join(__dirname, '..', 'scripts');
+const fs = require('fs'), os = require('os'), path = require('path');
+const noyau = require('../noyau');
+const { ARGS } = require('./muet');
+const DOSSIER = path.join(__dirname, '..', '..', 'scripts');
+// Lettres, sessions, profils : ce qu'un robot ecrit part dans un dossier jetable.
+const ROOT = fs.mkdtempSync(path.join(os.tmpdir(), 'apost-banc-'));
+process.on('exit', () => { try { fs.rmSync(ROOT, { recursive: true, force: true }); } catch (e) { /* Windows le videra */ } });
 
 const REGLES = ['REGLES DE CALCUL', 'Bareme fictif.', '', 'CV DE REFERENCE : Camille Moreau', 'camille.moreau@example.fr, 06 12 34 56 78',
   'Cheffe de projet informatique depuis 2018.'].join('\n');
@@ -26,7 +30,7 @@ function chargerRobot(nom, { ia = async () => '{}', config = {}, noyau: plus = {
     preuveEnvoi: (page, avant, o = {}) => noyau.preuveEnvoi(page, avant, { ...o, attente: (o.attente || 20000) / 8 }),
     ...plus,
   };
-  const exiger = (m) => (/config-loader/.test(m) ? { chargerConfig: () => ({ ...CONFIG, ...config }), ROOT: path.join(__dirname, '..') }
+  const exiger = (m) => (/config-loader/.test(m) ? { chargerConfig: () => ({ ...CONFIG, ...config }), ROOT }
     : /\/noyau(\.js)?$/.test(m) ? faux : require(m.startsWith('.') ? path.resolve(DOSSIER, m) : m));
   const lire = new Function('require', '__dirname', '__filename', 'process', source + '\nreturn (x) => eval(x);')(exiger, DOSSIER, fichier, process);
   return Object.assign(lire, { journal });
@@ -36,7 +40,7 @@ function chargerRobot(nom, { ia = async () => '{}', config = {}, noyau: plus = {
 async function navigateur() {
   const { chromium } = require('playwright');
   for (const channel of ['msedge', 'chrome', undefined]) {
-    try { return await chromium.launch({ channel, headless: true }); } catch (e) { /* suivant */ }
+    try { return await chromium.launch({ channel, headless: true, args: ARGS }); } catch (e) { /* suivant */ }
   }
   return null;
 }
@@ -53,4 +57,4 @@ async function ouvrir(nav, url, html) {
   return page;
 }
 
-module.exports = { chargerRobot, navigateur, ouvrir, CONFIG, REGLES };
+module.exports = { chargerRobot, navigateur, ouvrir, ROOT };

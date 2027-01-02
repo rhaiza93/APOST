@@ -1,5 +1,5 @@
 // Fonctions d'envoi des robots, exercees sur des pages HTML locales.
-const { chargerRobot, navigateur, ouvrir } = require('./banc');
+const { chargerRobot, navigateur, ouvrir } = require('./qa/banc');
 const N = require('./noyau');
 let ok = 0, ko = 0;
 const t = (nom, vrai, vu) => { if (vrai) ok++; else { ko++; console.log('  ECHEC ' + nom + (vu === undefined ? '' : ' : ' + JSON.stringify(vu))); } };

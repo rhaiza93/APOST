@@ -1,7 +1,7 @@
 // Regles communes aux robots, verifiees sur chacun : note lue, lettre redemandee,
 // dates, echappement du suivi. Ni reseau, ni navigateur.
 const fs = require('fs'), path = require('path');
-const { chargerRobot } = require('./banc');
+const { chargerRobot, ROOT } = require('./qa/banc');
 const { analyserCsv } = require('./csv');
 const N = require('./noyau');
 let ok = 0, ko = 0;
@@ -80,7 +80,7 @@ const info = { nom: 'Chef de projet', employeur: 'Néoflore', lieu: 'Lyon', desc
   {
     const os = require('os'), { execFileSync } = require('child_process');
     const racine = path.join(__dirname, '..'), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'apost-'));
-    for (const d of ['config', 'scripts', path.join('assets', 'ui', 'chiffres.js')]) fs.cpSync(path.join(racine, d), path.join(dir, d), { recursive: true, filter: (x) => !/config\.json|Regles\.txt$/.test(x) });
+    for (const d of ['config', 'scripts', path.join('assets', 'ui', 'chiffres.js')]) fs.cpSync(path.join(racine, d), path.join(dir, d), { recursive: true, filter: (x) => !/config\.json|auth[^\\/]*\.json$|Regles\.txt$/.test(x) });
     fs.copyFileSync(path.join(__dirname, 'config.example.json'), path.join(dir, 'config', 'config.json'));
     const H = ['Source', 'ID_offre', 'Lien offre', 'date_scrap', 'TJM', 'lieu', 'duree', 'nom', 'Employeur', 'score', 'justification', 'lettre_motivation', 'etat_traitement', 'candidature'];
     const suivi = path.join(dir, 'output', 'Suivi.csv');
@@ -97,7 +97,7 @@ const info = { nom: 'Chef de projet', employeur: 'Néoflore', lieu: 'Lyon', desc
     t('rapport : plafond atteint = a la main', offres[6].statut === 'À la main', offres[6].statut);
     t('rapport : rien ne sort du PC, rien ne s\'execute', !/googleapis|<script>alert/.test(html));
 
-    const csv = path.relative(path.join(__dirname, '..'), suivi);
+    const csv = path.relative(ROOT, suivi);
     const lues = chargerRobot('Reponses', { config: { fichiers: { csv } } })('lireCandidatures')().map((c) => c.lien.slice(-1)).join('');
     t('reponses : parties ou peut-etre parties, jamais « bouton absent »', lues === '124', lues);
     fs.rmSync(dir, { recursive: true, force: true });

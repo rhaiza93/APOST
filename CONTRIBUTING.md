@@ -21,7 +21,8 @@ npm install
 npm start
 ```
 
-- Lance `npm test` avant d'envoyer. GitHub le relance de son côté.
+- Lance `npm test` avant d'envoyer (une minute, sans rien envoyer ni toucher à tes réglages). GitHub le relance de son côté.
+- Une page a changé ? `node config/qa/parcours.js` les ouvre toutes dans Edge, vides puis remplies de données fictives, et signale les erreurs.
 - Un sujet par proposition, le plus petit changement qui règle le problème.
 - Le code, les messages et les commentaires sont en français.
 - L'interface suit [launcher/DESIGN.md](launcher/DESIGN.md).
@@ -29,6 +30,8 @@ npm start
 ## Réparer un robot
 
 Chaque site a son fichier dans `scripts/`. Ce qui est commun est dans `config/noyau.js` : passe par lui plutôt que de réécrire une connexion ou un envoi.
+
+`config/envoi.test.js` exerce un envoi sur une page locale : ajoutes-y le cas que tu répares.
 
 Pour essayer sans vider toute une recherche, `APOST_ESSAI=1` arrête le robot après une candidature. **Elle est réellement envoyée** : choisis une recherche où tu veux vraiment postuler.
 

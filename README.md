@@ -210,7 +210,7 @@ Les modèles gratuits brodent volontiers (« j'ai réduit les coûts de 30 % »)
 
 | Où | Ce qui est contrôlé |
 |---|---|
-| **Lettres** | Une phrase qui cite un chiffre ou des coordonnées absents du CV et de l'annonce est retirée |
+| **Lettres** | Une phrase qui cite un chiffre, une certification ou des coordonnées absents du CV et de l'annonce est retirée |
 | **CV adapté** | Employeur, diplôme ou date inconnus : ton CV habituel part à la place |
 | **Formulaires** | Pas de réponse sûre à une question : la candidature t'est laissée |
 | **Révision, entretien** | Les chiffres non vérifiés sont surlignés |
@@ -257,9 +257,9 @@ Lis la raison donnée sous chaque note. Si elle est injuste, corrige ton barème
 </details>
 
 <details>
-<summary><b>« Toutes tes IA ont atteint leur limite »</b></summary>
+<summary><b>« Plus aucune IA disponible »</b></summary>
 <br>
-Les offres gratuites ont un quota par jour. Relance demain, ou ajoute une deuxième clé : elles se relaient.
+Les offres gratuites ont un quota par jour. Relance demain, ou ajoute une deuxième clé : elles se relaient. Si une ligne dit « clé refusée » ou « modèle introuvable », corrige-la dans <b>Réglages › IA & services</b>.
 </details>
 
 <details>
@@ -319,7 +319,7 @@ Node.js et Playwright, sans framework ni étape de compilation. Le serveur n'éc
 npm test
 ```
 
-GitHub Actions lance ces tests à chaque envoi, avec la syntaxe des scripts et les failles connues des dépendances. Les robots ne sont pas testés automatiquement : il faudrait de vrais comptes. Pour en essayer un sans vider toute une recherche, `APOST_ESSAI=1` l'arrête après une candidature, **réellement envoyée**.
+GitHub Actions lance ces tests à chaque envoi, avec la syntaxe des scripts et les failles connues des dépendances. L'envoi des robots y est essayé sur des pages locales, jamais sur les vrais sites : il faudrait de vrais comptes. Pour en essayer un sans vider toute une recherche, `APOST_ESSAI=1` l'arrête après une candidature, **réellement envoyée**.
 
 Pour ajouter un site, pars du robot le plus proche dans `scripts/`. La marche à suivre est dans [CONTRIBUTING.md](CONTRIBUTING.md).
 
