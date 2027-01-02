@@ -712,7 +712,9 @@ async function postuler(page, info, message, regles) {
   // ouvre le formulaire. Sans ce clic, rien ne se passe — d'ou la trace, pour
   // qu'un echec dise desormais a quelle etape il s'est produit.
   const poursuivre = page.locator('.poursuivez-candidature button, button:has-text("Postuler")').first();
-  if (await poursuivre.isVisible({ timeout: 8000 }).catch(() => false)) {
+  // L'un ou l'autre : selon l'offre, le formulaire s'ouvre sans page intermediaire.
+  await noyau.visibleSous(page.locator('.poursuivez-candidature button:visible, button:has-text("Postuler"):visible, #candidature_cards:visible, apec-candidature-form:visible').first(), 8000);
+  if (await poursuivre.isVisible().catch(() => false)) {
     log('  Page « Vous etes sur le point de postuler » : on poursuit…');
     await poursuivre.click({ timeout: 6000 }).catch(() => {});
     await page.waitForTimeout(3000);
@@ -727,8 +729,7 @@ async function postuler(page, info, message, regles) {
     return { ok: false, raison: 'Conditions generales a accepter (a faire a la main)' };
   }
 
-  const formulaireLa = await page.locator('#candidature_cards, apec-candidature-form')
-    .first().isVisible({ timeout: 20000 }).catch(() => false);
+  const formulaireLa = await noyau.visibleSous(page.locator('#candidature_cards, apec-candidature-form').first(), 20000);
   if (!formulaireLa) return { ok: false, raison: 'Formulaire de candidature non ouvert' };
 
   await remplirFormulaireCandidature(page, info, message, regles);
@@ -897,6 +898,7 @@ async function postuler(page, info, message, regles) {
     log(`Resultats dans ${CSV_PATH}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);
     // Sur preuve seulement : un passage termine deconnecte ne doit pas

@@ -298,7 +298,7 @@ async function seConnecterLinkedIn(page, context) {
       // l'attendre a l'aveugle : avant, pressSequentially patientait 30 s sur
       // un champ inexistant et le robot mourait sur un timeout illisible.
       const secours = page.locator('form input[type="text"]:visible, form input:not([type="hidden"]):visible').first();
-      if (await secours.isVisible({ timeout: 8000 }).catch(() => false)) emailInput = secours;
+      if (await noyau.visibleSous(secours, 8000)) emailInput = secours;
     }
 
     // Pas de champ e-mail : soit l'ecran « compte memorise » ne demande que le
@@ -1010,6 +1010,7 @@ async function remplirPopupCandidature(page, lettre) {
     log(`Échecs             : ${echecs ? C.rouge : ''}${echecs}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);   // le suivi d'abord : une candidature partie doit s'y retrouver
     // Sur preuve seulement : voir noyau.sauvegarderSession.

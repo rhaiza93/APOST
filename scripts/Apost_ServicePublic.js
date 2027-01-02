@@ -533,6 +533,7 @@ function canalCandidature(lien) {
     log(`Resultats dans ${CSV_PATH}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);
     // Ce robot ne se connecte a rien : il n'y a pas de preuve a exiger. Le refus

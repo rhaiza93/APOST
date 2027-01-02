@@ -8,7 +8,7 @@ const noyau = require('../config/noyau');
 const { gererJoker } = require('./joker-server');
 const cvCible = require('../config/cv-cible');
 const { CV_TEMPLATES } = require('../assets/ui/cv-modeles.js');
-const { analyserCsv } = require('../config/csv');
+const { lireSuivi } = require('../config/csv');
 const cli = require('../config/cli');
 const etats = require('../config/etats');
 const relances = require('../config/relances');
@@ -276,10 +276,12 @@ function envoyerJson(res, statusCode, data) {
 
 function lireCorpsJson(req) {
   return new Promise((resolve, reject) => {
-    let data = '';
-    req.on('data', (chunk) => { data += chunk; });
+    // Assemble avant de decoder : un « é » a cheval sur deux paquets devenait « �� ».
+    const morceaux = [];
+    req.on('data', (chunk) => { morceaux.push(chunk); });
     req.on('end', () => {
       try {
+        const data = Buffer.concat(morceaux).toString('utf-8');
         resolve(data ? JSON.parse(data) : {});
       } catch (e) {
         reject(e);
@@ -449,8 +451,7 @@ function dateTriable(v) {
 
 // Renvoie { nbOffres, nbEnvoyees } a partir du fichier de suivi
 function lireStatsCsv(chemin) {
-  const texte = fs.readFileSync(chemin, 'utf-8').replace(/^\uFEFF/, '');
-  const lignes = analyserCsv(texte);
+  const lignes = lireSuivi(chemin);
   if (lignes.length < 2) return { nbOffres: 0, nbEnvoyees: 0 };
 
   const entetes = lignes[0].map(function (h) { return (h || '').trim(); });
@@ -481,12 +482,11 @@ function lireStatsCsv(chemin) {
 // du temps a l'utilisateur : le dashboard en montre les mieux notees.
 const MANUELLES_PATH = path.join(ROOT, 'output', 'manuelles-faites.json');
 
-function lireManuellesFaites() {
-  try {
-    const j = JSON.parse(fs.readFileSync(MANUELLES_PATH, 'utf-8'));
-    return Array.isArray(j.faites) ? j.faites : [];
-  } catch (e) { return []; }   // fichier absent au premier lancement, ou illisible
-}
+// Fichier absent : liste vide. Fichier abime : lireJson en garde une copie avant
+// de repartir d'une liste vide, sinon une coche effacait toutes les autres.
+const { lireJson } = noyau;
+function lireListe(chemin, cle) { const j = lireJson(chemin, {}); return j && Array.isArray(j[cle]) ? j[cle] : []; }
+function lireManuellesFaites() { return lireListe(MANUELLES_PATH, 'faites'); }
 
 function ecrireManuellesFaites(liste) {
   fs.mkdirSync(path.dirname(MANUELLES_PATH), { recursive: true });
@@ -515,7 +515,7 @@ function offresManuelles(limite) {
   const chemin = path.join(ROOT, (config.fichiers && config.fichiers.csv) || 'output/Suivi.csv');
   if (!fs.existsSync(chemin)) return { offres: [], total: 0 };
 
-  const lignes = analyserCsv(fs.readFileSync(chemin, 'utf-8').replace(/^﻿/, ''));
+  const lignes = lireSuivi(chemin);
   if (lignes.length < 2) return { offres: [], total: 0 };
   const entetes = lignes[0].map(function (h) { return (h || '').trim(); });
   const col = function (ligne, nom) {
@@ -561,8 +561,7 @@ function offresManuelles(limite) {
 // l'oeil nu. Cette lecture le remet en deux piles utiles : ce que le robot a
 // deja envoye, et les bonnes offres qu'il n'a pas pu traiter lui-meme.
 const RELANCES_PATH = path.join(ROOT, 'output', 'relances.json');
-function lireJson(chemin, defaut) { try { return JSON.parse(fs.readFileSync(chemin, 'utf-8')); } catch (e) { return defaut; } }
-function lireRelancesTraitees() { const j = lireJson(RELANCES_PATH, {}); return Array.isArray(j.traitees) ? j.traitees : []; }
+function lireRelancesTraitees() { return lireListe(RELANCES_PATH, 'traitees'); }
 
 // Candidatures parties depuis 10 a 45 jours, sans reponse connue.
 function lireRelances() {
@@ -588,7 +587,7 @@ function lireEtats() {
   const cfg = lireConfig();
   const chemin = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
   if (!fs.existsSync(chemin)) return sortie;
-  const lignes = analyserCsv(fs.readFileSync(chemin, 'utf-8').replace(/^\uFEFF/, ''));
+  const lignes = lireSuivi(chemin);
   const tete = (lignes[0] || []).map(function (h) { return h.trim(); });
   const iS = tete.indexOf('Source'), iD = tete.indexOf('date_scrap');
   const vues = {};
@@ -607,7 +606,7 @@ function lireCandidatures(limite) {
   const chemin = path.join(ROOT, (config.fichiers && config.fichiers.csv) || 'output/Suivi.csv');
   if (!fs.existsSync(chemin)) return { envoyees: [], aMain: [], stats: videsStats() };
 
-  const lignes = analyserCsv(fs.readFileSync(chemin, 'utf-8').replace(/^﻿/, ''));
+  const lignes = lireSuivi(chemin);
   if (lignes.length < 2) return { envoyees: [], aMain: [], stats: videsStats() };
 
   const entetes = lignes[0].map(function (h) { return (h || '').trim(); });
@@ -820,20 +819,27 @@ function cheminPhotoProfil() {
   return null;
 }
 
-// Écriture de la configuration en deux temps : on écrit à côté, on vérifie que
-// le fichier se relit, puis on remplace. Un writeFileSync direct interrompu
-// (coupure, disque plein, antivirus) laissait un config.json tronqué — et les
-// quinze robots refusaient de démarrer, mots de passe et clés API compris.
+// Écriture de la configuration en deux temps (noyau.ecrireFichier) : un
+// writeFileSync direct interrompu (coupure, disque plein, antivirus) laissait un
+// config.json tronqué, et les quinze robots refusaient de démarrer, mots de
+// passe et clés API compris.
 // La copie .bak garde le dernier état connu bon.
 function ecrireConfig(config) {
   const texte = JSON.stringify(config, null, 2);
-  const temporaire = CONFIG_PATH + '.tmp';
-  fs.writeFileSync(temporaire, texte, 'utf-8');
-  JSON.parse(fs.readFileSync(temporaire, 'utf-8'));   // il se relit : on peut remplacer
   try {
     if (fs.existsSync(CONFIG_PATH)) fs.copyFileSync(CONFIG_PATH, CONFIG_PATH + '.bak');
   } catch (e) { /* pas de sauvegarde possible : on remplace quand meme */ }
-  fs.renameSync(temporaire, CONFIG_PATH);
+  noyau.ecrireFichier(CONFIG_PATH, texte);
+}
+
+// Modifie les reglages a partir de ce que contient le fichier MAINTENANT. Creer
+// une tache Windows prend plusieurs secondes : la planification reecrivait
+// ensuite la copie lue au depart, et effacait un mot de passe ou une cle
+// enregistres entre-temps.
+function modifierConfig(changer) {
+  const config = lireConfig();
+  changer(config);
+  ecrireConfig(config);
 }
 
 function fusionProfondeConfig(base, patch) {
@@ -1003,8 +1009,12 @@ function telechargerTexte(cibleUrl, redirects = 0) {
       r.setEncoding('utf8');
       r.on('data', (c) => { data += c; if (data.length > 3_000_000) { resolve(data); r.destroy(); } });
       r.on('end', () => resolve(data));
+      r.on('error', reject);                       // coupe en plein milieu : la page attendait sans fin
     });
     requete.on('error', reject);
+    // Le delai de Node ne compte que les silences : 45 s au total, redirection non comprise.
+    const garde = setTimeout(() => requete.destroy(new Error('Délai dépassé (45 s)')), 45000);
+    requete.on('close', () => clearTimeout(garde));
     requete.setTimeout(15000, () => requete.destroy(new Error('Délai dépassé (15 s)')));
   });
 }
@@ -1377,7 +1387,9 @@ const server = http.createServer(async (req, res) => {
       // /assets/ui/* (nos CSS/JS/images, susceptibles d'évoluer) → revalidation.
       const cache = url.pathname.startsWith('/vendor/')
         ? 'public, max-age=604800' : 'no-cache';
-      res.writeHead(200, { 'Content-Type': TYPES[ext], 'Cache-Control': cache });
+      const s = fs.statSync(chemin), marque = '"' + Math.round(s.mtimeMs) + '-' + s.size + '"';
+      if (req.headers['if-none-match'] === marque) { res.writeHead(304, { ETag: marque, 'Cache-Control': cache }); res.end(); return; }
+      res.writeHead(200, { 'Content-Type': TYPES[ext], 'Cache-Control': cache, ETag: marque });
       res.end(fs.readFileSync(chemin));
       return;
     }
@@ -1870,9 +1882,7 @@ Consignes de redaction :
       // path.join(ROOT, cvPdf). En n'enregistrant que le nom du fichier, le
       // televersement rendait le CV introuvable pour tous les robots, qui
       // envoyaient alors leurs candidatures sans CV et sans rien signaler.
-      const config = lireConfig();
-      config.fichiers.cvPdf = 'assets/' + nomFichier;
-      ecrireConfig(config);
+      modifierConfig((config) => { config.fichiers = Object.assign({}, config.fichiers, { cvPdf: 'assets/' + nomFichier }); });
 
       return envoyerJson(res, 200, { ok: true, nomFichier });
     }
@@ -1972,14 +1982,16 @@ Consignes de redaction :
         let bounce = false, detail = '';
         try {
           const uids = await client.search({ since: depuis }, { uid: true });
-          for (const uid of (uids || []).sort((a, b) => b - a)) {
-            const msg = await client.fetchOne(uid, { envelope: true, source: true }, { uid: true });
-            if (!msg || !msg.envelope) continue;
-            const from = (((msg.envelope.from || [])[0] || {}).address || '').toLowerCase();
-            const sujet = (msg.envelope.subject || '').toLowerCase();
+          // Les en-tetes d'abord : telecharger chaque mail du jour en entier, pieces
+          // jointes comprises, pour y chercher un avis de non-remise etait tres long.
+          for (const entete of await noyau.lireEnTetes(client, uids)) {
+            const from = (((entete.envelope.from || [])[0] || {}).address || '').toLowerCase();
+            const sujet = (entete.envelope.subject || '').toLowerCase();
             const estBounce = /mailer-daemon|postmaster|mail delivery/.test(from) ||
                               /delivery status|non-remise|non remis|undeliverable|failure|échec|introuvable/.test(sujet);
             if (!estBounce) continue;
+            const msg = await client.fetchOne(entete.uid, { source: true }, { uid: true });
+            if (!msg || !msg.source) continue;
             const source = msg.source.toString().toLowerCase();
             if (source.includes(email.toLowerCase())) {
               bounce = true;
@@ -2190,7 +2202,8 @@ Consignes de redaction :
       try {
         const csv = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
         if (fs.existsSync(csv)) {
-          offresAnalysees = Math.max(0, fs.readFileSync(csv, 'utf-8').split(/\r?\n/).filter((l) => l.trim()).length - 1);
+          // Par ligne de suivi et non par ligne de texte : chaque lettre en compte vingt.
+          offresAnalysees = Math.max(0, lireSuivi(csv).length - 1);
         }
       } catch (e) { /* pas encore de suivi */ }
 
@@ -2300,8 +2313,8 @@ Consignes de redaction :
 
     // ── Planification Windows ───────────────────────────────────────────────
     if (url.pathname === '/api/planification') {
-      const config = lireConfig();
       if (req.method === 'GET') {
+        const config = lireConfig();
         return envoyerJson(res, 200, {
           planifications: config.planifications || {},
           prevenir: { bulle: !(config.prevenir && config.prevenir.bulle === false), mail: !!(config.prevenir && config.prevenir.mail) },
@@ -2319,9 +2332,7 @@ Consignes de redaction :
         try {
           if (!actif) {
             await new Promise(r => exec('schtasks /Delete /TN "' + nomTache + '" /F', () => r()));
-            config.planifications = config.planifications || {};
-            delete config.planifications[script];
-            ecrireConfig(config);
+            modifierConfig((config) => { if (config.planifications) delete config.planifications[script]; });
             return envoyerJson(res, 200, { ok: true, supprimee: true });
           }
 
@@ -2357,10 +2368,10 @@ Consignes de redaction :
             { timeout: 20000, windowsHide: true }, () => ok()));
           if (!cree) return envoyerJson(res, 500, { erreur: derniereErreur.slice(0, 300) || 'Windows a refusé la création de la tâche.' });
 
-          config.planifications = config.planifications || {};
-          config.planifications[script] = { heure, jours: jrs };
-          if (prevenir) config.prevenir = { bulle: prevenir.bulle !== false, mail: prevenir.mail === true };
-          ecrireConfig(config);
+          modifierConfig((config) => {
+            config.planifications = Object.assign({}, config.planifications, { [script]: { heure, jours: jrs } });
+            if (prevenir) config.prevenir = { bulle: prevenir.bulle !== false, mail: prevenir.mail === true };
+          });
           return envoyerJson(res, 200, { ok: true });
         } catch (e) { return envoyerJson(res, 500, { erreur: e.message }); }
       }
@@ -2403,9 +2414,7 @@ Consignes de redaction :
           fs.mkdirSync(path.dirname(ENTRETIENS_PATH), { recursive: true });
           // Ecriture atomique : une coupure en plein write laisserait sinon un
           // fichier tronque, donc tous les entretiens perdus.
-          const tmp = ENTRETIENS_PATH + '.tmp';
-          fs.writeFileSync(tmp, JSON.stringify(body.entretiens, null, 2), 'utf-8');
-          fs.renameSync(tmp, ENTRETIENS_PATH);
+          noyau.ecrireFichier(ENTRETIENS_PATH, JSON.stringify(body.entretiens, null, 2));
           return envoyerJson(res, 200, { ok: true });
         } catch (e) { return envoyerJson(res, 500, { erreur: e.message }); }
       }
@@ -2448,9 +2457,7 @@ Consignes de redaction :
         if (!Array.isArray(body.dossiers)) return envoyerJson(res, 400, { erreur: 'dossiers manquant ou invalide' });
         try {
           fs.mkdirSync(path.dirname(REVISION_PATH), { recursive: true });
-          const tmp = REVISION_PATH + '.tmp';
-          fs.writeFileSync(tmp, JSON.stringify(body.dossiers, null, 2), 'utf-8');
-          fs.renameSync(tmp, REVISION_PATH);
+          noyau.ecrireFichier(REVISION_PATH, JSON.stringify(body.dossiers, null, 2));
           return envoyerJson(res, 200, { ok: true });
         } catch (e) { return envoyerJson(res, 500, { erreur: e.message }); }
       }
@@ -2489,9 +2496,7 @@ Consignes de redaction :
         const cfg = lireConfig();
         const csvPath = path.join(ROOT, cfg.fichiers.csv || 'output/Suivi.csv');
         if (!fs.existsSync(csvPath)) return envoyerJson(res, 200, { offres: [] });
-        const raw = fs.readFileSync(csvPath, 'utf-8');
-        const txt = raw.charCodeAt(0) === 0xFEFF ? raw.slice(1) : raw;
-        const lignes = analyserCsv(txt);
+        const lignes = lireSuivi(csvPath);
         if (lignes.length < 2) return envoyerJson(res, 200, { offres: [] });
         const headers = lignes[0].map(function(h){ return h.trim(); });
         const offres = lignes.slice(1).map(function(cols){

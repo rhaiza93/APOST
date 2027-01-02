@@ -70,7 +70,7 @@ async function fermerPopups(page) {
 // autre robot. Deux robots lances a la suite, et le premier perdait son
 // navigateur en pleine course : France Travail est mort dix-neuf secondes apres
 // son demarrage, pendant la saisie de son code de securite.
-function chargerCsvExistant() { const c = new Set(); if (fs.existsSync(CSV_PATH)) { const l = require('../config/csv').analyserCsv(fs.readFileSync(CSV_PATH,'utf-8')); for (let i=1;i<l.length;i++){const cols=l[i];if(cols[2]&&cols[CSV_HEADERS.indexOf('etat_traitement')]!=='Erreur IA')c.add(cols[2].trim());} } else { fs.mkdirSync(path.dirname(CSV_PATH),{recursive:true}); fs.writeFileSync(CSV_PATH,CSV_HEADERS.join(';')+'\n','utf-8'); } return c; }
+function chargerCsvExistant() { const c = new Set(); if (fs.existsSync(CSV_PATH)) { const l = require('../config/csv').analyserCsv(fs.readFileSync(CSV_PATH,'utf-8')); for (let i=1;i<l.length;i++){const cols=l[i];if(cols[2]&&cols[CSV_HEADERS.indexOf('etat_traitement')]!=='Erreur IA')c.add(cols[2].trim());} } return c; }
 function ajouterCsv(d) {
   // Delegue au noyau : meme tampon anti-verrou Excel que les autres robots,
   // avec en plus une derniere tentative d'ecriture a la fermeture du processus.
@@ -467,7 +467,7 @@ async function envoiConfirme(page, avant) {
     }
     }
     await context.storageState({path:AUTH_PATH});
-  } catch(err) { log(C.r+'Erreur globale : '+err.message+C.w); } finally { await context.close().catch(()=>{}); }
+  } catch(err) { logErr('Erreur globale : '+err.message); process.exitCode = 1; } finally { await context.close().catch(()=>{}); }
   log('\n'+C.m+'────────── Bilan HelloWork ──────────'+C.w);
   prog.bilan();
   log('  Offres analysees          : '+analysees);

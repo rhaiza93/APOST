@@ -331,7 +331,7 @@ async function connexionParMotDePasse(page) {
   log('  Repli : connexion Meteojob par e-mail et mot de passe…');
 
   const email = page.locator('input#login').first();
-  if (!(await email.isVisible({ timeout: 6000 }).catch(() => false))) return false;
+  if (!(await noyau.visibleSous(email, 6000))) return false;
   await email.fill(MJ.email).catch(() => {});
   await page.waitForTimeout(300);
   const continuer = page.locator('button:has-text("Continuer avec un e-mail")').first();
@@ -340,7 +340,7 @@ async function connexionParMotDePasse(page) {
   await page.waitForTimeout(2000);
 
   const pass = page.locator('input#password').first();
-  if (!(await pass.isVisible({ timeout: 8000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(pass, 8000))) {
     logWarn('  Champ mot de passe non affiche : adresse inconnue de Meteojob ?');
     return false;
   }
@@ -668,7 +668,7 @@ async function remplirFormulaire(page, info, message) {
     }
   }
   const zone = form.locator('textarea[formcontrolname="message"], textarea').first();
-  if (!(await zone.isVisible({ timeout: 6000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(zone, 6000))) {
     logWarn('Champ « Message au recruteur » introuvable.');
     return false;
   }
@@ -748,8 +748,7 @@ async function postuler(page, info, message) {
     return { ok: false, raison: 'Candidature sur le site de l\'entreprise' };
   }
 
-  const formulaireLa = await page.locator('app-job-application-form')
-    .first().isVisible({ timeout: 15000 }).catch(() => false);
+  const formulaireLa = await noyau.visibleSous(page.locator('app-job-application-form').first(), 15000);
   if (!formulaireLa) return { ok: false, raison: 'Formulaire de candidature non ouvert' };
 
   if (!(await remplirFormulaire(page, info, message))) {
@@ -932,6 +931,7 @@ async function postuler(page, info, message) {
     log(`Resultats dans ${CSV_PATH}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);
     // Sur preuve seulement : voir noyau.sauvegarderSession.

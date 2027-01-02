@@ -3,28 +3,50 @@
 // contenir des retours a la ligne (justification, lettre). Decouper sur « \n »
 // comptait chaque ligne de lettre comme une offre de plus : 18 645 « offres »
 // pour 14 061 reelles.
+// Le texte est saute de separateur en separateur : lettre par lettre, un suivi
+// de 5 000 offres demandait plus de 100 ms a chaque lecture.
 function analyserCsv(texte) {
   const t = String(texte || '').replace(/^\uFEFF/, '');
   const lignes = [];
+  const borne = /[";\r\n]/g;
   let champ = '';
   let ligne = [];
-  let dansGuillemets = false;
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (dansGuillemets) {
-      if (c === '"') {
-        if (t[i + 1] === '"') { champ += '"'; i++; }   // guillemet echappe
-        else dansGuillemets = false;
-      } else champ += c;
-      continue;
+  let i = 0;
+  const finir = () => { ligne.push(champ); champ = ''; };
+  while (i < t.length) {
+    borne.lastIndex = i;
+    const m = borne.exec(t);
+    if (!m) { champ += t.slice(i); break; }
+    if (m.index > i) champ += t.slice(i, m.index);
+    i = m.index + 1;
+    const c = m[0];
+    if (c === ';') finir();
+    else if (c === '\n') { finir(); lignes.push(ligne); ligne = []; }
+    else if (c === '"') {
+      for (;;) {                                           // jusqu'au guillemet fermant
+        const f = t.indexOf('"', i);
+        if (f < 0) { champ += t.slice(i); i = t.length; break; }
+        champ += t.slice(i, f);
+        i = f + 1;
+        if (t[i] !== '"') break;
+        champ += '"'; i++;                                  // guillemet echappe
+      }
     }
-    if (c === '"') { dansGuillemets = true; continue; }
-    if (c === ';') { ligne.push(champ); champ = ''; continue; }
-    if (c === '\r') continue;
-    if (c === '\n') { ligne.push(champ); lignes.push(ligne); ligne = []; champ = ''; continue; }
-    champ += c;
   }
-  if (champ !== '' || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+  if (champ !== '' || ligne.length) { finir(); lignes.push(ligne); }
   return lignes.filter((l) => l.length > 1 || (l[0] || '').trim() !== '');
 }
-module.exports = { analyserCsv };
+
+// Le meme suivi est relu par chaque page et chaque compteur du launcher : on
+// garde la derniere lecture tant que le fichier n'a pas change. Ne pas modifier
+// les lignes rendues.
+const _lus = new Map();
+function lireSuivi(chemin) {
+  const s = require('fs').statSync(chemin, { bigint: true });
+  const version = s.mtimeNs + '|' + s.size, deja = _lus.get(chemin);
+  if (deja && deja.version === version) return deja.lignes;
+  const lignes = analyserCsv(require('fs').readFileSync(chemin, 'utf-8'));
+  _lus.clear(); _lus.set(chemin, { version, lignes });
+  return lignes;
+}
+module.exports = { analyserCsv, lireSuivi };

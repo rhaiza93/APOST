@@ -3265,6 +3265,7 @@ if (await btnEnvoyer.isVisible({ timeout: 800 }).catch(() => false)) {
 
   } catch(err){
     logErr('Erreur globale : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     // Sans ce finally, une erreur en cours de route laissait Edge ouvert et le
     // processus suspendu : Playwright maintient le programme en vie tant qu'un

@@ -431,7 +431,7 @@ function nettoyerHtml(html) {
 
           // Lien externe (bouton "Postuler")
           const boutonPostuler = jobPage.locator('a[data-testid="job_header-button-apply"]');
-          if (await boutonPostuler.first().isVisible({ timeout: 5000 }).catch(() => false)) {
+          if (await noyau.visibleSous(boutonPostuler.first(), 5000)) {
             const href = await boutonPostuler.first().getAttribute('href').catch(() => null);
             if (href) lienExterne = href;
           }
@@ -500,6 +500,7 @@ function nettoyerHtml(html) {
     noyau.bilanSelecteurs(logWarn);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);   // le suivi d'abord : une candidature partie doit s'y retrouver
     await context.close().catch(() => {});

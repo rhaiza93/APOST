@@ -435,9 +435,9 @@ async function ouvrirPageConnexion(page, timeout = 45000) {
   for (const chemin of CHEMINS_CONNEXION) {
     await page.goto(BASE + chemin, { waitUntil: 'domcontentloaded', timeout }).catch(() => {});
     await page.waitForTimeout(1500);
-    const preuve = await page.locator(
+    const preuve = await noyau.visibleSous(page.locator(
       'a[href*="auth/linkedin"], input[autocomplete="current-password"], input[type="password"], input[name="email"]'
-    ).first().isVisible({ timeout: 6000 }).catch(() => false);
+    ).first(), 6000);
     if (preuve) {
       if (chemin !== CHEMINS_CONNEXION[0]) {
         logWarn(`  Page de connexion servie par ${chemin} et non ${CHEMINS_CONNEXION[0]} : l'adresse a rebouge.`);
@@ -1154,6 +1154,7 @@ async function postuler(page, info, lettre, regles, inf) {
     log(`Resultats dans ${CSV_PATH}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     // La lettre du dernier passage ne sert plus a rien sur le disque : son
     // texte est deja dans Suivi.csv, et la laisser tromperait sur son contenu.

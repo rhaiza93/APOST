@@ -92,12 +92,7 @@ function parseCsvContent(contenu) {
 
 function chargerCsvExistant() {
   const connus = new Set();
-  if (!fs.existsSync(CSV_PATH)) {
-    fs.mkdirSync(path.dirname(CSV_PATH), { recursive: true });
-    // BOM UTF-8 : sans lui, Excel sous Windows casse les accents.
-    fs.writeFileSync(CSV_PATH, '﻿' + CSV_HEADERS.join(';') + '\n', 'utf-8');
-    return connus;
-  }
+  if (!fs.existsSync(CSV_PATH)) return connus;   // cree par le noyau a la premiere offre
   const lignes = parseCsvContent(fs.readFileSync(CSV_PATH, 'utf-8').replace(/^﻿/, ''));
   const iUrl = CSV_HEADERS.indexOf('Lien offre');
   for (let i = 1; i < lignes.length; i++) {
@@ -748,7 +743,8 @@ async function postuler(page) {
 
     await context.storageState({ path: AUTH_PATH }).catch(() => {});
   } catch (err) {
-    log(C.r + 'Erreur globale : ' + err.message + C.w);
+    logErr('Erreur globale : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     viderBufferCsv();
     await context.close().catch(() => {});

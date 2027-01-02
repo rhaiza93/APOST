@@ -69,8 +69,18 @@ async function modules() {
 // n'empeche pas de demarrer.
 async function navigateur() {
   const e = cli.etape('Navigateur de secours');
+  // Playwright pose ce temoin une fois Chromium entierement installe. Le lire
+  // evite de charger Playwright (un tiers de seconde) a chaque demarrage.
+  const dejaInstalle = () => {
+    try {
+      if (process.platform !== 'win32' || process.env.PLAYWRIGHT_BROWSERS_PATH) return false;
+      const { revision } = JSON.parse(fs.readFileSync(path.join(ROOT, 'node_modules', 'playwright-core', 'browsers.json'), 'utf8')).browsers.find((b) => b.name === 'chromium');
+      const dossier = path.join(process.env.LOCALAPPDATA, 'ms-playwright', 'chromium-' + revision);
+      return fs.existsSync(path.join(dossier, 'INSTALLATION_COMPLETE')) && fs.existsSync(path.join(dossier, 'chrome-win64', 'chrome.exe'));
+    } catch (err) { return false; }
+  };
   const present = () => { try { return fs.existsSync(require('playwright').chromium.executablePath()); } catch (err) { return false; } };
-  if (present()) return e.ok('Chromium prêt');
+  if (dejaInstalle() || present()) return e.ok('Chromium prêt');
   e.avancer(null, 'téléchargement');
   const r = await executer(process.execPath, [path.join(ROOT, 'node_modules', 'playwright', 'cli.js'), 'install', 'chromium'], (t) => {
     const m = [...t.matchAll(/(\d+)% of ([\d.]+) MiB/g)].pop();

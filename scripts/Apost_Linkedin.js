@@ -1033,7 +1033,7 @@ async function abandonnerCandidature(page) {
       if (!emailInput) {
         // Dernier recours : n'importe quel champ texte visible du formulaire
         const secours = page.locator('form input[type="text"]:visible, form input:not([type="hidden"]):visible').first();
-        if (await secours.isVisible({ timeout: 8000 }).catch(() => false)) emailInput = secours;
+        if (await noyau.visibleSous(secours, 8000)) emailInput = secours;
       }
 
       const emailVisible = emailInput !== null;
@@ -1316,6 +1316,7 @@ async function abandonnerCandidature(page) {
     noyau.bilanSelecteurs(logWarn);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);   // le suivi d'abord : une candidature partie doit s'y retrouver
     await context.close().catch(() => {});

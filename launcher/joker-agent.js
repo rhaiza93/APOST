@@ -9,13 +9,14 @@
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { ecrireFichier, lireJson } = require('../config/fichiers');
 
 const ETAPES_MAX = 45;
 const VERBE = { cliquer: 'Clic sur', remplir: 'Rempli', choisir: 'Choisi dans', cocher: 'Coché', joindre_cv: 'CV joint à', touche: 'Touche', defiler: 'Défilement', aller: 'Ouverture de', attendre: 'Attente', code_email: 'Code saisi dans', lien_email: 'Lien de confirmation ouvert' };
 
 function cheminComptes(ROOT) { return path.join(ROOT, 'config', 'auth-joker-comptes.json'); }
-function lireComptes(ROOT) { try { return JSON.parse(fs.readFileSync(cheminComptes(ROOT), 'utf-8')); } catch (e) { return {}; } }
-function ecrireComptes(ROOT, c) { fs.writeFileSync(cheminComptes(ROOT), JSON.stringify(c, null, 2), 'utf-8'); }
+function lireComptes(ROOT) { return lireJson(cheminComptes(ROOT), {}) || {}; }
+function ecrireComptes(ROOT, c) { ecrireFichier(cheminComptes(ROOT), JSON.stringify(c, null, 2)); }
 
 // emploi.sncf.com et compte.sncf.com partagent le même compte : on range par
 // domaine principal.

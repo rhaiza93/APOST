@@ -6,6 +6,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 const fs = require('fs');
 const path = require('path');
+const { ecrireFichier } = require('./fichiers');
 
 const DOSSIER = path.join(__dirname, '..', 'output', 'etats');
 // « Freelance.com » -> freelancecom : le meme identifiant que le launcher.
@@ -16,7 +17,7 @@ const idSource = (source) => SOURCES[idRobot(source)] || idRobot(source);
 function noter(nom, etat, dossier = DOSSIER) {
   try {
     fs.mkdirSync(dossier, { recursive: true });
-    fs.writeFileSync(path.join(dossier, idRobot(nom) + '.json'), JSON.stringify(etat));
+    ecrireFichier(path.join(dossier, idRobot(nom) + '.json'), JSON.stringify(etat));
   } catch (e) { /* un etat perdu ne doit jamais arreter un robot */ }
 }
 
@@ -60,4 +61,4 @@ function verdict(e, { maintenant = Date.now(), enVie = vivant } = {}) {
   return { genre: 'ok', quand, detail: e.lues ? e.lues + ' offre' + (e.lues > 1 ? 's' : '') + ' lue' + (e.lues > 1 ? 's' : '') + ', ' + (e.envoyees || 0) + ' envoyée' + (e.envoyees > 1 ? 's' : '') + '.' : 'Aucune nouvelle offre cette fois-là.' };
 }
 
-module.exports = { noter, lireTous, verdict, lireConnexion, idRobot, idSource };
+module.exports = { vivant, noter, lireTous, verdict, lireConnexion, idRobot, idSource };

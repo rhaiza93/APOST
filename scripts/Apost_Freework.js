@@ -592,7 +592,7 @@ async function ouvrirEtapeLinkedIn(page, context) {
   }
 
   const bouton = page.locator('button:has-text("Se connecter avec LinkedIn")').first();
-  if (!(await bouton.isVisible({ timeout: 10000 }).catch(() => false))) {
+  if (!(await noyau.visibleSous(bouton, 10000))) {
     logWarn('  Bouton « Se connecter avec LinkedIn » introuvable sur /fr/login.');
     const vu = await noyau.decrirePage(page);
     if (vu) logWarn(`  Boutons vus : ${vu.boutons.join(' | ') || 'aucun'}`);
@@ -900,42 +900,8 @@ async function ouvrirEtapeLinkedIn(page, context) {
     let ignorees = 0;
     let echecs = 0;
 
-    // --- Limiteur : au max 2 appels IA simultanés, quel que soit le nombre d'onglets ouverts ---
-    function creerLimiteur(maxConcurrent, delaiApresMs = 0) {
-      let enCours = 0;
-      const file = [];
-
-      function acquerir() {
-        return new Promise((resolve) => {
-          if (enCours < maxConcurrent) {
-            enCours++;
-            resolve();
-          } else {
-            file.push(() => {
-              enCours++;
-              resolve();
-            });
-          }
-        });
-      }
-
-      async function liberer() {
-        if (delaiApresMs) await sleep(delaiApresMs);
-        enCours--;
-        if (file.length > 0) file.shift()();
-      }
-
-      return async function limiter(fn) {
-        await acquerir();
-        try {
-          return await fn();
-        } finally {
-          await liberer();
-        }
-      };
-    }
-
-    const limiterIA = creerLimiteur(1, 3000);
+    // Un appel IA a la fois, quel que soit le nombre d'onglets ouverts, et 3 s entre deux.
+    const limiterIA = noyau.creerLimiteur(1, 3000);
 
 
 // --- Traite une offre : ouverture, extraction, scoring, candidature auto, écriture CSV ---
@@ -1236,6 +1202,7 @@ async function ouvrirEtapeLinkedIn(page, context) {
     noyau.bilanSelecteurs(logWarn);
   } catch (err) {
     logErr('Erreur : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     // Le bilan est dans le finally, PAS a la fin du try. Releve le 07/10 : un
     // timeout de navigation sur la derniere page a traverse la boucle et le

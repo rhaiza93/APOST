@@ -1077,7 +1077,7 @@ async function postuler(page, info, message, regles) {
   const racine = page.locator('.ReactModal__Content').last();
   // 18 s plutot que 8 : sur un reseau lent/sature la fenetre React met du temps
   // a s'afficher, et une bonne offre finissait en « Formulaire non ouvert ».
-  const modaleLa = await racine.isVisible({ timeout: 18000 }).catch(() => false);
+  const modaleLa = await noyau.visibleSous(racine, 18000);
   if (!modaleLa) {
     // Certaines missions envoient directement, sans fenetre intermediaire.
     const corps = (await page.locator('body').innerText({ timeout: 3000 }).catch(() => '')) || '';
@@ -1249,6 +1249,7 @@ async function postuler(page, info, message, regles) {
     log(`Resultats dans ${CSV_PATH}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);
     // Sur preuve seulement : voir noyau.sauvegarderSession.

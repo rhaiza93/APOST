@@ -16,6 +16,8 @@ const https = require('https');
 const cli = require('./cli');
 const { mesurerPassage } = require('./bilan');
 const etats = require('./etats');
+const { analyserCsv, lireSuivi } = require('./csv');
+const { ecrireFichier, lireJson, patienter, forcer } = require('./fichiers');
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -23,8 +25,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Sans timeout, une API qui accepte la connexion puis ne repond jamais fige le
 // robot indefiniment : le lancement planifie de la nuit ne rendrait jamais la
 // main. On coupe a 90 s, largement au-dessus d'une generation de lettre.
+// Le delai de Node ne compte que les silences : une API qui envoie une espace
+// de temps en temps (OpenRouter) pouvait tenir le robot sans fin. Deux fois le
+// delai au total, quoi qu'il arrive.
 function requeteHttps(options, corps, timeoutMs = 90000) {
+  let garde;
   return new Promise((resolve, reject) => {
+    const trop = (ms) => { const e = new Error('Delai depasse (' + Math.round(ms / 1000) + ' s)'); reject(e); req.destroy(e); };
+    garde = setTimeout(() => trop(timeoutMs * 2), timeoutMs * 2);
     const req = https.request(options, (rs) => {
       let d = '';
       rs.setEncoding('utf8'); // sinon un accent a cheval sur deux paquets est abime
@@ -53,11 +61,11 @@ function requeteHttps(options, corps, timeoutMs = 90000) {
         }
       });
     });
-    req.setTimeout(timeoutMs, () => { req.destroy(new Error('Delai depasse (' + Math.round(timeoutMs / 1000) + ' s)')); });
+    req.setTimeout(timeoutMs, () => trop(timeoutMs));
     req.on('error', reject);
     if (corps) req.write(corps);
     req.end();
-  });
+  }).finally(() => clearTimeout(garde));
 }
 
 // Traduction des erreurs d'API en francais lisible. Un "HTTP 429" brut ne dit
@@ -89,8 +97,23 @@ function resumerErreurIA(fournisseur, err) {
 // Un quota JOURNALIER ne se libere pas en douze secondes : le relancer faisait
 // perdre 12 s par appel, deux fois par question, sur un echec certain. Seules
 // les limites par minute valent une nouvelle tentative.
-// Fournisseurs a court de quota du jour, pour la duree du processus.
-const _quotaEpuise = new Set();
+// Fournisseurs ecartes. Un robot les ecarte jusqu'a la fin de son passage. Le
+// launcher, lui, reste ouvert des jours : une cle corrigee dans les Reglages, ou
+// un quota revenu le lendemain, restaient refuses jusqu'a son redemarrage.
+const _ecartes = new Map(); // nom -> { reglage, fin, muet }
+const _reglageIA = (f) => f.clef + '|' + f.modele;
+const ecarter = (f, minutes, muet = false) => _ecartes.set(f.nom, { reglage: _reglageIA(f), muet, fin: _robotCandidat ? Infinity : Date.now() + minutes * 60000 });
+function estEcarte(f) {
+  const e = _ecartes.get(f.nom);
+  if (!e) return false;
+  if (e.reglage === _reglageIA(f) && Date.now() < e.fin) return true;
+  _ecartes.delete(f.nom); _silencieux.delete(f.nom);
+  return false;
+}
+// Une box qui redemarre fait taire toutes les IA a la fois : le robot s'arretait
+// pour la nuit. Il patiente et reessaie, trois fois au plus.
+const _ATTENTE_SILENCE_MS = Number(process.env.APOST_IA_ATTENTE_MS) || 2 * 60000;
+let _reprisesSilence = 0;
 
 // Un fournisseur qui ne repond pas du tout, lui, n'etait jamais ecarte : il
 // etait retente a chaque offre, trois fois, avec un delai de 90 s a chaque
@@ -466,20 +489,38 @@ async function interrogerIA(prompt, options = {}) {
   // Ceux en pause « par minute » passent en dernier : on ne les rappelle que
   // si tous les autres ont echoue.
   const enPause = (f) => (_enPause.get(f.nom) || 0) > Date.now();
-  const disponibles = tous.filter((f) => !_quotaEpuise.has(f.nom));
-  const configures = [...disponibles.filter((f) => !enPause(f)), ...disponibles.filter(enPause)];
+  const disponibles = tous.filter((f) => !estEcarte(f));
+  const configures = [...disponibles.filter((f) => !enPause(f)), ...disponibles.filter(enPause).sort((a, b) => _enPause.get(a.nom) - _enPause.get(b.nom))];
   if (tous.length && !configures.length) {
+    const noms = tous.map((f) => f.nom).join(', ');
+    const muets = tous.filter((f) => _ecartes.get(f.nom).muet);
+    if (_robotCandidat && muets.length && _reprisesSilence < 3) {
+      _reprisesSilence++;
+      journal('    Plus de réponse des IA (' + muets.map((f) => f.nom).join(', ') + ') : nouvel essai dans ' + Math.round(_ATTENTE_SILENCE_MS / 1000) + ' s (' + _reprisesSilence + '/3).');
+      await sleep(_ATTENTE_SILENCE_MS);
+      for (const f of muets) { _ecartes.delete(f.nom); _silencieux.delete(f.nom); }
+      return interrogerIA(prompt, options);
+    }
     if (_robotCandidat) {
       // Continuer ouvrait toutes les offres restantes pour rien, une erreur chacune.
-      console.error('  Toutes tes IA ont atteint leur limite (' + [..._quotaEpuise].join(', ') + ') : le robot s\'arrete. Les offres restantes seront lues au prochain lancement.');
+      console.error('  ' + (muets.length ? 'Tes IA ne répondent plus' : 'Plus aucune IA disponible, limite atteinte ou réglage refusé') + ' (' + noms + ') : le robot s\'arrete. Les offres restantes seront lues au prochain lancement.');
       process.exit(1);
     }
-    throw new Error('Plus aucun fournisseur IA disponible (quota du jour, crédit ou clé) : ' + [..._quotaEpuise].join(', ') + '. Reessaie demain ou ajoute une autre cle.');
+    throw new Error('Plus aucun fournisseur IA disponible (quota du jour, crédit ou clé) : ' + noms + '. Reessaie plus tard ou ajoute une autre cle.');
   }
   if (configures.length === 0) {
     // Message explicite plutot qu'un HTTP 400 sur "key=undefined", qui est la
     // facon dont plusieurs robots echouaient jusqu'ici.
     throw new Error("Aucune cle IA renseignee. Ouvre le launcher, Reglages > IA et services, et colle au moins une cle (Mistral, Groq, Gemini, OpenRouter, Z.ai ou SiliconFlow).");
+  }
+
+  // Tous en pause : on attend que le premier se libere. Le rappeler trop tot
+  // rapportait un refus de plus, et l'offre finissait souvent perdue.
+  if (configures.every(enPause)) {
+    // Depuis une page du launcher, quelqu'un regarde l'ecran : 20 s au plus.
+    const attente = Math.min(_robotCandidat ? Infinity : 20000, Math.max(0, _enPause.get(configures[0].nom) - Date.now()));
+    journal('    Toutes les IA sont en pause, reprise dans ' + Math.ceil(attente / 1000) + ' s.');
+    await sleep(attente);
   }
 
   const echecs = [];
@@ -502,7 +543,7 @@ async function interrogerIA(prompt, options = {}) {
           ));
           const texte = reponse && reponse.choices && reponse.choices[0] && reponse.choices[0].message && reponse.choices[0].message.content;
           if (!texte || !texte.trim()) throw new Error('Reponse vide');
-          _silencieux.delete(f.nom); _enPause.delete(f.nom);
+          _silencieux.delete(f.nom); _enPause.delete(f.nom); _reprisesSilence = 0;
           return options.brut ? texte.trim() : humaniser(texte.trim());
         }
 
@@ -520,7 +561,7 @@ async function interrogerIA(prompt, options = {}) {
           && reponse.candidates[0].content && reponse.candidates[0].content.parts
           && reponse.candidates[0].content.parts[0] && reponse.candidates[0].content.parts[0].text;
         if (!texteG || !texteG.trim()) throw new Error('Reponse vide');
-        _silencieux.delete(f.nom); _enPause.delete(f.nom);
+        _silencieux.delete(f.nom); _enPause.delete(f.nom); _reprisesSilence = 0;
         return options.brut ? texteG.trim() : humaniser(texteG.trim());
       } catch (e) {
         const resume = resumerErreurIA(f.nom, e);
@@ -530,8 +571,8 @@ async function interrogerIA(prompt, options = {}) {
           if (reseau) await new Promise((r) => setTimeout(r, 3000));
           const n = (_silencieux.get(f.nom) || 0) + (reseau ? 0 : 1);
           _silencieux.set(f.nom, n);
-          if (n >= _SILENCES_AVANT_ECART && !_quotaEpuise.has(f.nom)) {
-            _quotaEpuise.add(f.nom);
+          if (n >= _SILENCES_AVANT_ECART) {
+            ecarter(f, 10, true);
             journal('    ' + f.nom + ' : ' + n + ' silences de suite, ecarte jusqu\'a la fin du run.');
             echecs.push(f.nom + ' : sans reponse');
             break;
@@ -548,16 +589,17 @@ async function interrogerIA(prompt, options = {}) {
             break;
           }
         }
-        // Solde nul ou cle refusee : rien ne changera pendant ce passage.
-        if ([401, 402].includes(e.statusCode)) {
-          _quotaEpuise.add(f.nom);
-          const motif = f.nom + (e.statusCode === 402 ? ' : plus de crédit sur ce compte' : ' : clé refusée, à vérifier dans les Réglages');
+        // Solde nul, cle refusee (Gemini le dit en 400) ou modele retire : rien ne
+        // changera pendant ce passage, et chaque offre repayait l'appel perdu.
+        if ([401, 402, 404].includes(e.statusCode) || (e.statusCode === 400 && /api[ _]key[ _](not valid|invalid|expired)/i.test(e.message))) {
+          ecarter(f, 60);
+          const motif = f.nom + (e.statusCode === 402 ? ' : plus de crédit sur ce compte' : e.statusCode === 404 ? ' : modèle introuvable, à changer dans les Réglages' : ' : clé refusée, à vérifier dans les Réglages');
           journal('    ' + motif + ', écarté pour ce passage.');
           echecs.push(motif);
           break;
         }
-        if (quotaJournalier(e) && !_quotaEpuise.has(f.nom)) {
-          _quotaEpuise.add(f.nom);
+        if (quotaJournalier(e)) {
+          ecarter(f, 60);
           journal('    ' + resume + ' : ce fournisseur est ecarte jusqu\'a la fin du run.');
           echecs.push(resume);
           break;
@@ -649,12 +691,25 @@ function ecrireCsvBrut(cheminCsv, enteteLigne, ligneRendue, journal = () => {}) 
   // Gardee en memoire, elle disparaissait avec une fenetre fermee.
   const garde = ecrit || deposerEnAttente(cheminCsv, journal);
   if (!ecrit) _rejoues.delete(cheminCsv);
-  if (garde) for (const lien of [..._clics.keys()]) if (ligneRendue.includes(lien)) { _clics.delete(lien); _sauverClics(); }
+  if (garde) for (const lien of [..._clics.keys()]) if (porteLien(ligneRendue, lien)) { _clics.delete(lien); _sauverClics(); }
   if (!_horsEssai && finEssai(t.entete, ligneRendue)) {
     console.log('  Mode essai : ' + _tentatives + ' candidature(s) tentee(s), le robot s\'arrete la.');
     process.exit(0);
   }
   return ecrit;
+}
+
+// La colonne entiere : « /offre/12 » se reconnaissait dans « /offre/123 », et
+// l'envoi en cours d'un autre onglet etait tenu pour deja note.
+// Un ancien suivi porte des virgules a la place des points-virgules du lien.
+const memeLien = (a, b) => { const x = String(a || '').trim(), y = String(b || '').trim(); return x === y || x === y.replace(/;/g, ','); };
+function porteLien(ligne, lien) { return (analyserCsv(ligne)[0] || []).some((c) => memeLien(c, lien)); }
+
+// Attendre vraiment qu'un element s'affiche. isVisible({ timeout }) de Playwright
+// ignore son delai et repond tout de suite : un formulaire arrive une seconde
+// plus tard passait pour absent, et la bonne offre finissait a la main.
+function visibleSous(element, ms) {
+  return element.waitFor({ state: 'visible', timeout: ms }).then(() => true, () => false);
 }
 
 // Mode essai (APOST_ESSAI=1) : le robot s'arrete apres ce nombre de candidatures
@@ -663,7 +718,7 @@ function ecrireCsvBrut(cheminCsv, enteteLigne, ligneRendue, journal = () => {}) 
 let _tentatives = 0;
 function finEssai(entete, ligneRendue, max = Number(process.env.APOST_ESSAI) || 0) {
   if (!max) return false;
-  const [cols, vals] = require('./csv').analyserCsv(entete + '\n' + ligneRendue + '\n');
+  const [cols, vals] = analyserCsv(entete + '\n' + ligneRendue + '\n');
   const i = (cols || []).findIndex((c) => /^candidature$/i.test(String(c).replace(/^\uFEFF/, '').trim()));
   const statut = String((vals || [])[i] || '').trim();
   if (i < 0) { console.log('  Mode essai : colonne « candidature » introuvable, arret par prudence.'); process.exit(1); }
@@ -697,10 +752,42 @@ function cheminAttente(cheminCsv) {
 // Le fichier d'attente ne contient QUE des lignes de donnees, jamais d'en-tete :
 // une en-tete rejouee reviendrait se planter au milieu du suivi.
 const _rejoues = new Set();
+// Robot tue entre le renommage de l'attente et son recollage : ses lignes
+// dormaient dans « Suivi.en-attente.csv.1234 », que personne ne relisait, et
+// les offres correspondantes repartaient.
+function reprendreOrphelins(cheminCsv, attente) {
+  const dossier = path.dirname(attente), debut = path.basename(attente) + '.';
+  if (!fs.existsSync(dossier)) return;
+  for (const f of fs.readdirSync(dossier)) {
+    const pid = f.startsWith(debut) && /^\d+$/.test(f.slice(debut.length)) ? Number(f.slice(debut.length)) : 0;
+    if (!pid || (pid !== process.pid && etats.vivant(pid))) continue;
+    const chemin = path.join(dossier, f);
+    // Peut-etre recollees juste avant la coupure : on ne reprend que les absentes.
+    const suivi = fs.existsSync(cheminCsv) ? fs.readFileSync(cheminCsv, 'utf-8') : '';
+    const lignes = offresEntieres(fs.readFileSync(chemin, 'utf-8')).filter((l) => !suivi.includes(l));
+    if (lignes.length) fs.appendFileSync(attente, lignes.join('\n') + '\n', 'utf-8');
+    fs.unlinkSync(chemin);
+  }
+}
+// Decoupe un fichier d'attente en offres entieres : une lettre entre guillemets
+// s'etale sur plusieurs lignes, lignes vides comprises.
+function offresEntieres(texte) {
+  const sortie = [];
+  let suite = '';
+  for (const l of texte.replace(/^\uFEFF/, '').split('\n')) {
+    suite += (suite ? '\n' : '') + l;
+    if ((suite.match(/"/g) || []).length % 2) continue;
+    if (suite.trim()) sortie.push(suite);
+    suite = '';
+  }
+  if (suite.trim()) sortie.push(suite + '"');   // derniere lettre coupee : on la referme
+  return sortie;
+}
 function rejouerAttente(cheminCsv, journal = () => {}) {
   if (_rejoues.has(cheminCsv)) return;
   const attente = cheminAttente(cheminCsv);
   try {
+    reprendreOrphelins(cheminCsv, attente);
     if (!fs.existsSync(attente)) { _rejoues.add(cheminCsv); return; }
     // Le suivi n'existe pas encore : rien ou recoller. On reessaiera.
     if (!fs.existsSync(cheminCsv)) return;
@@ -708,8 +795,8 @@ function rejouerAttente(cheminCsv, journal = () => {}) {
     const pris = attente + '.' + process.pid;
     fs.appendFileSync(cheminCsv, '');   // verrouille : on s'arrete avant de toucher a l'attente
     fs.renameSync(attente, pris);
-    const lignes = fs.readFileSync(pris, 'utf-8').replace(/^﻿/, '').split('\n').filter((l) => l.trim());
-    try { if (lignes.length) fs.appendFileSync(cheminCsv, lignes.join('\n') + '\n', 'utf-8'); }
+    const lignes = offresEntieres(fs.readFileSync(pris, 'utf-8'));
+    try { if (lignes.length) _ajouterLignes(cheminCsv, lignes.join('\n') + '\n'); }
     catch (e) { fs.appendFileSync(attente, lignes.join('\n') + '\n', 'utf-8'); fs.unlinkSync(pris); throw e; }
     fs.unlinkSync(pris);
     _rejoues.add(cheminCsv);
@@ -728,9 +815,10 @@ function viderTamponCsv(cheminCsv, journal = () => {}) {
     if (!fs.existsSync(cheminCsv)) {
       fs.mkdirSync(path.dirname(cheminCsv), { recursive: true });
       // BOM UTF-8 : sans lui, Excel sous Windows casse les accents.
-      fs.writeFileSync(cheminCsv, '﻿' + t.entete + '\n', 'utf-8');
+      // « wx » : deux robots au premier lancement, le second effacait la ligne du premier.
+      try { fs.writeFileSync(cheminCsv, '﻿' + t.entete + '\n', { encoding: 'utf-8', flag: 'wx' }); } catch (e) { if (e.code !== 'EEXIST') throw e; }
     }
-    fs.appendFileSync(cheminCsv, t.lignes.join('\n') + '\n', 'utf-8');
+    _ajouterLignes(cheminCsv, t.lignes.join('\n') + '\n');
     t.lignes.length = 0;
     return true;
   } catch (e) {
@@ -792,16 +880,55 @@ function cloturerCsv(cheminCsv, journal = () => {}) {
   return ok;
 }
 
-// ── Ecriture en deux temps ───────────────────────────────────────────────────
-// Ecrire a cote puis remplacer : une coupure en pleine ecriture laissait un
-// fichier tronque (session perdue, historique illisible).
-function ecrireFichier(chemin, contenu) {
-  const tmp = chemin + '.' + process.pid + '.tmp';
-  fs.writeFileSync(tmp, contenu, 'utf-8');
-  try { fs.renameSync(tmp, chemin); } catch (e) {
-    // Fichier tenu par un autre programme : on ecrit dessus plutot que perdre.
-    try { fs.writeFileSync(chemin, contenu, 'utf-8'); } finally { try { fs.unlinkSync(tmp); } catch (_) { /* deja parti */ } }
-  }
+// Ajout au suivi, en partant d'un debut de ligne. Une derniere ligne sans retour
+// (coupure, Bloc-notes) recevait la suivante a son bout : les deux offres
+// devenaient illisibles, donc renvoyables.
+function _ajouterLignes(chemin, texte) {
+  const fd = fs.openSync(chemin, 'a+');
+  try {
+    const taille = fs.fstatSync(fd).size, fin = Buffer.alloc(1);
+    if (taille) fs.readSync(fd, fin, 0, 1, taille - 1);
+    let avant = '';
+    // Coupee au milieu d'une lettre : un guillemet ouvert avalerait la suite.
+    if (taille && fin[0] !== 10) avant = ((fs.readFileSync(chemin, 'utf-8').match(/"/g) || []).length % 2 ? '"' : '') + '\n';
+    fs.writeFileSync(fd, avant + texte, 'utf-8');
+    forcer(fd);
+  } finally { fs.closeSync(fd); }
+}
+
+// Avant de lire le suivi, au depart d'un robot. Une ligne coupee net au milieu
+// d'une lettre laisse un guillemet ouvert : tout ce qu'on ajoute derriere est
+// avale, et ces offres-la repartent au passage suivant.
+function reparerSuivi(chemin, journal = () => {}) {
+  if (!fs.existsSync(chemin)) return false;
+  const etat = () => {
+    const b = fs.readFileSync(chemin);
+    let fin = b.length, guillemets = 0;
+    while (fin && b[fin - 1] === 0) fin--;       // zeros laisses par une coupure de courant
+    for (let i = b.indexOf(34); i >= 0 && i < fin; i = b.indexOf(34, i + 1)) guillemets++;
+    return { fin, zeros: b.length - fin, ouvert: guillemets % 2 === 1 };
+  };
+  let e = etat();
+  if (!e.zeros && !e.ouvert) return false;
+  patienter(300); e = etat();                   // un autre robot ecrivait peut-etre
+  if (!e.zeros && !e.ouvert) return false;
+  try {
+    if (e.zeros) fs.truncateSync(chemin, e.fin);
+    if (e.ouvert) fs.appendFileSync(chemin, '"\n');
+  } catch (err) { return false; }                 // ouvert dans Excel : au prochain depart
+  journal('  Suivi.csv : dernière ligne coupée par un arrêt brutal, refermée.');
+  return true;
+}
+
+// Les robots reconnaissent les offres deja faites a la position des colonnes.
+// Un suivi reenregistre avec des virgules ou des colonnes deplacees ne leur
+// disait plus rien : ils auraient postule a tout une seconde fois.
+function suiviLisible(chemin) {
+  if (!fs.existsSync(chemin)) return true;
+  const lignes = fs.readFileSync(chemin, 'utf-8').replace(/^\uFEFF/, '').split('\n', 3).filter((l) => l.trim());
+  if (lignes.length < 2) return true;
+  const tete = (analyserCsv(lignes[0])[0] || []).map((c) => c.trim());
+  return ['Lien offre', 'etat_traitement', 'candidature'].every((c) => tete.indexOf(c) === COLONNES_SUIVI.indexOf(c));
 }
 
 // ── Preuve d'envoi ───────────────────────────────────────────────────────────
@@ -912,7 +1039,8 @@ function offreEnCours(ligne, onglet = '') {
 function clicEnvoi(onglet = '') {
   const o = _offres.get(onglet) || _offres.get('');
   if (!o || !o['Lien offre']) return;
-  _clics.set(o['Lien offre'], o);
+  const issues = _issuesAuSuivi(_cheminSuivi());
+  _clics.set(o['Lien offre'], { ...o, _lignes: issues ? issues(o['Lien offre']).length : undefined });
   _sauverClics();
 }
 const clicFait = (lien) => _clics.has(lien);
@@ -930,10 +1058,69 @@ function reprendreClics(nom) {
   _fichierClics = path.join(__dirname, '..', 'log', nom + '.envois.json');
   if (!fs.existsSync(_fichierClics)) return;
   let l = [];
-  try { l = JSON.parse(fs.readFileSync(_fichierClics, 'utf-8')); } catch (e) { console.error('  Journal d\'envois illisible : ' + e.message); }
-  const suivi = fs.existsSync(_cheminSuivi()) ? fs.readFileSync(_cheminSuivi(), 'utf-8') : '';
-  _noterAVerifier((Array.isArray(l) ? l : []).filter((o) => o && o['Lien offre'] && !suivi.includes(';' + o['Lien offre'] + ';')));
-  _clics.clear(); _sauverClics();
+  try { l = JSON.parse(fs.readFileSync(_fichierClics, 'utf-8')); } catch (e) {
+    // Mis de cote, pas efface : c'est la seule trace d'un envoi peut-etre parti.
+    const garde = _fichierClics + '.illisible';
+    try { fs.renameSync(_fichierClics, garde); } catch (_) { /* reste en place */ }
+    console.error('  Journal d\'envois illisible (' + e.message + '), gardé dans log/' + path.basename(garde) + ' : vérifie sur le site ta dernière candidature.');
+  }
+  for (const o of envoisSansIssue(Array.isArray(l) ? l : [], _cheminSuivi())) _clics.set(o['Lien offre'], o);
+  _noterAVerifier([..._clics.values()]);   // chaque ligne gardee (suivi ou attente) efface son clic
+  _sauverClics();
+}
+// Ce que le suivi dit de chaque adresse, du plus ancien au plus recent.
+// null : suivi illisible a cet instant.
+function _issuesAuSuivi(cheminCsv) {
+  const issues = new Map(), col = (c) => COLONNES_SUIVI.indexOf(c);
+  try {
+    for (const c of fs.existsSync(cheminCsv) ? lireSuivi(cheminCsv) : []) {
+      const lien = String(c[col('Lien offre')] || '').trim();
+      issues.set(lien, [...(issues.get(lien) || []), c[col('etat_traitement')] + '|' + c[col('candidature')]]);
+    }
+  } catch (e) { return null; }
+  return (lien) => { const l = String(lien).trim(); return issues.get(l) || issues.get(l.replace(/;/g, ',')) || []; };
+}
+// Une offre deja au suivi pouvait etre ecartee a tort : notee « Échec » la
+// veille, retentee, cliquee, puis coupee. Son ancienne ligne suffisait a oublier
+// le clic, et « Échec » la faisait renvoyer une seconde fois. Ce qui compte :
+// une ligne de plus depuis le clic. Sans ce compte, la derniere issue tranche.
+function envoisSansIssue(clics, cheminCsv) {
+  const issues = _issuesAuSuivi(cheminCsv);
+  return clics.filter((o) => {
+    if (!o || !o['Lien offre']) return false;
+    const vues = issues ? issues(o['Lien offre']) : [];
+    if (!vues.length) return true;
+    return Number.isInteger(o._lignes) ? vues.length <= o._lignes : /^(KO|Erreur IA)\||\|[ée]chec/i.test(vues[vues.length - 1]);
+  });
+}
+
+// En-tetes des mails, du plus recent au plus ancien, par paquets de 200 : une
+// demande au serveur au lieu d'une par mail, et sans le contenu.
+async function lireEnTetes(client, uids, lot = 200) {
+  const tous = [...(uids || [])].sort((a, b) => b - a), lus = [];
+  for (let i = 0; i < tous.length; i += lot) {
+    for await (const m of client.fetch(tous.slice(i, i + lot), { uid: true, envelope: true, internalDate: true }, { uid: true })) {
+      if (m && m.envelope) lus.push(m);
+    }
+  }
+  return lus.sort((a, b) => b.uid - a.uid);
+}
+
+// Nombre d'appels simultanes limite, avec une pause entre deux. La pause retient
+// la place, pas le resultat : chaque offre FreeWork attendait sinon 3 secondes de
+// plus pour recevoir une note deja calculee.
+function creerLimiteur(maxConcurrent, delaiApresMs = 0) {
+  let enCours = 0;
+  const file = [];
+  const liberer = () => { enCours--; if (file.length) file.shift()(); };
+  return async function limiter(fn) {
+    await new Promise((resolve) => {
+      const entrer = () => { enCours++; resolve(); };
+      if (enCours < maxConcurrent) entrer(); else file.push(entrer);
+    });
+    try { return await fn(); }
+    finally { if (delaiApresMs) setTimeout(liberer, delaiApresMs); else liberer(); }
+  };
 }
 
 // Offres que l'utilisateur a traitees lui-meme dans la page Candidatures.
@@ -941,7 +1128,8 @@ let _aLaMain = null;
 function faiteALaMain(lien) {
   if (!_aLaMain) {
     _aLaMain = new Set();
-    try { for (const f of JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'output', 'manuelles-faites.json'), 'utf-8')).faites || []) _aLaMain.add(f.lien); } catch (e) { /* aucune */ }
+    const j = lireJson(path.join(__dirname, '..', 'output', 'manuelles-faites.json'), {});
+    for (const f of (j && Array.isArray(j.faites) ? j.faites : [])) if (f && f.lien) _aLaMain.add(String(f.lien).trim());
   }
   return _aLaMain.has(String(lien).trim());
 }
@@ -961,11 +1149,13 @@ function prendreVerrou(nom) {
       return true;
     } catch (e) {
       if (e.code !== 'EEXIST') return true;
-      const pid = Number(fs.readFileSync(chemin, 'utf-8')) || 0;
-      let vivant = false;
+      let pid = 0, age = Infinity;
+      try { pid = Number(fs.readFileSync(chemin, 'utf-8')) || 0; age = Date.now() - fs.statSync(chemin).mtimeMs; }
+      catch (_) { continue; }                      // rendu a l'instant par l'autre robot
+      if (!pid && age < 5000) return false;        // cree a l'instant, son numero pas encore ecrit
       // Un PID recycle par Windows ne doit pas bloquer le robot des jours : 12 h max.
-      try { process.kill(pid, 0); vivant = Date.now() - fs.statSync(chemin).mtimeMs < 12 * 3600e3; } catch (_) { /* mort */ }
-      if (pid && vivant) return false;
+      // etats.vivant : un robot lance en administrateur repond EPERM, il est vivant.
+      if (pid && etats.vivant(pid) && age < 12 * 3600e3) return false;
       try { fs.unlinkSync(chemin); } catch (_) { /* repris par un autre */ }
     }
   }
@@ -1288,20 +1478,39 @@ function creerJournal(nomRobot) {
     }
     if (!sansSuivi) {
       _robotCandidat = true;
-      // Avant la lecture du suivi : sinon le robot repostulait aux offres mises de cote.
-      rejouerAttente(_cheminSuivi(), console.log);
-      if (fs.existsSync(_cheminSuivi()) && fs.existsSync(cheminAttente(_cheminSuivi()))) {
-        console.error('  Suivi.csv est ouvert (Excel ?) et des candidatures attendent d\'y etre notees. Ferme-le puis relance : le robot risquerait de postuler deux fois.');
+      const suivi = _cheminSuivi();
+      reparerSuivi(suivi, console.log);
+      // Avant d'y noter quoi que ce soit : ce fichier-la est a remplacer.
+      if (!suiviLisible(suivi)) {
+        console.error('  Suivi.csv n\'a plus ses colonnes habituelles (réenregistré par Excel avec des virgules, ou colonnes déplacées ?). Le robot s\'arrête : il ne reconnaîtrait plus les offres déjà faites et postulerait deux fois. Remets une copie correcte dans output/, séparée par des points-virgules.');
         process.exit(1);
       }
+      // Avant la lecture du suivi : sinon le robot repostulait aux offres mises de cote.
+      rejouerAttente(suivi, console.log);
+      // Suivi verrouille : l'envoi interrompu rejoint l'attente, et le controle qui
+      // suit arrete le robot. Il ne doit pas partir sans connaitre cet envoi.
       reprendreClics(nomRobot);
+      if (_clics.size || (fs.existsSync(suivi) && fs.existsSync(cheminAttente(suivi)))) {
+        console.error('  Suivi.csv est ouvert (Excel ?) et des candidatures attendent d\'y être notées. Ferme-le puis relance : le robot risquerait de postuler deux fois.');
+        process.exit(1);
+      }
       observer = suivreEtat(nomRobot);
     }
   }
   const versFichier = _ouvrirFichierLog(nomRobot);
   const ecran = cli.ecranRobot(nomRobot, sansSuivi ? null : (depuis) => mesurerPassage(_cheminSuivi(), nomRobot, depuis));
   const noter = (niveau, brut) => versFichier(new Date().toISOString() + ' ' + (niveau || '-').padEnd(4) + ' ' + _sansCouleur(brut).replace(/^\n+/, ''));
+  let veille = { vu() {} };
+  if (_robotCandidat || process.env.APOST_PLANIFIE) {
+    // Lance a la main, tu peux etre en train de remplir un champ : on patiente plus.
+    veille = veilleur(Number(process.env.APOST_SILENCE_MAX) || (process.env.APOST_PLANIFIE ? 30 : 90), (min) => {
+      emettre('err', 'ERR')('Plus aucune activité depuis ' + min + ' minutes : passage arrêté, le reste sera repris au prochain lancement.');
+      process.exit(1);
+    });
+    setInterval(veille.battre, 60000).unref();
+  }
   const emettre = (niveau, etiquette) => (...a) => {
+    veille.vu();
     const brut = a.join(' ');
     if (niveau === 'err') _surveillerNavigateur(brut);
     observer(niveau, brut);
@@ -1316,8 +1525,8 @@ function creerJournal(nomRobot) {
     logDetail: emettre('detail', ''),
     // La progression passe par logTitre : elle y trouve son dessin a l'ecran,
     // et le fichier garde les deux lignes de texte.
-    logTitre: Object.assign((...a) => { ecran.titre(a.join(' ')); noter('', a.join(' ')); },
-      { annonce: (infos, ...textes) => { ecran.annonce(infos); textes.forEach((x) => noter('', x)); } }),
+    logTitre: Object.assign((...a) => { veille.vu(); ecran.titre(a.join(' ')); noter('', a.join(' ')); },
+      { annonce: (infos, ...textes) => { veille.vu(); ecran.annonce(infos); textes.forEach((x) => noter('', x)); } }),
   };
 }
 
@@ -1331,9 +1540,22 @@ function _cheminSuivi() {
 // chaque annonce restante pour rien (593 erreurs d'affilee sur l'Apec). Au bout
 // de trois annonces de suite, la progression arrete le passage.
 let _fermetures = 0;
-let _fermetureVue = false;
+let _fermetureVue = '';
 function _surveillerNavigateur(message) {
-  if (/(page|context|browser)[^\n]* has been closed/i.test(message)) _fermetureVue = true;
+  if (/(page|context|browser)[^\n]* has been closed/i.test(message)) _fermetureVue = 'La fenêtre du navigateur a été fermée';
+  // Connexion coupee : toutes les annonces restantes tombaient en erreur une a une.
+  else if (/ERR_(INTERNET_DISCONNECTED|NAME_NOT_RESOLVED|NETWORK_CHANGED|PROXY_CONNECTION_FAILED|ADDRESS_UNREACHABLE)|\bENOTFOUND\b/.test(message)) _fermetureVue = 'La connexion internet est coupée';
+}
+
+// ── Robot fige ───────────────────────────────────────────────────────────────
+// Un onglet qui ne repond plus retient page.evaluate() sans limite de temps. Le
+// robot restait fige, son verrou a jour, et les passages programmes des jours
+// suivants se refusaient. Apres trop de minutes sans une ligne de journal, on
+// s'arrete proprement : l'envoi en cours est note « À vérifier » par la sortie.
+// On compte les battements, pas l'heure : une mise en veille n'est pas un silence.
+function veilleur(maxMinutes, arreter) {
+  let silence = 0;
+  return { vu() { silence = 0; }, battre() { if (++silence >= maxMinutes) arreter(silence); } };
 }
 
 // Une lettre de 150 mots noyait le reste de la fenetre : elle est dans le suivi.
@@ -1395,8 +1617,9 @@ function creerProgression(journal, options = {}) {
 
     suivante(libelle) {
       _fermetures = _fermetureVue ? _fermetures + 1 : 0;
-      _fermetureVue = false;
-      if (_fermetures >= 3) throw new Error('La fenêtre du navigateur a été fermée : passage arrêté, relance le robot pour continuer.');
+      const cause = _fermetureVue;
+      _fermetureVue = '';
+      if (_fermetures >= 3) throw new Error(cause + ' : passage arrêté, relance le robot pour continuer.');
       if (!traitees) debut = maintenant();
       traitees++;
       if (traitees > prevues) prevues = traitees;
@@ -2248,7 +2471,8 @@ module.exports = {
   choisirOuArreter,
   sansReponse,
   posteActuel,
-  ecrireFichier,
+  ecrireFichier, lireJson, reparerSuivi, suiviLisible, veilleur, envoisSansIssue, porteLien, visibleSous,
+  lireEnTetes, creerLimiteur,
   resumeLettre,
   joindreFichier,
   sleep,

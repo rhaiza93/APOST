@@ -130,9 +130,7 @@ function lireCandidatures() {
 
 // ── Etat persistant ─────────────────────────────────────────────────────────
 function chargerEtat() {
-  if (!fs.existsSync(REPONSES_PATH)) return { traites: [], reponses: [], aConfirmer: [] };
-  try { return JSON.parse(fs.readFileSync(REPONSES_PATH, 'utf-8')); }
-  catch (e) { return { traites: [], reponses: [], aConfirmer: [] }; }
+  return noyau.lireJson(REPONSES_PATH, null) || { traites: [], reponses: [], aConfirmer: [] };
 }
 function sauverEtat(etat) {
   fs.mkdirSync(path.dirname(REPONSES_PATH), { recursive: true });
@@ -412,6 +410,8 @@ Classe cet e-mail. Reponds UNIQUEMENT en JSON valide, sans markdown :
   });
 
   let nouveaux = 0, classes = 0, aConfirmer = 0, ignores = 0;
+  const periode = [];   // identifiants de tous les mails de la periode
+  let complet = false;
 
   try {
     await client.connect();
@@ -421,16 +421,27 @@ Classe cet e-mail. Reponds UNIQUEMENT en JSON valide, sans markdown :
       const uids = await client.search({ since: depuis }, { uid: true });
       log('  ' + (uids ? uids.length : 0) + ' mail(s) dans la periode.');
 
-      for (const uid of (uids || []).sort((a, b) => b - a)) {
-        const msg = await client.fetchOne(uid, { envelope: true, source: true, internalDate: true }, { uid: true });
-        if (!msg || !msg.envelope) continue;
+      // Les en-tetes d'abord, par paquets : chaque passage retelechargeait en
+      // entier, un par un, trois mois de mails deja lus (pieces jointes comprises).
+      const entetes = await noyau.lireEnTetes(client, uids);
+      for (const m of entetes) periode.push(m.envelope.messageId || ('uid:' + m.uid));
 
+      for (const msg of entetes) {
+        const uid = msg.uid;
         const idMsg = msg.envelope.messageId || ('uid:' + uid);
         if (dejaVus.has(idMsg)) continue;
 
         const expediteur = ((msg.envelope.from || [])[0] || {}).address || '';
         const sujet = msg.envelope.subject || '';
-        const source = msg.source.toString();
+        // Filtre bruit : notifications, alertes, newsletters
+        const expBas = expediteur.toLowerCase();
+        if (BRUIT.some(b => expBas.includes(b)) && !/candidat|entretien|recrut/i.test(sujet)) {
+          dejaVus.add(idMsg); ignores++; continue;
+        }
+
+        const entier = await client.fetchOne(uid, { source: true }, { uid: true });
+        if (!entier || !entier.source) continue;
+        const source = entier.source.toString();
         // Corps du mail : on isole la partie lisible. Si le message a une
         // structure inattendue et que l'extraction ne rend presque rien, on
         // retombe sur l'ancien filet (tout le source, balises retirees).
@@ -441,12 +452,6 @@ Classe cet e-mail. Reponds UNIQUEMENT en JSON valide, sans markdown :
           .replace(/<[^>]+>/g, ' ')
           .replace(/&nbsp;/g, ' ').replace(/&[a-z]+;/g, ' ')
           .replace(/\s+/g, ' ');
-
-        // Filtre bruit : notifications, alertes, newsletters
-        const expBas = expediteur.toLowerCase();
-        if (BRUIT.some(b => expBas.includes(b)) && !/candidat|entretien|recrut/i.test(sujet)) {
-          dejaVus.add(idMsg); ignores++; continue;
-        }
 
         const mail = { expediteur, sujet, corps, date: new Date(msg.internalDate || Date.now()) };
         const appariement = apparier(mail, candidatures);
@@ -500,9 +505,11 @@ Classe cet e-mail. Reponds UNIQUEMENT en JSON valide, sans markdown :
         dejaVus.add(idMsg);
         nouveaux++;
       }
+      complet = true;
     } finally { lock.release(); }
   } catch (e) {
-    log(C.r + 'Lecture interrompue : ' + e.message + C.w);
+    logErr('Lecture interrompue : ' + e.message);
+    process.exitCode = 1;   // sinon le passage programme annoncait « c'est fait »
     if (/Invalid credentials|AUTHENTICATIONFAILED/i.test(e.message)) {
       log('  Verifie le mot de passe d application Gmail dans les Reglages.');
       return;
@@ -517,7 +524,9 @@ Classe cet e-mail. Reponds UNIQUEMENT en JSON valide, sans markdown :
     await client.logout().catch(() => client.close && client.close());
   }
 
-  etat.traites = [...dejaVus].slice(-3000);   // on borne l'historique
+  // On borne aux mails de la periode. Garder les 3000 derniers notes oubliait
+  // les plus recents d'une grosse boite, releves et reclasses a chaque passage.
+  etat.traites = complet ? [...new Set(periode)].filter((id) => dejaVus.has(id)) : [...dejaVus];
   etat.derniereAnalyse = new Date().toISOString();
   // La page a pu confirmer ou ecarter une reponse pendant ce passage : on repart
   // du fichier, et on n'y ajoute ou retire que ce que ce passage a change.

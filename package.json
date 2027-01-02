@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node launcher/demarrage.js",
-    "test": "node config/csv.test.js && node config/cli.test.js && node config/cv-cible.test.js && node config/noyau.test.js && node config/chiffres.test.js && node config/lettre-sure.test.js && node config/prompts.test.js && node config/suites.test.js"
+    "test": "node config/csv.test.js && node config/cli.test.js && node config/cv-cible.test.js && node config/noyau.test.js && node config/chiffres.test.js && node config/lettre-sure.test.js && node config/prompts.test.js && node config/suites.test.js && node config/fiabilite.test.js && node config/serveur.test.js"
   },
   "keywords": [],
   "author": "",

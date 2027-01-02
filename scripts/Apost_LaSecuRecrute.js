@@ -1548,6 +1548,7 @@ async function remplirEtEnvoyerCandidature(pageCand, lettre, info) {
     log(`Échecs                     : ${echecs ? C.rouge : ''}${echecs}`);
   } catch (err) {
     logErr('Erreur pendant le script : ' + err.message);
+    process.exitCode = 1;   // sinon un passage coupe en route s'affichait « OK »
   } finally {
     noyau.cloturerCsv(CSV_PATH, log);   // le suivi d'abord : une candidature partie doit s'y retrouver
     await browser.close().catch(() => {});

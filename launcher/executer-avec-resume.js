@@ -47,8 +47,10 @@ function photographier() {
 
 function analyserNouvelles(avant, apres) {
   // Au tout premier lancement le fichier n'existait pas : l'entete n'est pas une offre.
-  const nouvelles = apres.lignes.slice(Math.max(1, avant.lignes.length));
   const entetes = (apres.lignes[0] || []).map((h) => h.trim());
+  const iSource = entetes.indexOf('Source');
+  // Deux robots programmes a la meme heure : chacun s'attribuait les envois de l'autre.
+  const nouvelles = apres.lignes.slice(Math.max(1, avant.lignes.length)).filter((l) => etats.idSource(l[iSource]) === cle);
   const iEtat = entetes.indexOf('etat_traitement');
   const iCand = entetes.indexOf('candidature');
   const iScore = entetes.indexOf('score');
@@ -98,11 +100,12 @@ enfant.on('close', async (code) => {
   };
 
   const P = path.join(ROOT, 'output', 'executions.json');
-  let hist = [];
-  try { if (fs.existsSync(P)) hist = JSON.parse(fs.readFileSync(P, 'utf-8')); } catch (e) {}
+  const { ecrireFichier, lireJson } = require('../config/fichiers');
+  let hist = lireJson(P, []);
+  if (!Array.isArray(hist)) hist = [];
   hist.push(entree);
   fs.mkdirSync(path.dirname(P), { recursive: true });
-  require('../config/noyau').ecrireFichier(P, JSON.stringify(hist.slice(-200), null, 2));
+  ecrireFichier(P, JSON.stringify(hist.slice(-200), null, 2));
 
   // Le bilan a l'ecran est celui du robot lui-meme (config/cli.js).
   let config = {};

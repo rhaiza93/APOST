@@ -20,6 +20,7 @@ const PROTEGES = [
   /^(config\/)?regles\.txt$/i,
   /^assets\/(?!ui\/)/i,
   /\.pdf$/i,
+  /\.(tmp|illisible)$/i,
   /^(output|log|profils|node_modules|node|\.git|\.claude)(\/|$)/i,
 ];
 

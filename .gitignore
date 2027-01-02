@@ -17,6 +17,9 @@ config/config.json.bak
 config/config.json.tmp
 config.json.bak
 config.json.tmp
+# Écritures en cours et copies de fichiers abîmés : même contenu que l'original.
+*.tmp
+*.illisible
 
 # ── Sessions de navigateur : cookies et jetons de connexion ──
 auth.json

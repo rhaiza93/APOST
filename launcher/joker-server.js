@@ -8,6 +8,7 @@
 const path = require('path');
 const fs = require('fs');
 const { creerAgent } = require('./joker-agent');
+const { ecrireFichier, lireJson } = require('../config/fichiers');
 
 let _agent = null;
 const LARGEUR = 1280, HAUTEUR = 800;
@@ -37,11 +38,11 @@ function tranche(option) {
 }
 
 function lireMemoire(ROOT) {
-  try { return JSON.parse(fs.readFileSync(cheminMemoire(ROOT), 'utf-8')); } catch (e) { return {}; }
+  return lireJson(cheminMemoire(ROOT), {}) || {};
 }
 function ecrireMemoire(ROOT, m) {
   fs.mkdirSync(path.dirname(cheminMemoire(ROOT)), { recursive: true });
-  fs.writeFileSync(cheminMemoire(ROOT), JSON.stringify(m, null, 2), 'utf-8');
+  ecrireFichier(cheminMemoire(ROOT), JSON.stringify(m, null, 2));
 }
 
 async function demarrer(ROOT) {
