@@ -195,7 +195,7 @@
       + section('Formation', p.formation)
       + section('Langues', p.langues)
       + section("Exclus d'office", p.exclus, false, 'rouge')
-      + '<p class="pp-source">Lu par l\'IA dans ton CV et tes règles de scoring. C\'est cette lecture qui sert à noter les offres.</p>';
+      + '<p class="pp-source">Lu par l\'IA dans ton CV et tes règles de notation. C\'est cette lecture qui sert à noter les offres.</p>';
 
     ajuster(pan);
     const btn = pan.querySelector('#pp-refaire');
@@ -203,10 +203,12 @@
   }
 
   function rendreVide(pan, message) {
+    // Sans CV, « Analyser mon CV » ne pouvait qu'echouer.
+    const sansCv = /^Dépose ton CV/.test(message) && window.apostDeposerCv;
     pan.innerHTML = '<div class="pp-tete"><h2>Mon profil</h2></div>'
       + '<p class="pp-vide">' + ech(message) + '</p>'
-      + '<button class="pp-gen" id="pp-gen">Analyser mon CV</button>';
-    pan.querySelector('#pp-gen').addEventListener('click', function () { charger(pan, true); });
+      + '<button class="pp-gen" id="pp-gen">' + (sansCv ? 'Déposer mon CV' : 'Analyser mon CV') + '</button>';
+    pan.querySelector('#pp-gen').addEventListener('click', function () { if (sansCv) window.apostDeposerCv(); else charger(pan, true); });
   }
 
   function charger(pan, refaire) {
@@ -223,7 +225,7 @@
         if (j && j.ok && j.profil) rendre(pan, Object.assign({ photo: !!j.photo }, j.profil));
         else rendreVide(pan, j && j.erreur ? j.erreur : 'Profil indisponible.');
       })
-      .catch(function (e) { rendreVide(pan, 'Serveur injoignable : ' + e.message); });
+      .catch(function (e) { rendreVide(pan, 'APOST est arrêté : relance lancer-launcher.bat.'); });
   }
 
   function construire() {
@@ -242,6 +244,8 @@
     pan.addEventListener('toggle', function () { ajuster(pan); }, true);
     window.addEventListener('resize', function () { ajuster(pan); });
     charger(pan, false);
+    // Le CV vient d'etre depose : on propose de le lire, sans depenser un appel IA d'office.
+    window.addEventListener('apost-cv', function () { if (pan.querySelector('#pp-gen')) rendreVide(pan, 'Ton CV est déposé. L\'IA peut maintenant le lire.'); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', construire);

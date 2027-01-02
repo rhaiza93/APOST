@@ -11,7 +11,7 @@
 <script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
 <link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
-<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<script src="/assets/ui/app-shell.js?v=8" defer></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { background: var(--bg); color: var(--ink); font-family: var(--sans); font-size: 14px; line-height: 1.5; min-height: 100vh; -webkit-font-smoothing: antialiased; }
@@ -897,7 +897,7 @@ function vueAccueil() {
     + '<textarea id="annonce" aria-label="Texte de l\'annonce" placeholder="Colle ici le texte complet de l\'annonce (missions, profil, lieu, statut…)"></textarea>'
     + '<div class="ligne-url"><input type="url" id="url-annonce" aria-label="Adresse de l\'offre" placeholder="… ou l\'adresse de l\'offre (si la page est lisible)"><button class="btn btn-sec" data-act="lire-url"><i class="fa-solid fa-link"></i> Lire</button></div>'
     + '<div class="actions"><button class="btn btn-primary" data-act="creer"' + (S.gen ? ' disabled' : '') + '><i class="fa-solid fa-wand-magic-sparkles"></i> Créer mes révisions</button>'
-    + '<span class="sub" id="msg-nouveau" style="margin:0">Ton CV déposé dans les Réglages sert à personnaliser les réponses.</span></div></div>'
+    + '<span class="sub" id="msg-nouveau" role="status" style="margin:0">Ton CV déposé dans les Réglages sert à personnaliser les réponses.</span></div></div>'
     + '<div class="illu"><svg viewBox="0 0 200 150" aria-hidden="true"><rect x="0" y="130" width="200" height="20" fill="rgba(0,0,0,.04)"/>' + perso(60, 132, 'candidat', 'parle', false) + perso(140, 132, 'recruteur', 'content', true, 'tk-bob2')
     + '<g class="tk-pop"><rect x="78" y="20" width="44" height="26" rx="10" fill="#fff" stroke="' + INK + '" stroke-width="2"/><text x="100" y="38" text-anchor="middle" font-size="14" font-weight="800" fill="#0071E3">?!</text></g></svg></div></section>'
     + '<h2 style="margin-bottom:14px">Mes révisions</h2>'
@@ -1312,7 +1312,7 @@ app.addEventListener('click', async (ev) => {
     case 'lire-url': {
       const u = document.getElementById('url-annonce').value.trim();
       const msg = document.getElementById('msg-nouveau');
-      if (!/^https?:\/\//i.test(u)) { msg.textContent = 'Adresse invalide.'; msg.style.color = 'var(--red-fg)'; return; }
+      if (!/^https?:\/\//i.test(u)) { msg.textContent = u ? 'Adresse incomplète : elle commence par https://' : 'Colle d\'abord l\'adresse de l\'offre.'; msg.style.color = 'var(--red-fg)'; return; }
       el.disabled = true; el.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Lecture…';
       try {
         const r = await fetch('/api/outils/fetch-url', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: u }) });
@@ -1380,7 +1380,7 @@ app.addEventListener('click', async (ev) => {
     case 'lire-pitch': parler(d.sections.pitch[el.dataset.k]); break;
     case 'chat-envoyer': { const ta = document.getElementById('chat-saisie'); envoyerChat(ta && ta.value); break; }
     case 'chat-sugg': envoyerChat(SUGGESTIONS[+el.dataset.i]); break;
-    case 'chat-vider': d.chat = []; S.chatErreur = null; sauver(); rendre(); break;
+    case 'chat-vider': if (!confirm('Effacer toute la conversation avec le coach ?')) break; d.chat = []; S.chatErreur = null; sauver(); rendre(); break;
     case 'chrono': {
       if (_chrono) { clearInterval(_chrono); _chrono = null; el.textContent = 'Démarrer'; return; }
       _chronoT0 = Date.now(); el.textContent = 'Stop';
@@ -1412,7 +1412,17 @@ app.addEventListener('keydown', (ev) => {
   catch (e) { app.innerHTML = '<div class="erreur">' + esc(e.message) + '</div>'; return; }
   const h = location.hash.slice(1);
   if (h && S.dossiers.some((d) => d.id === h)) ouvrir(h);
-  else rendre();
+  else {
+    rendre();
+    // Venu d'un entretien : l'adresse de l'offre est deja la.
+    const lien = new URLSearchParams(location.search).get('lien');
+    const champ = document.getElementById('url-annonce');
+    if (lien && /^https?:\/\//i.test(lien) && champ) {
+      champ.value = lien;
+      document.getElementById('msg-nouveau').textContent = 'Clique sur « Lire » pour récupérer l\'annonce, ou colle son texte.';
+      app.querySelector('[data-act="lire-url"]').focus();
+    }
+  }
 })();
 </script>
 </body>

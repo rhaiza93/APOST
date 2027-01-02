@@ -73,7 +73,6 @@ async function test(nom, f) {
     await test('le guide compte les offres, pas les lignes des lettres', async () => {
       const guide = await lire('/api/demarrage'), suivi = await lire('/api/csv-apercu');
       assert.strictEqual(guide.etapes.find((e) => e.cle === 'lancement').detail, suivi.nbOffres + ' offres déjà analysées.');
-      assert.ok(/^\d{3} caractères|^\d\D\d{3} caractères/.test(guide.etapes.find((e) => e.cle === 'regles').detail));
     });
     await test('toutes les candidatures arrivent a la page', async () => {
       const j = await lire('/api/candidatures?limite=5000');

@@ -562,6 +562,18 @@ function lireEtats() {
   return sortie;
 }
 
+// Liens de recherche que le robot refusera au depart, avec la raison : la tuile
+// le dit avant le lancement au lieu d'annoncer « prêt ».
+function lireLiensRefuses() {
+  const cfg = lireConfig(), sortie = {};
+  for (const cle of Object.keys(BESOINS_PLATEFORMES)) {
+    if (!BESOINS_PLATEFORMES[cle].url) continue;
+    const a = noyau.analyserUrlsPlateforme(cfg, cle);
+    if (!a.urls.length && a.rejets.length) sortie[cle] = cli.nettoyer(a.rejets[0].raison).replace(/^./, function (l) { return l.toLowerCase(); });
+  }
+  return sortie;
+}
+
 function lireCandidatures(limite) {
   const config = lireConfig();
   const chemin = path.join(ROOT, (config.fichiers && config.fichiers.csv) || 'output/Suivi.csv');
@@ -622,6 +634,8 @@ function lireCandidatures(limite) {
       // poussait a postuler une seconde fois.
       aFaire.set(lien, Object.assign({}, base, {
         justification: col(l, 'justification'),
+        // La lettre est deja ecrite : c'est elle qu'on vient chercher ici.
+        lettre: col(l, 'lettre_motivation'),
         etat: candidature,
         postuleeMain: fait ? (fait.date || 'oui') : '',
       }));
@@ -647,7 +661,7 @@ function lireCandidatures(limite) {
     derniere: envoyees.reduce(function (m, o) { const d = dateTriable(o.date); return d > m ? d : m; }, ''),
   };
 
-  const n = limite === Infinity ? Infinity : Math.min(Math.max(limite || 60, 1), 5000);
+  const n = limite === Infinity ? Infinity : Math.min(Math.max(limite || 60, 1), 20000);
   const nettoyer = function (o) { delete o._rang; return o; };
   return {
     envoyees: envoyees.slice(0, n).map(nettoyer),
@@ -680,7 +694,7 @@ async function construireProfil() {
       if (fs.existsSync(pcv)) cv = await noyau.lireTextePdf(pcv);
     }
   } catch (e) {}
-  if (!regles && !cv) throw new Error("Aucun CV ni fichier de regles : renseigne-les dans Reglages.");
+  if (!regles && !cv) throw new Error("Dépose ton CV : l'IA en tirera tes métiers et tes compétences, et tu verras ici ce qu'elle a compris.");
 
   const prompt = `Tu analyses le dossier d'un candidat pour en extraire une fiche de profil.
 
@@ -710,7 +724,7 @@ Reponds en JSON strict, sans markdown :
 
   const brut = await noyau.appelIA(prompt, { ia: cfg.ia || {}, maxTokens: 2200, log: cli.service('Profil') });
   const p = noyau.parseJsonIA(brut);
-  if (!p || typeof p !== 'object') throw new Error("L'IA n'a pas renvoye de profil exploitable.");
+  if (!p || typeof p !== 'object') throw new Error("L'IA n'a pas réussi à lire ton profil. Réessaie dans une minute.");
 
   // Les coordonnees viennent de la config, pas de l'IA : elles sont sures.
   const idc = infosCandidat();
@@ -1441,7 +1455,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url.pathname === '/api/ouvrir-rapport') {
       const config = lireConfig();
       const rapport = config.fichiers.rapportHtml || 'output/rapport.html';
-      if (!fs.existsSync(path.resolve(ROOT, rapport))) return envoyerJson(res, 404, { erreur: 'Pas encore de rapport : lance la carte « Rapport » du tableau de bord.' });
+      if (!fs.existsSync(path.resolve(ROOT, rapport))) return envoyerJson(res, 404, { erreur: 'Pas encore de rapport : clique d’abord sur « Générer le rapport ».' });
       ouvrirFichier(rapport);
       return envoyerJson(res, 200, { ok: true });
     }
@@ -1450,7 +1464,7 @@ const server = http.createServer(async (req, res) => {
       const config = lireConfig();
       const nomFichier = config.fichiers.csv || 'output/Suivi.csv';
       const chemin = path.join(ROOT, nomFichier);
-      if (!fs.existsSync(chemin)) return envoyerJson(res, 404, { erreur: `${nomFichier} n'existe pas encore (il sera créé au premier lancement d'un script).` });
+      if (!fs.existsSync(chemin)) return envoyerJson(res, 404, { erreur: 'Pas encore de suivi : il se crée au premier lancement d’un robot.' });
       ouvrirFichier(nomFichier);
       return envoyerJson(res, 200, { ok: true });
     }
@@ -1494,7 +1508,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/etats') {
-      try { return envoyerJson(res, 200, { etats: lireEtats() }); }
+      try { return envoyerJson(res, 200, { etats: lireEtats(), liens: lireLiensRefuses() }); }
       catch (e) { return envoyerJson(res, 200, { etats: {}, erreur: e.message }); }
     }
 
@@ -2185,7 +2199,7 @@ Consignes de redaction :
           fait: cles.length > 0,
           detail: cles.length
             ? cles.length + (cles.length > 1 ? ' clés enregistrées.' : ' clé enregistrée.')
-            : "Aucune clé. Rien ne peut démarrer : c'est l'IA qui lit les offres et leur donne une note.",
+            : "Aucune clé pour l'instant. C'est l'IA qui lit les offres et leur donne une note.",
         },
         {
           cle: 'cv', titre: 'Dépose ton CV en PDF',
@@ -2193,10 +2207,10 @@ Consignes de redaction :
           detail: cvNom ? cvNom : "Aucun CV déposé. C'est le fichier joint à chaque candidature, et le texte que l'IA compare aux offres.",
         },
         {
-          cle: 'regles', titre: 'Écris tes règles de scoring',
+          cle: 'regles', titre: 'Écris tes règles de notation',
           fait: reglesCar > 400 && !reglesExemple,
           detail: reglesExemple ? "Le fichier livré en exemple est encore en place : il ne parle pas de toi."
-            : reglesCar > 400 ? reglesCar.toLocaleString('fr-FR') + ' caractères.'
+            : reglesCar > 400 ? 'Enregistrées.'
             : reglesCar ? 'Le fichier existe mais reste très court.'
             : "Aucune règle. L'assistant les écrit à partir de ton CV et d'un questionnaire.",
         },

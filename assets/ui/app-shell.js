@@ -34,20 +34,40 @@
 
     // Marque le lien actif selon l'URL courante
     nav.querySelectorAll('.appnav-link[data-path]').forEach(function (a) {
-      if (a.getAttribute('data-path') === chemin) a.classList.add('active');
+      if (a.getAttribute('data-path') === chemin) { a.classList.add('active'); a.setAttribute('aria-current', 'page'); }
     });
 
-    // Actions de suivi : appels directs aux endpoints du serveur local
+    // Actions de suivi : appels directs aux endpoints du serveur local. Le
+    // resultat se dit sous le bouton : un clic sans effet visible passait pour une panne.
+    const dire = function (b, texte, duree) {
+      let el = document.getElementById('appnav-message');
+      if (!el) {
+        el = document.createElement('p'); el.id = 'appnav-message'; el.setAttribute('role', 'status');
+        el.style.cssText = 'margin:4px 12px;font-size:12.5px;line-height:1.45;';
+      }
+      b.insertAdjacentElement('afterend', el);
+      el.textContent = texte;
+      clearTimeout(el._fin);
+      el._fin = setTimeout(function () { el.textContent = ''; }, duree || 6000);
+    };
+    const poster = function (b, adresse, corps, repli) {
+      return fetch(adresse, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps || {}) })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (!j.ok) dire(b, j.erreur || repli); return !!j.ok; })
+        .catch(function () { dire(b, 'APOST est arrêté : relance lancer-launcher.bat.'); return false; });
+    };
     nav.querySelectorAll('.appnav-link[data-action]').forEach(function (b) {
       b.addEventListener('click', function () {
         const act = b.getAttribute('data-action');
         if (act === 'rapport') {
-          fetch('/api/lancer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ script: 'rapport' }) }).catch(function () {});
-          setTimeout(function () { fetch('/api/ouvrir-rapport', { method: 'POST' }).catch(function () {}); }, 4000);
+          dire(b, 'Rapport en préparation, il va s’ouvrir…', 5000);
+          poster(b, '/api/lancer', { script: 'rapport' }, 'Le rapport n’a pas démarré.').then(function (ok) {
+            if (ok) setTimeout(function () { poster(b, '/api/ouvrir-rapport', null, 'Pas encore de rapport.'); }, 4000);
+          });
         } else if (act === 'voir-rapport') {
-          fetch('/api/ouvrir-rapport', { method: 'POST' }).catch(function () {});
+          poster(b, '/api/ouvrir-rapport', null, 'Pas encore de rapport : clique sur « Générer le rapport ».');
         } else if (act === 'ouvrir-csv') {
-          fetch('/api/ouvrir-csv', { method: 'POST' }).catch(function () {});
+          poster(b, '/api/ouvrir-csv', null, 'Pas encore de suivi : lance un robot.');
         }
       });
     });
@@ -55,6 +75,21 @@
     // Sidebar fixe : on la place en tête du body (utile pour l'ordre au clavier
     // et pour l'affichage horizontal sur mobile). Aucun reparent du contenu.
     document.body.insertBefore(nav, document.body.firstChild);
+
+    // Fenetre ouverte : Tab restait libre de filer dans la page derriere. Et le
+    // focus revient d'ou il vient a la fermeture.
+    const voiles = [].slice.call(document.querySelectorAll('.overlay'));
+    let retour = null;
+    const suivre = new MutationObserver(function () {
+      const ouvert = voiles.some(function (v) { return v.classList.contains('on'); });
+      if (ouvert === nav.inert) return;
+      if (ouvert) retour = document.activeElement && !document.activeElement.closest('.overlay') ? document.activeElement : retour;
+      [].forEach.call(document.body.children, function (c) { if (!c.classList.contains('overlay') && c.id !== 'bandeau-echec') c.inert = ouvert; });
+      const haut = voiles.filter(function (v) { return v.classList.contains('on'); }).pop();
+      if (haut && !haut.contains(document.activeElement)) { const b = haut.querySelector('button, input, textarea'); if (b) b.focus({ preventScroll: true }); }
+      if (!ouvert && retour && retour.isConnected) retour.focus({ preventScroll: true });
+    });
+    voiles.forEach(function (v) { suivre.observe(v, { attributes: true, attributeFilter: ['class'] }); });
   }
 
   if (document.readyState === 'loading') {

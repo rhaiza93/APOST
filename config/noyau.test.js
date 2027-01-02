@@ -330,7 +330,7 @@ async function testerEtatSession() {
     await N.appelIA('test', { ia: {} });
     ko++; console.log('  ECHEC devrait rejeter');
   } catch (e) {
-    t('message explicite au lieu d un HTTP 400', /Aucune cle IA/.test(e.message), e.message);
+    t('message explicite au lieu d un HTTP 400', /Aucune clé IA/.test(e.message), e.message);
   }
 
   console.log('\n== progression ==');

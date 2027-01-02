@@ -11,7 +11,7 @@
 <script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
 <link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
-<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<script src="/assets/ui/app-shell.js?v=8" defer></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -634,6 +634,7 @@ details.details-sup > div { padding-top: 14px; }
       <button class="btn-annuler" onclick="fermerMail()" aria-label="Fermer">Fermer</button>
     </div>
     <p class="sous" id="lect-poste"></p>
+    <button class="btn-ghost" id="lect-entretien" onclick="entretienDepuisMail()"><i class="fa-solid fa-plus" aria-hidden="true" style="margin-right:6px"></i>Ajouter à mes entretiens</button>
 
     <dl class="lect-meta" id="lect-meta"></dl>
 
@@ -788,7 +789,7 @@ function afficher() {
     liste.innerHTML = '<div class="vide"><img class="vide-img" src="/assets/ui/glass-shapes.webp" alt="">'
       + '<div class="vide-ico"><i class="fa-regular fa-calendar"></i></div>'
       + '<h3>Aucun entretien enregistré</h3>'
-      + '<p>Ajoute ton premier entretien pour commencer le suivi.</p></div>';
+      + '<p>Un entretien proposé par mail s\'ajoute depuis l\'onglet « Retours mail ». Sinon, utilise « Ajouter un entretien ».</p></div>';
     return;
   }
   if (visibles.length === 0) {
@@ -824,13 +825,15 @@ function afficher() {
         : '',
       '<div class="item-actions">'
         + (/^https?:\/\//i.test(e.lien || '') ? '<a class="btn-ghost" href="' + esc(e.lien) + '" target="_blank" rel="noopener" style="text-decoration:none"><i class="fa-solid fa-arrow-up-right-from-square" style="margin-right:6px"></i>Voir l\'annonce</a>' : '')
+        + '<a class="btn-ghost" href="/revision' + (/^https?:\/\//i.test(e.lien || '') ? '?lien=' + encodeURIComponent(e.lien) : '') + '" style="text-decoration:none"><i class="fa-solid fa-graduation-cap" style="margin-right:6px"></i>Réviser ce poste</a>'
         + '<button class="btn-ghost" onclick="modifier(\'' + e.id + '\')">Modifier</button>'
         + '<button class="btn-ghost danger" onclick="supprimer(\'' + e.id + '\')">Supprimer</button>'
       + '</div>'
     ].join('');
 
     return '<article class="item" id="i-' + e.id + '">'
-      + '<div class="item-head" onclick="basculer(\'' + e.id + '\')">'
+      + '<div class="item-head" role="button" tabindex="0" aria-expanded="false" onclick="basculer(\'' + e.id + '\')"'
+        + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();basculer(\'' + e.id + '\');}">'
         + '<span class="statut-dot ' + st + '"></span>'
         + '<div class="item-id">'
           + '<div class="item-entreprise">' + (esc(e.entreprise) || 'Sans nom') + '</div>'
@@ -850,11 +853,14 @@ function afficher() {
 
 function setFiltre(f) { filtre = f; afficher(); }
 function setRecherche(v) { recherche = v; afficher(); }
-function basculer(id) { document.getElementById('i-' + id).classList.toggle('ouvert'); }
+function basculer(id) {
+  const el = document.getElementById('i-' + id);
+  el.querySelector('.item-head').setAttribute('aria-expanded', el.classList.toggle('ouvert'));
+}
 
 function setChoix(groupe, valeur) {
   document.querySelectorAll('#choix-' + groupe + ' button').forEach(b =>
-    b.classList.toggle('on', b.dataset.v === valeur));
+    { b.classList.toggle('on', b.dataset.v === valeur); b.setAttribute('aria-pressed', b.dataset.v === valeur); });
   if (groupe === 'type') type = valeur; else statut = valeur;
 }
 document.querySelectorAll('#choix-type button').forEach(b =>
@@ -872,10 +878,36 @@ function ouvrirFormulaire() {
   document.getElementById('details-sup').open = false;
   setChoix('type', 'visio');
   setChoix('statut', 'attente');
+  _formLu = etatFormulaire();
   document.getElementById('overlay').classList.add('on');
   document.getElementById('f-entreprise').focus();
 }
-function fermerFormulaire() { document.getElementById('overlay').classList.remove('on'); }
+// Un entretien propose par mail : la fiche arrive deja remplie.
+function entretienDepuisMail() {
+  const m = mailOuvert;
+  if (!m) return;
+  fermerMail();
+  ouvrirFormulaire();
+  document.getElementById('f-entreprise').value = m.employeur || '';
+  document.getElementById('f-poste').value = m.poste || '';
+  document.getElementById('f-lien').value = m.lien || '';
+  // La date est celle lue dans le mail, telle quelle : a toi de la verifier.
+  document.getElementById('f-date').value = '';
+  document.getElementById('f-notes').value = m.dateEntretien ? 'Date lue dans le mail : ' + m.dateEntretien : '';
+  document.getElementById('details-sup').open = !!m.dateEntretien;
+  document.getElementById('f-date').focus();
+}
+// Echap, un clic a cote ou Annuler effacaient des notes d'entretien deja tapees.
+let _formLu = '';
+function etatFormulaire() {
+  return [type, statut].concat([...document.querySelectorAll('#overlay input, #overlay textarea, #overlay select')].map(c => c.value)).join('\n');
+}
+function fermerFormulaire(force) {
+  const o = document.getElementById('overlay');
+  if (!o.classList.contains('on')) return;
+  if (force !== true && etatFormulaire() !== _formLu && !confirm('Fermer sans enregistrer ce que tu as écrit ?')) return;
+  o.classList.remove('on');
+}
 document.getElementById('overlay').onclick = e => { if (e.target.id === 'overlay') fermerFormulaire(); };
 document.getElementById('overlay-mail').onclick = e => { if (e.target.id === 'overlay-mail') fermerMail(); };
 document.getElementById('overlay-relances').onclick = e => { if (e.target.id === 'overlay-relances') fermerRelances(); };
@@ -907,7 +939,9 @@ function modifier(id) {
     !!(e.salaire || e.trajet || e.avantages || e.inconvenients || e.notes || e.interlocuteur);
   setChoix('type', e.type || 'visio');
   setChoix('statut', e.statut || 'attente');
+  _formLu = etatFormulaire();
   document.getElementById('overlay').classList.add('on');
+  document.getElementById('f-entreprise').focus();
 }
 
 // Un double clic ajoutait deux fois le meme entretien.
@@ -918,6 +952,7 @@ async function enregistrer() {
   if (!v('entreprise')) {
     const champ = document.getElementById('f-entreprise');
     champ.style.borderColor = 'var(--red)';
+    champ.placeholder = 'Indique le nom de l\'entreprise';
     champ.focus();
     setTimeout(() => champ.style.borderColor = '', 1800);
     return;
@@ -950,7 +985,8 @@ async function enregistrer() {
     return;
   }
   afficher();
-  fermerFormulaire();
+  fermerFormulaire(true);
+  setVue('entretiens');
 }
 
 async function supprimer(id) {
@@ -1137,6 +1173,7 @@ function ouvrirMail(id) {
 
   document.getElementById('lect-titre').textContent = m.employeur || 'Retour recruteur';
   document.getElementById('lect-poste').textContent = m.poste || '';
+  document.getElementById('lect-entretien').style.display = m.type === 'refus' || m.type === 'accuse_reception' ? 'none' : '';
 
   const d = m.date ? new Date(m.date).toLocaleString('fr-FR') : '';
   const lignes = [

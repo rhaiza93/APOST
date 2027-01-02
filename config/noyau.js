@@ -511,7 +511,7 @@ async function interrogerIA(prompt, options = {}) {
   if (configures.length === 0) {
     // Message explicite plutot qu'un HTTP 400 sur "key=undefined", qui est la
     // facon dont plusieurs robots echouaient jusqu'ici.
-    throw new Error("Aucune cle IA renseignee. Ouvre le launcher, Reglages > IA et services, et colle au moins une cle (Mistral, Groq, Gemini, OpenRouter, Z.ai ou SiliconFlow).");
+    throw new Error("Aucune clé IA enregistrée. Dans APOST, ouvre Réglages > IA & services et colle au moins une clé (Mistral, Groq, Gemini, OpenRouter, Z.ai ou SiliconFlow).");
   }
 
   // Tous en pause : on attend que le premier se libere. Le rappeler trop tot

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
 <link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
 <link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
-<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<script src="/assets/ui/app-shell.js?v=8" defer></script>
 <!-- Non differe : le script inline en bas de page s'en sert des le premier rendu. -->
 <script src="/assets/ui/badges-employeur.js?v=3"></script>
 <script src="/assets/ui/region-offre.js?v=1"></script>
@@ -344,7 +344,7 @@ h1 em { color: var(--accent); font-style: normal; }
 <main class="page">
   <div class="tete">
     <h1>Mes candidatures</h1>
-    <p class="sous">Ce que le robot a envoyé en ton nom, et les bonnes offres qu'il n'a pas pu traiter lui-même.</p>
+    <p class="sous">Ce que les robots ont envoyé en ton nom, et ce qu'ils te laissent finir.</p>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -372,8 +372,10 @@ h1 em { color: var(--accent); font-style: normal; }
 <script>
 let DONNEES = { envoyees: [], aMain: [], relances: [], stats: {} };
 let VUE = { '#a-la-main': 'aMain', '#relances': 'relances' }[location.hash] || 'envoyees';
-document.querySelector('.tab[data-vue="' + VUE + '"]').classList.add('on');
+document.querySelectorAll('.tab').forEach(function (x) { const on = x.dataset.vue === VUE; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
 let FILTRE = '';
+const PAR_PAGE = 100;
+let AFFICHEES = PAR_PAGE;
 // Vrai quand le prochain rendu change de LISTE (arrivee, changement d'onglet),
 // faux quand il ne fait que la filtrer.
 let ANIME = true;
@@ -484,8 +486,8 @@ function carte(o, envoyee, i) {
     ? '<span class="etat ok"><i class="fa-solid fa-check" aria-hidden="true"></i>Postulée à la main'
       + (/\d/.test(o.postuleeMain) ? ' le ' + ech(dateLisible(o.postuleeMain).split(' · ')[0]) : '') + '</span>'
     : (douteux
-        ? '<span class="etat dout"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>À vérifier sur le site</span>'
-        : '<span class="etat att"><i class="fa-solid fa-hand-point-right" aria-hidden="true"></i>À faire à la main</span>');
+        ? '<span class="etat dout"><i class="fa-solid fa-circle-question" aria-hidden="true"></i>' + (/v[eé]rifier|non confirm/i.test(o.etat) ? 'À vérifier : le robot a cliqué, sans voir de confirmation' : 'À vérifier : l\'envoi a échoué') + '</span>'
+        : '<span class="etat att" title="' + ech(o.etat) + '"><i class="fa-solid fa-hand-point-right" aria-hidden="true"></i>À faire à la main</span>');
 
   return '<article class="carte' + ((!envoyee && o.postuleeMain) || o.traitee ? ' faite' : '') + '">'
     + '<div class="c-tete"><div class="c-id"><h2 class="c-titre">' + ech(o.nom) + '</h2>'
@@ -842,11 +844,19 @@ document.addEventListener('click', function (e) {
   majFiltres();
 });
 
-// Cartes dessinees d'un coup ; la recherche et les filtres portent sur tout.
-const PAR_LOT = 200;
-let MONTREES = PAR_LOT;
-
-function afficher() {
+// Cocher une case ou choisir un filtre redessine la page : sans ceci, le focus
+// repartait tout en haut a chaque fois.
+function garderFocus(rendu) {
+  const a = document.activeElement;
+  const nom = a && ['data-man', 'data-suite', 'data-menu', 'data-reste'].find(function (n) { return a.hasAttribute(n); });
+  const menu = a && a.hasAttribute('data-c') ? a.getAttribute('data-f') : '';
+  const cible = menu ? '[data-menu="' + menu + '"]' : nom ? '[' + nom + '="' + a.getAttribute(nom) + '"]' + (nom === 'data-suite' ? '[value="' + a.value + '"]' : '') : '';
+  rendu();
+  const el = cible && document.querySelector(cible);
+  if (el) el.focus({ preventScroll: true });
+}
+function afficher() { garderFocus(rendreListe); }
+function rendreListe() {
   const liste = document.getElementById('liste');
   const tous = DONNEES[VUE] || [];
   if (DONNEES.erreur) {
@@ -854,10 +864,12 @@ function afficher() {
       + '<strong>Suivi illisible</strong>' + ech(DONNEES.erreur) + '</p>';
     return;
   }
-  const trouvees = filtrer(tous);
-  const items = trouvees.slice(0, MONTREES);
+  const items = filtrer(tous);
   majFiltres();
-  document.getElementById('note-rel').hidden = VUE !== 'relances' || !tous.length;
+  // Une ligne par onglet, pour dire quoi faire ici.
+  const note = document.getElementById('note-rel');
+  note.hidden = VUE === 'envoyees' || !tous.length;
+  note.textContent = VUE === 'aMain' ? 'Ouvre l\'offre, postule sur le site avec la lettre prête, puis coche « Postulé à la main ». Si c\'est « à vérifier », regarde d\'abord si ta candidature est déjà partie.' : NOTE_REL;
 
   if (!items.length) {
     // Un filtre qui ne rend rien doit nommer ce qu'il a exclu, et proposer la
@@ -892,20 +904,25 @@ function afficher() {
       : (VUE === 'relances'
           ? '<strong>Personne à relancer</strong>Une candidature apparaît ici 10 jours après son envoi, si aucune réponse n\'a été lue.'
           : VUE === 'envoyees'
-          ? '<strong>Aucune candidature envoyée</strong>Lance un robot depuis le dashboard : les offres au-dessus de ton seuil partiront toutes seules.'
+          ? '<strong>Aucune candidature envoyée</strong>Lance un robot depuis le <a href="/">tableau de bord</a> : les offres au-dessus de ton seuil partiront toutes seules.'
           : '<strong>Rien à reprendre à la main</strong>Toutes les offres repérées ont été traitées par les robots.');
     liste.innerHTML = '<p class="vide"><i class="fa-regular fa-folder-open" aria-hidden="true"></i>' + vide + '</p>';
     return;
   }
 
-  liste.innerHTML = items.map(function (o, i) { return carte(o, VUE === 'envoyees', i); }).join('');
+  const reste = items.length - AFFICHEES;
+  liste.innerHTML = items.slice(0, AFFICHEES).map(function (o, i) { return carte(o, VUE === 'envoyees', i); }).join('')
+    + (reste > 0 ? '<button class="btn suite" id="voir-suite" type="button">Afficher la suite (' + reste + ')</button>' : '');
+  if (reste > 0) document.getElementById('voir-suite').addEventListener('click', function () {
+    const premiere = AFFICHEES;
+    AFFICHEES += PAR_PAGE;
+    afficher();
+    const c = liste.querySelectorAll('.carte')[premiere];
+    const f = c && c.querySelector('a, button, summary');
+    if (f) f.focus({ preventScroll: true });
+  });
   liste.classList.toggle('entre', ANIME);
   ANIME = false;
-  if (trouvees.length > items.length) {
-    const reste = trouvees.length - items.length;
-    liste.insertAdjacentHTML('beforeend', '<button class="btn suite" type="button">Afficher la suite (' + reste + (reste > 1 ? ' offres' : ' offre') + ')</button>');
-    liste.querySelector('.suite').addEventListener('click', function () { MONTREES += PAR_LOT; afficher(); });
-  }
 
   liste.querySelectorAll('[data-i]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -972,7 +989,7 @@ function afficher() {
 
 // Ce qui reste VRAIMENT a faire : les offres cochees n'y comptent plus. On
 // ajuste le total du serveur plutot que de recompter.
-let NB_REL = 0;
+let NB_REL = 0, NOTE_REL = '';
 function majCompteurRel(delta) {
   NB_REL = Math.max(0, NB_REL + delta);
   document.getElementById('n-rel').textContent = NB_REL;
@@ -987,11 +1004,10 @@ function majCompteurMain(delta) {
 
 document.querySelectorAll('.tab').forEach(function (t) {
   t.addEventListener('click', function () {
-    document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
-    t.classList.add('on');
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === t); x.setAttribute('aria-pressed', x === t); });
     VUE = t.getAttribute('data-vue');
-    MONTREES = PAR_LOT;
     ANIME = true;     // autre liste : elle a droit a son entree
+    AFFICHEES = PAR_PAGE;
     viderFiltres();   // sinon on change d'onglet et la liste arrive deja filtree
     MENU_OUVERT = '';
     afficher();
@@ -999,7 +1015,7 @@ document.querySelectorAll('.tab').forEach(function (t) {
 });
 document.getElementById('rech').addEventListener('input', function (e) {
   FILTRE = e.target.value.trim();
-  MONTREES = PAR_LOT;
+  AFFICHEES = PAR_PAGE;
   afficher();
 });
 
@@ -1013,13 +1029,15 @@ fetch('/api/relances?limite=5000').then(lireReponse).then(function (j) {
   majCompteurRel(j.total || 0);
   // Sans lecture recente des mails, une reponse recue peut manquer : on le dit.
   const lu = joursEcoules(j.derniereAnalyse);
-  document.getElementById('note-rel').textContent = 'Candidatures parties il y a 10 à 45 jours. '
+  NOTE_REL = 'Candidatures parties il y a 10 à 45 jours. '
     + (j.derniereAnalyse ? 'Tes mails ont été lus pour la dernière fois le ' + dateLisible(j.derniereAnalyse).split(' · ')[0]
       + (lu > 3 ? ' : relance la lecture des réponses avant d\'écrire, un recruteur a peut-être déjà répondu.' : '.')
       : 'Tes mails n\'ont jamais été lus par APOST : vérifie ta boîte avant de relancer.');
   if (VUE === 'relances') afficher();
 }).catch(function () {});
-fetch('/api/candidatures?limite=5000').then(lireReponse).then(function (j) {
+// Toutes les candidatures : la recherche ne voyait que les 200 dernieres, et une
+// plus ancienne passait pour introuvable. L'ecran, lui, n'en montre que 100 a la fois.
+fetch('/api/candidatures?limite=20000').then(lireReponse).then(function (j) {
   DONNEES = Object.assign(j, { relances: DONNEES.relances });
   const s = j.stats || {};
   const nE = s.nbEnvoyees || 0, nM = s.nbAMain || 0;
@@ -1034,7 +1052,8 @@ fetch('/api/candidatures?limite=5000').then(lireReponse).then(function (j) {
       + '<div class="stat-v">' + ech(dateLisible(s.derniere) || 'aucune') + '</div></div>';
   afficher();
 }).catch(function (e) {
-  DONNEES.erreur = e.message;
+  DONNEES.erreur = e.message === 'Failed to fetch' ? 'APOST est arrêté : relance lancer-launcher.bat, puis recharge cette page.'
+    : /EBUSY|EPERM|EACCES/.test(e.message) ? 'Ferme Suivi.csv s\'il est ouvert dans Excel, puis recharge cette page.' : e.message;
   afficher();
 });
 </script>

@@ -56,8 +56,8 @@ function verdict(e, { maintenant = Date.now(), enVie = vivant } = {}) {
   }
   if (e.connexionRefusee && !e.lues) return { genre: 'panne', quand, detail: 'Connexion au site impossible. Vérifie le compte dans les Réglages, ou connecte-toi une fois à la main dans la fenêtre du robot.' };
   if (e.fenetreFermee) return { genre: 'interrompu', quand, detail: 'Le navigateur a été fermé avant la fin.' };
-  if (e.code) return { genre: 'panne', quand, detail: 'Le robot s’est arrêté sur une erreur. Le détail est dans le dossier log/.' };
-  if (e.erreurs && !e.lues) return { genre: 'panne', quand, detail: 'Aucune offre lue, et des erreurs. Le site a peut-être changé : le détail est dans le dossier log/.' };
+  if (e.code) return { genre: 'panne', quand, detail: 'Le robot s’est arrêté sur une erreur. Relance-le ; le détail est gardé dans le dossier log.' };
+  if (e.erreurs && !e.lues) return { genre: 'panne', quand, detail: 'Aucune offre lue, et des erreurs. Le site a peut-être changé ; le détail est gardé dans le dossier log.' };
   return { genre: 'ok', quand, detail: e.lues ? e.lues + ' offre' + (e.lues > 1 ? 's' : '') + ' lue' + (e.lues > 1 ? 's' : '') + ', ' + (e.envoyees || 0) + ' envoyée' + (e.envoyees > 1 ? 's' : '') + '.' : 'Aucune nouvelle offre cette fois-là.' };
 }
 

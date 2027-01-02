@@ -545,9 +545,9 @@ const CSS = `
   }
   .guide-avancement strong { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -.02em; }
 
-  .guide-etapes { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .guide-etapes { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
   .guide-etape {
-    display: flex; gap: 14px; padding: 15px 16px;
+    display: flex; gap: 14px; padding: 8px 16px;
     border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface);
   }
   /* Ce qui est fait s'efface : l'oeil va a l'etape suivante. */
@@ -561,12 +561,14 @@ const CSS = `
   .guide-etape.faite .guide-n { background: var(--green-fg); }
   .guide-etape.suivante .guide-n { background: var(--accent); }
   .guide-corps { flex: 1; min-width: 0; }
-  .guide-titre { margin: 0; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+  .guide-titre { margin: 0; padding: 3px 0; font-size: 14.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+  .guide-titre::marker { color: var(--muted-2); font-size: 11px; }
+  .guide-etat { margin-left: 8px; font-size: 12.5px; font-weight: 500; color: var(--green-fg); }
   .guide-pourquoi { margin: 5px 0 0; font-size: 13px; line-height: 1.6; color: var(--muted); }
   .guide-detail { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted-2, #6F6F74); }
   .guide-etape.faite .guide-detail { color: var(--green-fg); font-weight: 500; }
   .guide-aller { margin-top: 11px; }
-  .guide-pied { margin: 18px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--muted-2, #6F6F74); }
+  .guide-pied { margin: 12px 0 0; font-size: 12.5px; line-height: 1.6; color: var(--muted-2, #6F6F74); }
 
   /* Surbrillance : le guide envoie quelque part, l'endroit se signale de
      lui-meme au lieu de laisser chercher dans quatre onglets de reglages. */
@@ -710,8 +712,12 @@ const CSS = `
     border: 1px solid transparent; color: var(--ink);
   }
   /* Ce qui est en place reste neutre, avec sa coche verte : seul ce qui manque prend un fond. */
-  .prereq-item.ok { background: var(--surface-2); }
+  .prereq-item.ok, .prereq-item.libre { background: var(--surface-2); }
   .prereq-item.ko { background: var(--red-soft); border-color: var(--red-line); }
+  .prereq-item.libre .dot { color: var(--muted); }
+  .prereq-nom { flex: 1; }
+  .prereq-nom small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--muted); }
+  .prereq-item .btn-secondary { background: var(--surface); }
   .prereq-item .dot {
     width: 22px; height: 22px; border-radius: 50%;
     display: flex; align-items: center; justify-content: center; flex-shrink: 0;
@@ -754,6 +760,8 @@ const CSS = `
     flex-shrink: 0; display: flex; align-items: center; justify-content: flex-end; gap: 14px;
     padding: 14px 28px; border-top: 1px solid var(--line); background: var(--bg);
   }
+  #btn-abandonner, .a-garder #btn-suite-guide, #btn-suite-guide[hidden] { display: none; }
+  .a-garder #btn-abandonner { display: inline-flex; }
   @media (max-width: 780px) {
     .modal.reglages { height: 94dvh; }
     .reglages-corps { flex-direction: column; }
@@ -771,7 +779,7 @@ const CSS = `
   .config-panel.active {
     display: grid; animation: panelFade 0.25s var(--ease);
     /* Deux colonnes larges plutot que trois etroites : a 325 px, un libelle
-       comme « Seuil de correspondance (match) pour candidature » se cassait
+       comme « Note minimum pour postuler » se cassait
        sur trois lignes et la carte devenait illisible. */
     grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
     gap: 14px; align-items: start;
@@ -819,6 +827,11 @@ const CSS = `
   }
   .config-section:focus-within { border-color: var(--line-strong); }
   .config-section.info { border-color: var(--accent-line); background: var(--accent-soft); }
+  details.config-section { display: block; }
+  details.config-section > summary, .cles-secours > summary { cursor: pointer; display: list-item; }
+  details.config-section[open] > * + * { margin-top: 12px; }
+  .cles-secours > summary { font-size: 13px; font-weight: 600; color: var(--accent-fg); padding: 4px 0; }
+  .cles-secours[open] > * + * { margin-top: 10px; }
   /* Une seule ligne de titre : le nom, a quoi il sert, son etat. Autoriser le
      retour a la ligne renvoyait la pastille d'etat seule sous le titre. */
   .config-section-title {
@@ -957,6 +970,7 @@ const CSS = `
   }
   .choix-attente[hidden] { display: none; }
   .choix-legende { font-size: 12px; line-height: 1.45; color: var(--muted); margin: 9px 0 0; min-height: 34px; }
+  .prereq-plus > summary { margin-top: 10px; cursor: pointer; font-size: 13.5px; font-weight: 600; color: var(--accent-fg); }
   .choix-pied { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
   .choix-pied button { border: 0; border-radius: var(--r-pill); padding: 10px 20px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
   .choix-pied .secondaire { background: var(--surface-2); color: var(--ink); }
@@ -1063,8 +1077,10 @@ const CSS = `
   .csv-cols code { font-family: var(--mono); font-size: 11px; background: var(--surface-2); padding: 3px 8px; border-radius: 6px; color: var(--muted); }
 
   .fichier-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; flex-wrap: wrap; }
-  .fichier-status, .config-status { font-size: 12px; color: var(--green-fg); }
-  .refus { color: var(--red-fg); }
+  .fichier-status, .config-status { font-size: 13px; color: var(--green-fg); }
+  .fichier-status.ko, .config-status.ko { color: var(--red-fg); }
+  .config-status.attn { color: var(--amber-fg); }
+  .config-status { flex: 1; min-width: 0; line-height: 1.4; }
   .btn-secondary {
     background: var(--surface-2); color: var(--ink); border: none; border-radius: var(--r-pill);
     padding: 9px 16px; font-weight: 500; font-size: 13px; cursor: pointer;
@@ -1144,8 +1160,10 @@ const CSS = `
     display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: none; border-radius: 6px;
     background: none; color: var(--muted); font: 500 13.5px/1.3 var(--sans); text-align: left; cursor: pointer;
   }
-  .pli-info[hidden] { display: none; }
   a.pli-info { text-decoration: none; }
+  .avis { position: fixed; z-index: 60; left: 50%; bottom: 20px; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; max-width: min(620px, calc(100vw - 32px)); padding: 12px 18px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.4; box-shadow: var(--shadow-lg); }
+  .avis:empty { display: none; }
+  .avis button { border: none; background: none; padding: 6px; color: #8EC5FF; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
   .pli-info:hover { color: var(--ink); background: var(--surface-2); }
   .etat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--line-strong); }
   .etat-dot.ok { background: var(--green); }
@@ -1164,7 +1182,12 @@ const CSS = `
   /* ---- Le registre des plateformes ---- */
   .groupe-tete { display: flex; align-items: baseline; gap: 12px; margin: 24px 2px 10px; min-width: 0; }
   .groupe-tete h2 { margin: 0; font-size: 19px; color: var(--ink); white-space: nowrap; }
-  .groupe-sub { font-size: 13.5px; color: var(--muted); min-width: 0; line-height: 1.35; }
+  /* Une cause de panne tient sur deux lignes : elle monte dans la marge au lieu
+     de pousser les tuiles sous le curseur. */
+  .groupe-sub { font-size: 13.5px; color: var(--muted); min-width: 0; line-height: 1.35; height: 1.35em; display: flex; align-items: flex-end; align-self: flex-end; margin-bottom: 2px; }
+  @media (max-width: 860px) { .groupe-sub { height: auto; } }
+  .recherche-vide { margin: 24px 2px; color: var(--muted); }
+  .recherche-vide button { border: none; background: none; padding: 4px; color: var(--accent-fg); font: inherit; font-weight: 600; cursor: pointer; text-decoration: underline; }
   .tuiles {
     display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
   }
@@ -1321,7 +1344,7 @@ const PLATEFORMES = [
     besoins: ['apec.identifiant', 'apec.password', 'apec.jobsUrl'],
     desc: "Offres cadres. Postule depuis l'Apec avec ton CV et un mot court." },
   { id: 'kicklox', titre: 'Kicklox', mono: 'Kx', hue: '#7DE0C4', hueFort: '#12836B', mode: 'auto',
-    besoins: ['linkedin.email', 'linkedin.password'],
+    besoins: ['linkedin.email', 'linkedin.password', 'kicklox.jobsUrl'],
     desc: "Missions freelance et CDI. CV, tarif et message remplis par l'IA." },
   { id: 'hellowork', titre: 'HelloWork', mono: 'HW', hue: '#43D9A3', hueFort: '#0B855C', mode: 'auto',
     besoins: ['linkedin.email', 'linkedin.password', 'hellowork.jobsUrl'],
@@ -1384,7 +1407,7 @@ document.querySelectorAll('.tuiles').forEach(function (grille) {
     const t = e.target.closest('.tuile');
     if (!t) return;
     const etat = t.querySelector('.tuile-etat.panne, .tuile-etat.interrompu');
-    legende.textContent = t.querySelector('h3').textContent + ' : ' + (etat ? etat.title : t.querySelector('p').textContent);
+    legende.textContent = t.querySelector('h3').textContent + ' : ' + (etat ? etat.dataset.cause : t.querySelector('p').textContent);
   };
   const rendre = function () { legende.textContent = defaut; };
   grille.addEventListener('mouseover', montrer); grille.addEventListener('focusin', montrer);
@@ -1395,6 +1418,7 @@ document.querySelectorAll('.tuiles').forEach(function (grille) {
 // Un libelle par champ manquant, dans les mots des Reglages : « URL de
 // recherche » et « Compte LinkedIn » se retrouvent tels quels a l'ecran
 // d'a cote, ce qui evite d'avoir a deviner ou aller.
+let _manques = {};   // plateforme -> [{ cle, nom }] encore a remplir, relu a chaque enregistrement
 const LIBELLE_BESOIN = {
   'linkedin.motsCles': 'Métier à rechercher',
   'linkedin.email': 'Compte LinkedIn', 'linkedin.password': 'Compte LinkedIn',
@@ -1433,20 +1457,27 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 async function majEtatsPlateformes() {
   const config = await fetch('/api/config').then(function (r) { return r.json(); }).catch(function () { return null; });
   if (!config) return;
-  const etats = ((await fetch('/api/etats').then(function (r) { return r.json(); }).catch(function () { return {}; })).etats) || {};
+  const lus = await fetch('/api/etats').then(function (r) { return r.json(); }).catch(function () { return {}; });
+  const etats = lus.etats || {};
+  _liens = lus.liens || {};
   const rempli = function (cle) { return valeurRemplie(config, cle); };
+  _cleIA = ['mistral', 'groq', 'gemini', 'openrouter', 'zai', 'siliconflow'].some(function (n) { return rempli('ia.' + n + 'ApiKey'); });
   PLATEFORMES.forEach(function (p) {
     if (p.bientot) return;
     const badge = document.querySelector('[data-etat="' + p.id + '"]');
     if (!badge) return;
-    const manquants = (p.besoins || []).filter(function (c) { return !rempli(c); });
+    // Un lien que le robot refusera (autre site, page sans filtre) compte comme manquant.
+    const manquants = (p.besoins || []).filter(function (c) { return !rempli(c) || (_liens[p.id] && /\.jobsUrl$/.test(c)); });
     const texte = badge.querySelector('span:last-child');
+    delete _manques[p.id];
     if (!manquants.length) {
       const e = etats[p.id];
       badge.className = 'tuile-etat ' + (e ? e.genre : 'jamais');
       texte.textContent = e ? ETATS[e.genre] : 'Jamais lancé';
       if (e && /^(ok|ancien)$/.test(e.genre)) texte.insertAdjacentHTML('beforeend', '<span class="tuile-quand"> · ' + jourCourt(e.quand) + '</span>');
       badge.title = e ? (e.genre === 'encours' ? '' : 'Dernier passage, ' + new Date(e.quand).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) + '. ') + e.detail : 'Les réglages sont prêts, il ne reste qu’à le lancer.';
+      badge.dataset.cause = e ? e.detail : '';
+      if (e && (e.genre === 'panne' || e.genre === 'interrompu')) return rendreCliquable(badge, function () { expliquerEtat(p, e); });
       badge.removeAttribute('role');
       badge.removeAttribute('tabindex');
       badge.onclick = null;
@@ -1455,32 +1486,98 @@ async function majEtatsPlateformes() {
     }
     const noms = [];
     manquants.forEach(function (c) {
-      const n = LIBELLE_BESOIN[c] || (/\.jobsUrl$/.test(c) ? 'URL de recherche' : c);
+      const n = LIBELLE_BESOIN[c] || (/\.jobsUrl$/.test(c) ? (_liens[p.id] ? 'Lien à corriger' : 'Lien de recherche') : c);
       if (noms.indexOf(n) < 0) noms.push(n);
     });
+    _manques[p.id] = { cle: manquants[0], noms: noms };
     badge.className = 'tuile-etat manque';
-    badge.setAttribute('role', 'button');
-    badge.setAttribute('tabindex', '0');
     // Une tuile fait 230 px : « A renseigner : Compte LinkedIn » y finissait en
     // points de suspension. Le nom seul tient, la phrase entiere va dans
     // l'infobulle, et au-dela d'un manque on annonce le nombre.
     texte.textContent = noms.length === 1 ? noms[0] : noms.length + ' réglages à faire';
-    badge.title = 'À renseigner dans les Réglages : ' + noms.join(', ');
+    badge.title = 'À renseigner dans les Réglages : ' + noms.join(', ') + (_liens[p.id] ? ' (' + _liens[p.id] + ')' : '');
     // onclick plutot qu'addEventListener : la fonction est rejouee apres
     // chaque enregistrement, et des ecouteurs empiles ouvriraient les
     // Reglages plusieurs fois d'affilee.
-    const onglet = ongletDuBesoin(manquants[0]);
-    const ouvrir = function () { ouvrirReglages(onglet); };
-    badge.onclick = ouvrir;
-    badge.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrir(); } };
+    const ouvrir = function () { allerAuManque(p.id, 'Pour utiliser ' + p.titre + ', '); };
+    rendreCliquable(badge, ouvrir);
   });
+  suivreRobots(Object.keys(etats).some(function (id) { return etats[id] && etats[id].genre === 'encours'; }));
+}
+function rendreCliquable(el, action) {
+  el.setAttribute('role', 'button');
+  el.setAttribute('tabindex', '0');
+  el.onclick = action;
+  el.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); action(); } };
+}
+// La fenetre du robot ne cache pas toujours cette page : « visibilitychange » ne
+// suffit pas. Tant qu'un robot tourne, l'etat se relit toutes les 15 secondes.
+let _suivi = null, _suiviJusque = 0;
+function suivreRobots(actif) {
+  clearTimeout(_suivi);
+  if (actif || Date.now() < _suiviJusque) _suivi = setTimeout(function () { if (document.hidden) suivreRobots(true); else majEtatsPlateformes(); }, 15000);
+}
+// Que s'est-il passe, et que faire : la cause etait dans une infobulle.
+function expliquerEtat(p, e) {
+  const connexion = /^Connexion/.test(e.detail);
+  document.getElementById('aide-titre').textContent = p.titre + ' : ' + (e.genre === 'panne' ? 'le robot n’a pas pu travailler' : 'passage interrompu');
+  document.getElementById('aide-contenu').innerHTML =
+    '<p>' + echapper(e.detail) + '</p>' +
+    '<p class="config-desc">Passage du ' + new Date(e.quand).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' }) + '. ' +
+    (e.genre === 'panne' ? 'Si cela recommence, le site a peut-être changé ses pages.' : 'Les offres déjà lues sont gardées : il reprendra les autres.') + '</p>' +
+    '<div class="choix-pied">' + (connexion ? '<button type="button" class="secondaire" id="etat-compte">Vérifier le compte</button>' : '') +
+    '<button type="button" class="principal" id="etat-relancer">Relancer</button></div>';
+  const fermer = function () { document.getElementById('modal-aide').classList.remove('open'); };
+  document.getElementById('etat-relancer').onclick = function () { fermer(); document.querySelector('[data-script="' + p.id + '"]').click(); };
+  if (connexion) document.getElementById('etat-compte').onclick = function () {
+    fermer();
+    const c = p.besoins.find(function (b) { return ongletDuBesoin(b) === 'comptes'; }) || 'linkedin.email';
+    guideAller('comptes', '[name="' + c + '"]', null, p.titre + ' : vérifie l’adresse et le mot de passe.');
+  };
+  ouvrirModal('modal-aide');
+}
+window.addEventListener('focus', function () { majEtatsPlateformes(); });
+
+// Un robot sans cle IA ou sans compte s'arrete a la premiere seconde, dans une
+// fenetre noire. On emmene au reglage qui manque au lieu de le lancer.
+let _cleIA = true, _vise = null, _liens = {};
+function allerAuManque(id, debut) {
+  const m = _manques[id];
+  const champ = m ? m.cle : 'ia.mistralApiKey';
+  const quoi = m ? 'remplis : ' + m.noms.map(function (n) { return n.charAt(0).toLowerCase() + n.slice(1); }).join(' et ') : 'colle une clé IA';
+  _vise = m ? id : null;
+  return guideAller(m ? ongletDuBesoin(champ) : 'ia', '[name="' + champ + '"]', null, debut + quoi + '.');
+}
+function pretOuReglages(id, debut) {
+  const p = PLATEFORMES.find(function (x) { return x.id === id; });
+  if (!p || (_cleIA && !_manques[id])) return true;
+  allerAuManque(id, debut + p.titre + ', ');
+  return false;
+}
+
+// ---------- Message bref, avec un retour arriere possible ----------
+let _avisFin = null;
+function avis(texte, libelle, action) {
+  const el = document.getElementById('avis');
+  clearTimeout(_avisFin);
+  el.textContent = texte;
+  const fermer = function () { el.textContent = ''; };
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = libelle;
+    b.onclick = function () { fermer(); action(); };
+    el.appendChild(b);
+  }
+  // Le survol ou le focus laisse le temps de lire et de cliquer.
+  const partir = function () { if (el.matches(':hover, :focus-within')) _avisFin = setTimeout(partir, 1500); else fermer(); };
+  _avisFin = setTimeout(partir, action ? 8000 : 6000);
 }
 
 // ---------- Lancement d'un script ----------
 async function lancerScript(bouton, script, choix) {
   bouton.disabled = true;
   const texteOriginal = bouton.innerHTML;
-  bouton.innerHTML = 'Terminal ouvert...';
+  bouton.textContent = script === 'rapport' ? 'Ouverture…' : 'Lancé';
   try {
     const rep = await fetch('/api/lancer', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -1488,9 +1585,14 @@ async function lancerScript(bouton, script, choix) {
     });
     if (!rep.ok) throw new Error();
   } catch (e) {
-    bouton.innerHTML = 'Non lancé, relance APOST';
-    setTimeout(function () { bouton.disabled = false; bouton.innerHTML = texteOriginal; }, 4000);
+    bouton.disabled = false; bouton.innerHTML = texteOriginal;
+    avis('Rien n’a été lancé : APOST est arrêté. Relance lancer-launcher.bat.');
     return;
+  }
+  if (script !== 'rapport') {
+    avis((NOMS_SCRIPTS[script] || 'Le robot') + ' démarre dans sa fenêtre. Laisse-la ouverte, la fermer l’arrête.');
+    _suiviJusque = Date.now() + 90000;
+    setTimeout(majEtatsPlateformes, 4000);
   }
   setTimeout(function () { bouton.disabled = false; bouton.innerHTML = texteOriginal; }, 1600);
   if (script === 'rapport') {
@@ -1501,6 +1603,7 @@ async function lancerScript(bouton, script, choix) {
 }
 document.querySelectorAll('[data-script]').forEach(function (btn) {
   btn.addEventListener('click', function () {
+    if (!pretOuReglages(btn.dataset.script, 'Avant de lancer ')) return;
     if (CV_SCRIPTS.indexOf(btn.dataset.script) >= 0) ouvrirChoixCv(btn, btn.dataset.script);
     else lancerScript(btn, btn.dataset.script);
   });
@@ -1529,7 +1632,14 @@ async function montrerCv(regenerer) {
   if (!genere) {
     cadre.className = '';
     cadre.removeAttribute('sandbox');
-    if (!choixCv.monCv) return attenteCv('Aucun CV déposé. Ajoute-le dans Réglages, Profil et fichiers.');
+    if (!choixCv.monCv) {
+      attenteCv('Aucun CV déposé.');
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'choix-lien'; b.textContent = 'Déposer mon CV';
+      b.addEventListener('click', function () { elCv('modal-cv').classList.remove('open'); GUIDE_TEXTES.cv.aller(); });
+      elCv('cv-attente').append(' ', b);
+      return;
+    }
     attenteCv('');
     cadre.src = '/api/cv/mien#toolbar=0&navpanes=0&view=Fit';
     elCv('cv-legende').textContent = 'Le même fichier part avec chaque candidature.';
@@ -1583,7 +1693,7 @@ if (champRecherche) {
   champRecherche.addEventListener('input', function () {
     const simple = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); };
     const q = simple(champRecherche.value.trim());
-    let total = 0;
+    let trouvees = 0;
     [['tuiles-auto', 'tete-auto'], ['tuiles-veille', 'tete-veille']].forEach(function (paire) {
       const grille = document.getElementById(paire[0]);
       const tete = document.getElementById(paire[1]);
@@ -1598,13 +1708,17 @@ if (champRecherche) {
       });
       grille.style.display = visibles ? '' : 'none';
       if (tete) tete.style.display = visibles ? '' : 'none';
-      total += visibles;
+      trouvees += visibles;
     });
-    const rien = document.getElementById('recherche-vide');
-    rien.hidden = total > 0;
-    rien.textContent = total ? '' : 'Aucune plateforme pour « ' + champRecherche.value.trim() + ' ».';
+    document.getElementById('recherche-vide').hidden = trouvees > 0;
   });
 }
+
+document.getElementById('recherche-effacer').addEventListener('click', function () {
+  champRecherche.value = '';
+  champRecherche.dispatchEvent(new Event('input'));
+  champRecherche.focus();
+});
 
 // ---------- Bilan des lancements ----------
 const NOMS_SCRIPTS = { freework:'FreeWork', linkedin:'LinkedIn', indeed:'Indeed', wttj:'Welcome To The Jungle',
@@ -1636,7 +1750,7 @@ async function chargerPassages() {
       '</div>';
     }).join('');
     mini.querySelectorAll('.mini-passage').forEach(function (el) {
-      el.addEventListener('click', function () { ouvrirModal('modal-passages'); });
+      rendreCliquable(el, function () { ouvrirModal('modal-passages'); });
     });
   }
 
@@ -1714,7 +1828,11 @@ let _planifJours = ['LUN','MAR','MER','JEU','VEN','SAM','DIM'];
 
 function majAffichageJours() {
   document.querySelectorAll('#planif-jours button').forEach(function (b) {
-    b.classList.toggle('on', _planifJours.indexOf(b.dataset.jour) >= 0);
+    const on = _planifJours.indexOf(b.dataset.jour) >= 0;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', JOURS_NOM[b.dataset.jour]);
+    b.title = JOURS_NOM[b.dataset.jour];
   });
   const txt = document.getElementById('planif-jours-txt');
   const n = _planifJours.length;
@@ -1756,6 +1874,7 @@ document.querySelectorAll('[data-preset]').forEach(function (b) {
 
 document.querySelectorAll('[data-planif]').forEach(function (btn) {
   btn.addEventListener('click', function () {
+    if (!_planifs[btn.dataset.planif] && !pretOuReglages(btn.dataset.planif, 'Avant de programmer ')) return;
     _planifScript = btn.dataset.planif;
     const nom = (PLATEFORMES.find(function (p) { return p.id === _planifScript; }) || {}).titre || _planifScript;
     const existante = _planifs[_planifScript];
@@ -2010,15 +2129,27 @@ fetch('/api/relances?limite=1').then(function (r) { return r.json(); }).then(fun
     if (!btn) return;
     const lien = btn.dataset.lien;
     if (!lien) return;
+    const offre = offres.find(function (o) { return o.lien === lien; });
+    const noter = function (action) {
+      return fetch('/api/manuelles/fait', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lien: lien, action: action }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); });
+    };
+    const remettre = function () {
+      if (offres.some(function (o) { return o.lien === lien; })) return;
+      offres.unshift(offre); total++; rendre();
+    };
     btn.disabled = true;
     // Retrait immediat : l'attente du serveur ne doit pas se voir.
     offres = offres.filter(function (o) { return o.lien !== lien; });
     total = Math.max(0, total - 1);
     rendre();
-    await fetch('/api/manuelles/fait', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ lien: lien, action: btn.dataset.action }),
-    }).catch(function () {});
+    const suivant = piste.querySelector('.' + btn.classList[0]);
+    if (suivant) suivant.focus({ preventScroll: true });
+    try { await noter(btn.dataset.action); }
+    catch (err) { remettre(); avis('Pas enregistré : APOST est arrêté, relance-le.'); return; }
+    avis((btn.dataset.action === 'ignoree' ? 'Offre écartée : ' : 'Notée comme postulée : ') + offre.nom + '.', 'Annuler', function () {
+      noter('annuler').then(remettre).catch(function () { avis('Annulation impossible : APOST est arrêté, relance-le.'); });
+    });
     if (offres.length <= visibles() && total > offres.length) charger();
   });
 
@@ -2080,14 +2211,14 @@ document.getElementById('btn-open-rapport-rail').addEventListener('click', funct
 
 // ---------- Prerequis : liste + pastille d'etat dans le rail ----------
 const LISTE_PREREQUIS = [
-  { cle: 'navigateur_chrome', label: 'Google Chrome installé' },
-  { cle: 'navigateur_edge', label: 'Microsoft Edge installé' },
-  { cle: 'node_modules_playwright', label: 'Playwright installé (npm install playwright)' },
-  { cle: 'node_modules_pdfkit', label: 'pdfkit installé (npm install pdfkit)' },
-  { cle: 'config_json', label: 'config.json présent' },
-  { cle: 'regles_txt', label: 'Regles.txt présent' },
-  { cle: 'cv_pdf', label: 'CV PDF présent (nom défini dans les réglages)' },
-  { cle: 'suivi_csv', label: 'Suivi.csv présent (créé au premier lancement)' },
+  { cle: 'navigateur_chrome', label: 'Google Chrome', aide: 'À installer : les robots s’en servent.' },
+  { cle: 'navigateur_edge', label: 'Microsoft Edge', aide: 'À installer : les robots s’en servent.' },
+  { cle: 'node_modules_playwright', label: 'Module qui pilote le navigateur', aide: 'Ferme APOST et relance lancer-launcher.bat : il l’installe.' },
+  { cle: 'node_modules_pdfkit', label: 'Module qui écrit les PDF', aide: 'Ferme APOST et relance lancer-launcher.bat : il l’installe.' },
+  { cle: 'config_json', label: 'Fichier des réglages', aide: 'Ferme APOST et relance-le : il sera recréé.' },
+  { cle: 'cv_pdf', label: 'Ton CV en PDF', etape: 'cv' },
+  { cle: 'regles_txt', label: 'Tes règles de notation', etape: 'regles' },
+  { cle: 'suivi_csv', label: 'Suivi des offres', attente: 'Se crée tout seul au premier lancement.' },
 ];
 async function verifierPrerequis() {
   const res = await fetch('/api/verification').then(function (r) { return r.json(); }).catch(function () { return {}; });
@@ -2105,9 +2236,19 @@ async function ouvrirPrerequis() {
   const res = await verifierPrerequis();
   document.getElementById('prereq-list').innerHTML = LISTE_PREREQUIS.map(function (it) {
     const ok = !!res[it.cle];
-    return '<div class="prereq-item ' + (ok ? 'ok' : 'ko') + '"><span class="dot">' + (ok ? '${ICON_CHECK}' : '${ICON_CROSS}') + '</span>' + it.label + '</div>';
+    const libre = !ok && it.attente;
+    return '<div class="prereq-item ' + (ok ? 'ok' : libre ? 'libre' : 'ko') + '"><span class="dot">' + (ok ? '${ICON_CHECK}' : libre ? '${ICON_CLOCK}' : '${ICON_CROSS}') + '</span><span class="prereq-nom">' + it.label +
+      (ok ? '' : '<small>' + (it.attente || it.aide || 'À faire.') + '</small>') + '</span>' +
+      (!ok && it.etape ? '<button type="button" class="btn-secondary" data-prereq="' + it.etape + '">' + GUIDE_TEXTES[it.etape].bouton + '</button>' : '') + '</div>';
   }).join('');
+  document.querySelectorAll('[data-prereq]').forEach(function (b) {
+    b.addEventListener('click', function () { document.getElementById('modal-prereq').classList.remove('open'); GUIDE_TEXTES[b.dataset.prereq].aller(); });
+  });
 }
+document.getElementById('prereq-guide').addEventListener('click', function () {
+  document.getElementById('modal-prereq').classList.remove('open');
+  ouvrirModal('modal-guide');
+});
 document.getElementById('btn-prereq').addEventListener('click', ouvrirPrerequis);
 document.getElementById('statut-ligne').addEventListener('click', ouvrirPrerequis);
 
@@ -2132,36 +2273,83 @@ function ouvrirModal(id) { document.getElementById(id).classList.add('open'); }
   });
   document.querySelectorAll('.modal-overlay').forEach(function (m) { suivre.observe(m, { attributes: true, attributeFilter: ['class'] }); });
 })();
+// Echap ou un clic a cote effacait sans un mot une cle ou un mot de passe tape
+// mais pas enregistre : les Reglages demandent alors quoi en faire.
+function fermerModale(m) {
+  if (m.id === 'modal-config' && reglagesModifies()) {
+    document.getElementById('reglages-pied').classList.add('a-garder');
+    direReglages('Tu as des changements non enregistrés.', 'attn');
+    document.getElementById('btn-garder').focus();
+    return;
+  }
+  m.classList.remove('open');
+}
 document.querySelectorAll('[data-close]').forEach(function (btn) {
-  btn.addEventListener('click', function () { btn.closest('.modal-overlay').classList.remove('open'); });
+  btn.addEventListener('click', function () { fermerModale(btn.closest('.modal-overlay')); });
 });
 document.querySelectorAll('.modal-overlay').forEach(function (overlay) {
-  overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.classList.remove('open'); });
+  // Le clic doit commencer sur le fond : une selection de texte qui deborde de
+  // la fenetre la fermait.
+  let surFond = false;
+  overlay.addEventListener('mousedown', function (e) { surFond = e.target === overlay; });
+  overlay.addEventListener('click', function (e) { if (surFond && e.target === overlay) fermerModale(overlay); });
 });
+// Une seule fenetre a la fois : l'aide d'un champ s'ouvre par-dessus les Reglages.
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(function (m) { m.classList.remove('open'); });
+  if (e.key !== 'Escape') return;
+  const ouvertes = [].slice.call(document.querySelectorAll('.modal-overlay.open'));
+  const haut = ouvertes.find(function (m) { return m.contains(document.activeElement); }) || ouvertes[ouvertes.length - 1];
+  if (haut) fermerModale(haut);
 });
+window.addEventListener('beforeunload', function (e) { if (reglagesModifies()) e.preventDefault(); });
 
 // Un enregistrement refuse ne doit jamais s'afficher « Enregistré ».
 async function enregistrer(adresse, corps, statusEl) {
   statusEl.textContent = 'Enregistrement...';
-  statusEl.classList.remove('refus');
+  statusEl.classList.remove('ko', 'attn');
   try {
     const r = await fetch(adresse, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
     if (!r.ok) throw new Error((await r.json().catch(function () { return {}; })).erreur || 'erreur ' + r.status);
   } catch (e) {
-    statusEl.classList.add('refus');
+    statusEl.classList.add('ko');
     statusEl.textContent = 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'APOST est arrêté, relance-le.' : e.message);
     return false;
   }
   statusEl.textContent = 'Enregistré ✓';
-  setTimeout(function () { statusEl.textContent = ''; }, 2500);
+  setTimeout(function () { if (statusEl.textContent === 'Enregistré ✓') statusEl.textContent = ''; }, 2500);
   return true;
 }
 
+// ---------- Reglages : y a-t-il quelque chose a enregistrer ? ----------
+let _reglagesLus = null, _reglesLues = '';
+function direReglages(texte, genre) {
+  const el = document.getElementById('config-status');
+  el.className = 'config-status ' + (genre || '');
+  el.textContent = texte;
+}
+function etatReglages() {
+  return [].map.call(document.querySelectorAll('#form-config input[name], #form-config select[name]'), function (c) {
+    return c.type === 'checkbox' ? c.checked : c.value;
+  }).join('\\n') + '\\n' + document.getElementById('regles-textarea').value;
+}
+function reglagesModifies() {
+  return _reglagesLus !== null && document.getElementById('modal-config').classList.contains('open') && etatReglages() !== _reglagesLus;
+}
+function reglagesAJour() {
+  _reglagesLus = etatReglages();
+  _reglesLues = document.getElementById('regles-textarea').value;
+  document.getElementById('reglages-pied').classList.remove('a-garder');
+}
+document.getElementById('btn-abandonner').addEventListener('click', function () {
+  document.getElementById('regles-textarea').value = reglesDisque;
+  reglagesAJour();
+  direReglages('');
+  document.getElementById('modal-config').classList.remove('open');
+});
+
 // ---------- Reglages : navigation entre groupes ----------
 function activerOngletReglages(nom) {
-  document.querySelectorAll('.reglages-nav-btn').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === nom); });
+  document.querySelectorAll('.reglages-nav-btn').forEach(function (t) { t.classList.toggle('active', t.dataset.tab === nom); t.setAttribute('aria-pressed', t.dataset.tab === nom); });
   document.querySelectorAll('.config-panel').forEach(function (p) { p.classList.toggle('active', p.dataset.panel === nom); });
 }
 document.querySelectorAll('.reglages-nav-btn').forEach(function (tab) {
@@ -2191,6 +2379,7 @@ function montrerCarte(panneau, nom) {
   });
   panneau.querySelectorAll('.pf-chip').forEach(function (b) {
     b.classList.toggle('active', b.dataset.pfNom === nom);
+    b.setAttribute('aria-pressed', b.dataset.pfNom === nom);
   });
   majPuces(panneau);
 }
@@ -2213,7 +2402,7 @@ function majPuces(panneau) {
         : etat.classList.contains('ok') ? 'ok' : '';
       dot.className = 'pf-dot' + (classe ? ' ' + classe : '');
       dot.title = classe === 'todo' ? 'Il manque un réglage'
-        : classe === 'ok' ? 'Complet' : 'Facultatif, rien à saisir';
+        : classe === 'ok' ? 'Complet' : 'Pas utilisé';
     });
   });
 }
@@ -2266,6 +2455,10 @@ function majEtatsReglages() {
     const panneau = document.querySelector('.config-panel[data-panel="' + tab.dataset.tab + '"]');
     if (!panneau) return;
     let aFaire = 0, total = 0;
+    // Comptes et plateformes : on ne remplit que ce qu'on utilise. « 13 a faire »
+    // laissait croire qu'il fallait regler tous les sites.
+    const auChoix = /^(comptes|plateformes)$/.test(tab.dataset.tab);
+    let prets = 0;
 
     panneau.querySelectorAll('.config-section').forEach(function (section) {
       if (section.classList.contains('info')) return;
@@ -2302,7 +2495,8 @@ function majEtatsReglages() {
           const brut = el ? (el.value !== undefined ? el.value : el.textContent) : '';
           rempli = String(brut || '').trim() !== '';
         } else if (optionnels.length) {
-          rempli = optionnels.some(function (c) { return String(c.value || '').trim() !== ''; });
+          // Une bascule eteinte ou un nombre livre par defaut n'est pas une carte remplie.
+          rempli = optionnels.some(function (c) { return c.type === 'checkbox' ? c.checked : c.type !== 'number' && String(c.value || '').trim() !== ''; });
         }
         // Rien a mesurer du tout, ou facultatif et vide : la marque du titre
         // dit deja ce qu'il faut, un badge de plus n'ajouterait rien.
@@ -2324,6 +2518,9 @@ function majEtatsReglages() {
       // croire a un reglage incomplet alors que tout fonctionne.
       const requis = Number(section.getAttribute('data-min')) || champs.length;
       const complet = remplis >= requis;
+      const saisis = champs.filter(function (c) { return c.type !== 'number'; });
+      const commencee = saisis.some(function (c) { return String(c.value || '').trim() !== ''; });
+      if (auChoix && !saisis.length) { badge.remove(); return; }
 
       if (complet) {
         badge.className = 'section-etat ok';
@@ -2332,13 +2529,17 @@ function majEtatsReglages() {
         // « Facultatif » est deja ecrit dans le titre : un second badge a
         // droite ne faisait que le repeter.
         badge.remove();
+      } else if (auChoix && !commencee && !complet) {
+        badge.className = 'section-etat opt';
+        badge.textContent = 'Pas utilisé';
       } else {
         badge.className = 'section-etat todo';
         badge.textContent = remplis ? 'À compléter (' + remplis + '/' + champs.length + ')' : 'À remplir';
       }
       if (!optionnelle) {
         total++;
-        if (!complet) aFaire++;
+        if (complet) prets++;
+        else if (!auChoix || commencee) aFaire++;
       }
     });
 
@@ -2349,9 +2550,10 @@ function majEtatsReglages() {
       tab.appendChild(compteur);
     }
     if (!total) { compteur.remove(); return; }
+    if (auChoix && !prets && !aFaire) aFaire = 1;
     compteur.textContent = aFaire ? aFaire : '✓';
     compteur.className = 'nav-etat' + (aFaire ? ' todo' : ' ok');
-    compteur.title = aFaire ? aFaire + ' carte(s) a completer' : 'Tout est renseigne';
+    compteur.title = !aFaire ? 'C’est bon' : auChoix && !prets ? 'Il en faut au moins un' : aFaire + ' à compléter';
   });
   majPuces();
 }
@@ -2362,7 +2564,11 @@ async function chargerReglages() {
   document.querySelectorAll('#form-config input[name], #form-config select[name]').forEach(function (champElem) {
     const parts = champElem.name.split('.');
     const section = parts[0], champ = parts[1];
-    if (!config[section] || config[section][champ] === undefined) return;
+    if (!config[section] || config[section][champ] === undefined) {
+      // Abandonne puis rouvert : l'ecran remontre ce qui est enregistre, pas la saisie abandonnee.
+      if (champElem.type !== 'checkbox' && champElem.tagName === 'INPUT') champElem.value = '';
+      return;
+    }
     const valeur = config[section][champ];
     // Un interrupteur porte un booleen, pas une chaine : lui poser .value
     // laisserait toutes les bascules eteintes quelle que soit la config.
@@ -2382,7 +2588,10 @@ async function chargerReglages() {
   // Les boutons d'aide sont greffes une fois les champs presents dans la page.
   greffrerAides();
   construireChoixCartes();
+  const secours = document.getElementById('cles-secours');
+  if ([].some.call(secours.querySelectorAll('input'), function (c) { return c.value; })) secours.open = true;
   majEtatsReglages();
+  reglagesAJour();
 
   const csvInfo = await fetch('/api/csv-apercu').then(function (r) { return r.json(); }).catch(function () { return { existe: false }; });
   document.getElementById('csv-status').textContent = csvInfo.existe
@@ -2396,7 +2605,7 @@ async function ouvrirReglages(onglet) {
   if (onglet) activerOngletReglages(onglet);
   await chargerReglages();
 }
-document.getElementById('btn-config').addEventListener('click', function () { ouvrirReglages(); });
+document.getElementById('btn-config').addEventListener('click', function () { direReglages(''); _vise = null; ouvrirReglages(); });
 document.getElementById('form-config').addEventListener('input', majEtatsReglages);
 
 // ---------- Reglages : enregistrement ----------
@@ -2410,9 +2619,7 @@ document.getElementById('form-config').addEventListener('submit', async function
     activerOngletReglages(fautif.closest('.config-panel').dataset.panel);
     const carte = fautif.closest('[data-pf]');
     if (carte && !fautif.getClientRects().length) montrerCarte(fautif.closest('.config-panel'), nomDeCarte(carte));
-    const refus = document.getElementById('config-status');
-    refus.classList.add('refus');
-    refus.textContent = 'Non enregistré : corrige le champ signalé.';
+    direReglages('Non enregistré : ' + (fautif.type === 'email' ? 'cette adresse e-mail est incomplète.' : 'cette valeur est hors limites.'), 'ko');
     setTimeout(function () { fautif.focus(); fautif.reportValidity(); }, 60);
     return;
   }
@@ -2440,10 +2647,20 @@ document.getElementById('form-config').addEventListener('submit', async function
   });
   const statusEl = document.getElementById('config-status');
   if (!(await enregistrer('/api/config', config, statusEl))) return;
+  // « Enregistré » s'affichait alors que les regles modifiees dans le meme
+  // ecran ne l'etaient pas : elles avaient leur propre bouton.
+  const regles = document.getElementById('regles-textarea').value;
+  if (regles !== reglesDisque) {
+    if (!(await enregistrer('/api/regles', { contenu: regles }, statusEl))) return;
+    reglesDisque = regles;
+  }
+  const enPartant = document.getElementById('reglages-pied').classList.contains('a-garder');
+  reglagesAJour();
+  if (enPartant) { document.getElementById('modal-config').classList.remove('open'); majEtatsPlateformes(); }
+  else proposerSuite();
 
   // Le tableau de bord derriere la fenetre reflete aussitot ce qui vient
-  // d'etre enregistre : les pastilles des tuiles et l'etat des prerequis.
-  majEtatsPlateformes();
+  // d'etre enregistre : l'etat des prerequis (les tuiles : proposerSuite).
   verifierPrerequis();
   majEtatsReglages();
 });
@@ -2479,6 +2696,7 @@ async function envoyerCv(fichier) {
   }).then(function (r) { return r.json(); }).catch(function () { return { erreur: "Échec de l'envoi." }; });
   document.getElementById('cv-current').textContent = reponse.ok
     ? '✓ CV mis à jour : ' + reponse.nomFichier : (reponse.erreur || "Échec de l'envoi.");
+  if (reponse.ok) { proposerSuite(); verifierPrerequis(); window.dispatchEvent(new Event('apost-cv')); }
   // La pastille de la carte CV se lit sur ce texte : sans ce rappel, elle
   // resterait grise jusqu'a la prochaine ouverture des Reglages.
   majEtatsReglages();
@@ -2500,7 +2718,12 @@ var reglesDisque = '';
 document.getElementById('btn-save-regles').addEventListener('click', async function () {
   const statusEl = document.getElementById('regles-status');
   const contenu = document.getElementById('regles-textarea').value;
-  if (await enregistrer('/api/regles', { contenu: contenu }, statusEl)) reglesDisque = contenu;
+  if (!(await enregistrer('/api/regles', { contenu: contenu }, statusEl))) return;
+  reglesDisque = contenu;
+  // Les champs des autres onglets, eux, attendent toujours leur bouton.
+  if (_reglagesLus !== null) _reglagesLus = _reglagesLus.slice(0, _reglagesLus.length - _reglesLues.length) + contenu;
+  _reglesLues = contenu;
+  proposerSuite();
 });
 
 // ---------- Ouvrir Suivi.csv / rapport.html depuis les reglages ----------
@@ -2763,6 +2986,10 @@ function greffrerAides() {
     var label = champ.closest('label');
     if (!label || label.querySelector('.aide-btn')) return;
     var libelle = (label.childNodes[0] && label.childNodes[0].textContent || nom).trim();
+    // Un libelle designe le premier bouton ou champ qu'il contient : des que « ? » est
+    // greffe, cliquer le libelle ouvrait l'aide et le champ n'avait plus de nom.
+    if (!champ.id) champ.id = 'champ-' + nom.replace(/\\W/g, '-');
+    label.htmlFor = champ.id;
     var b = document.createElement('button');
     b.type = 'button';
     b.className = 'aide-btn';
@@ -3114,7 +3341,7 @@ document.getElementById('btn-copy-prompt').addEventListener('click', async funct
 // que chaque etape sert a obtenir, et emmene directement au bon reglage.
 const GUIDE_TEXTES = {
   ia: {
-    pourquoi: "C'est l'IA qui lit chaque annonce, la compare à ton CV et lui attribue sa note : sans clé, aucun robot ne démarre. Mistral, Groq, Gemini, OpenRouter, Z.ai et SiliconFlow sont gratuites. Une seule suffit ; les autres prennent le relais quand la première atteint son quota du jour.",
+    pourquoi: "C'est l'IA qui lit chaque annonce, la compare à ton CV et lui attribue sa note : sans clé, aucun robot ne démarre. Une clé, c'est un long mot de passe que le service te donne. Mistral est gratuit et suffit pour commencer : le lien pour la créer est à côté du champ.",
     bouton: 'Coller une clé',
     aller: function () { return guideAller('ia', 'input[name="ia.mistralApiKey"]'); },
   },
@@ -3124,7 +3351,7 @@ const GUIDE_TEXTES = {
     aller: function () { return guideAller('profil', '#cv-dropzone'); },
   },
   regles: {
-    pourquoi: "Le barème sur 100 points qui décide de tout : ce qui te vaut des points, ce qui t'en retire, ce qui écarte une offre d'emblée. L'assistant lit ton CV, puis pose les questions qu'un CV ne tranche pas : rémunération plancher, trajet maximum, intitulés refusés, lignes rouges. C'est l'étape la plus longue et celle qui change le plus les résultats.",
+    pourquoi: "Le barème sur 100 points qui décide de tout : ce qui te vaut des points, ce qui t'en retire, ce qui écarte une offre d'emblée. L'assistant lit ton CV, puis pose les questions qu'un CV ne tranche pas : rémunération plancher, trajet maximum, métiers refusés, lignes rouges. C'est l'étape la plus longue et celle qui change le plus les résultats.",
     bouton: "Ouvrir l'assistant",
     aller: function () { return guideAller('profil', '#regles-textarea', '#btn-assistant-regles'); },
   },
@@ -3139,7 +3366,7 @@ const GUIDE_TEXTES = {
     aller: function () { return guideAller('plateformes', 'input[name="freework.jobsUrl"]'); },
   },
   lancement: {
-    pourquoi: "Clique sur la tuile d'une plateforme prête. Une fenêtre de terminal s'ouvre et tout y défile en direct : offres lues, notes attribuées, candidatures envoyées. Laisse-la ouverte jusqu'au bout.",
+    pourquoi: "Clique sur « Lancer » à côté d'une plateforme prête. Une fenêtre noire s'ouvre et tout y défile en direct : offres lues, notes, candidatures envoyées. Laisse-la ouverte jusqu'au bout. Pour arrêter le robot, ferme-la.",
     bouton: 'Voir les plateformes',
     aller: function () {
       document.querySelectorAll('.modal-overlay.open').forEach(function (m) { m.classList.remove('open'); });
@@ -3161,9 +3388,10 @@ function surbriller(el) {
   setTimeout(function () { el.classList.remove('surbrillance'); }, 2600);
 }
 
-async function guideAller(onglet, selecteur, selecteurFocus) {
+async function guideAller(onglet, selecteur, selecteurFocus, message) {
   document.getElementById('modal-guide').classList.remove('open');
   await ouvrirReglages(onglet);
+  direReglages(message || '', 'attn');
   const cible = document.querySelector(selecteur);
   const carte = cible ? cible.closest('.config-section') : null;
   const panneau = document.querySelector('.config-panel[data-panel="' + onglet + '"]');
@@ -3175,7 +3403,7 @@ async function guideAller(onglet, selecteur, selecteurFocus) {
     if (!focus) return;
     focus.scrollIntoView({ behavior: 'smooth', block: 'center' });
     surbriller(focus);
-    if (focus.tagName === 'INPUT' || focus.tagName === 'TEXTAREA') focus.focus();
+    focus.focus({ preventScroll: true });
   }, 140);
 }
 
@@ -3193,13 +3421,13 @@ function rendreGuide(d) {
     const suivante = !e.fait && e.cle === d.prochaine;
     return '<li class="guide-etape' + (e.fait ? ' faite' : '') + (suivante ? ' suivante' : '') + '">' +
       '<span class="guide-n">' + (e.fait ? '<i class="fa-solid fa-check" aria-hidden="true"></i>' : (i + 1)) + '</span>' +
-      '<div class="guide-corps">' +
-      '<p class="guide-titre">' + echapper(e.titre) + '</p>' +
+      '<details class="guide-corps" name="guide"' + (suivante ? ' open' : '') + '>' +
+      '<summary class="guide-titre">' + echapper(e.titre) + (e.fait ? '<span class="guide-etat">' + echapper(e.detail) + '</span>' : '') + '</summary>' +
       '<p class="guide-pourquoi">' + echapper(t.pourquoi || '') + '</p>' +
-      '<span class="guide-detail">' + echapper(e.detail) + '</span>' +
+      (e.fait || suivante ? '' : '<span class="guide-detail">' + echapper(e.detail) + '</span>') +
       '<div class="guide-aller"><button type="button" class="' + (suivante ? 'btn-assistant' : 'btn-secondary') +
       '" data-guide="' + e.cle + '">' + echapper(e.fait ? 'Revoir' : (t.bouton || 'Y aller')) + '</button></div>' +
-      '</div></li>';
+      '</details></li>';
   }).join('');
 
   liste.querySelectorAll('[data-guide]').forEach(function (b) {
@@ -3225,17 +3453,43 @@ function rendreGuide(d) {
 
 async function chargerGuide(ouvrirSiPremiereFois) {
   const d = await fetch('/api/demarrage').then(function (r) { return r.json(); }).catch(function () { return null; });
-  if (!d || !d.etapes) return;
+  if (!d || !d.etapes) return null;
   rendreGuide(d);
   // Ouvert une seule fois tout seul : au premier lancement, quand il reste
   // quelque chose a faire. Ensuite la banniere et le rail suffisent, et le
   // guide ne se rappelle plus a personne.
-  if (!ouvrirSiPremiereFois || d.termine) return;
+  if (!ouvrirSiPremiereFois || d.termine) return d;
   try {
-    if (localStorage.getItem('apostGuideVu')) return;
+    if (localStorage.getItem('apostGuideVu')) return d;
     localStorage.setItem('apostGuideVu', '1');
-  } catch (e) { return; }
+  } catch (e) { return d; }
   ouvrirModal('modal-guide');
+  return d;
+}
+
+// Apres un enregistrement, le pied des Reglages propose l'etape suivante du
+// guide : sans elle, il fallait fermer, retrouver la banniere et rouvrir le guide.
+async function proposerSuite() {
+  const b = document.getElementById('btn-suite-guide');
+  b.hidden = true;
+  await majEtatsPlateformes();
+  const d = await chargerGuide(false);
+  // Un lien refuse par le robot se dit ici, pas dans sa fenetre noire.
+  const rejet = PLATEFORMES.find(function (p) { return _liens[p.id]; });
+  if (rejet) direReglages('Enregistré, mais le lien ' + rejet.titre + ' ne marchera pas : ' + _liens[rejet.id] + '.', 'attn');
+  const p = _vise && PLATEFORMES.find(function (x) { return x.id === _vise; });
+  if (rejet && p === rejet) return;
+  if (p && (_manques[p.id] || !_cleIA)) {
+    b.textContent = 'Continuer avec ' + p.titre;
+    b.onclick = function () { b.hidden = true; allerAuManque(p.id, 'Pour utiliser ' + p.titre + ', '); };
+    b.hidden = false;
+    return;
+  }
+  if (!d || d.termine) return;
+  const e = d.etapes.find(function (x) { return !x.fait; });
+  b.textContent = 'Étape suivante : ' + e.titre.charAt(0).toLowerCase() + e.titre.slice(1);
+  b.onclick = function () { b.hidden = true; if (!reglagesModifies()) GUIDE_TEXTES[e.cle].aller(); else fermerModale(document.getElementById('modal-config')); };
+  b.hidden = false;
 }
 
 document.getElementById('btn-guide').addEventListener('click', function () { ouvrirModal('modal-guide'); });
@@ -3254,6 +3508,7 @@ document.getElementById('btn-guide-rail').addEventListener('click', function () 
 window.addEventListener('focus', function () { chargerGuide(false); });
 
 chargerGuide(true);
+window.apostDeposerCv = function () { GUIDE_TEXTES.cv.aller(); };
 `;
 
 // ============================================================
@@ -3301,7 +3556,7 @@ function chargerHtml() {
 <link rel="preload" href="/assets/ui/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/ui/fonts.css">
 <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
-<script src="/assets/ui/profil-panel.js?v=3" defer></script>
+<script src="/assets/ui/profil-panel.js?v=4" defer></script>
 <style>${CSS}</style>
 <!-- Apres le CSS de la page : la choregraphie de navigation est partagee par
      les quatre ecrans et doit pouvoir reprendre la main sur leurs reglages. -->
@@ -3350,7 +3605,7 @@ function chargerHtml() {
     <header class="topbar">
       <label class="search">
         <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <input type="text" id="recherche-plateformes" placeholder="Rechercher une plateforme…" autocomplete="off">
+        <input type="text" id="recherche-plateformes" aria-label="Rechercher une plateforme" placeholder="Rechercher une plateforme…" autocomplete="off">
       </label>
       <div class="topbar-actions">
         <button class="pill-btn" id="btn-prereq">${ICON_HELP} Aide &amp; prérequis</button>
@@ -3391,6 +3646,7 @@ function chargerHtml() {
         </div>
       </section>
 
+      <p class="recherche-vide" id="recherche-vide" role="status" hidden>Aucun de ces sites ne correspond. <button type="button" id="recherche-effacer">Revoir tous les sites</button></p>
       <div class="groupe-tete" id="tete-auto">
         <h2>Postulent à ta place</h2>
         <span class="groupe-sub">Ils lisent les offres, les notent et envoient la candidature.</span>
@@ -3402,9 +3658,8 @@ function chargerHtml() {
         <span class="groupe-sub">Ils notent l’offre et préparent la lettre, c’est toi qui postules.</span>
       </div>
       <div class="tuiles" id="tuiles-veille"></div>
-      <p class="groupe-sub" id="recherche-vide" role="status" hidden></p>
 
-      <footer class="footer">Chaque script s'ouvre dans une fenêtre de terminal : laisse-la ouverte pour suivre l'avancement en direct.</footer>
+      <footer class="footer">Chaque robot s'ouvre dans sa propre fenêtre noire : laisse-la ouverte, la fermer l'arrête.</footer>
     </main>
   </div>
 
@@ -3413,9 +3668,9 @@ function chargerHtml() {
 <!-- Modale Guide de démarrage -->
 <div class="modal-overlay" id="modal-guide">
   <div class="modal guide" role="dialog" aria-modal="true" aria-labelledby="guide-modal-titre">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2 id="guide-modal-titre">Guide de démarrage</h2>
-    <p class="modal-intro">Six étapes, dans cet ordre. Chacune ouvre le bon réglage et se coche toute seule dès qu'elle est faite. Compte une demi-heure pour la première fois, la moitié étant le questionnaire des règles.</p>
+    <p class="modal-intro">Six étapes, à faire une fois : compte une demi-heure. Chacune se coche toute seule.</p>
     <div class="guide-avancement" id="guide-avancement"></div>
     <ol class="guide-etapes" id="guide-liste"></ol>
     <p class="guide-pied">Mots de passe et clés restent sur ton ordinateur, dans <code>config/</code>. Le texte de ton CV et des annonces est envoyé aux IA dont tu as collé la clé, et ton CV aux sites où tu postules.</p>
@@ -3456,24 +3711,29 @@ function chargerHtml() {
 
 <!-- Modale Prérequis -->
 <div class="modal-overlay" id="modal-prereq">
-  <div class="modal">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+  <div class="modal" role="dialog" aria-modal="true" aria-label="Aide et prérequis">
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2>Aide &amp; prérequis</h2>
     <p class="modal-intro">Ce qu'il faut avoir en place avant de lancer quoi que ce soit.</p>
 
     <div class="prereq-list" id="prereq-list"></div>
 
+    <p class="modal-intro">Par où commencer : <button type="button" class="choix-lien" id="prereq-guide">le guide de démarrage</button> t'emmène au bon réglage, étape par étape.</p>
+
+    <details class="prereq-plus">
+    <summary>Détails techniques</summary>
     <h3>Navigateurs requis</h3>
     <p class="modal-intro"><strong>Google Chrome</strong> et <strong>Microsoft Edge</strong> doivent être installés sur le poste : les scripts pilotent un vrai navigateur pour naviguer et postuler comme un humain.</p>
 
-    <h3>Installation (une seule fois)</h3>
+    <h3>Installer les modules à la main</h3>
+    <p class="modal-intro">Inutile en temps normal : <code>lancer-launcher.bat</code> s'en occupe.</p>
     <pre class="code-block">npm install playwright pdfkit
 npx playwright install chromium</pre>
 
     <h3>Fichiers attendus</h3>
     <ul class="prereq-files">
       <li><code>config.json</code> : généré automatiquement, à remplir via le bouton Réglages</li>
-      <li><code>Regles.txt</code> : tes règles de matching CV/offre + ton CV en texte</li>
+      <li><code>Regles.txt</code> : tes règles de notation et ton CV en texte</li>
       <li>Le PDF de ton CV (déposé via les Réglages, onglet Profil &amp; fichiers)</li>
       <li><code>Suivi.csv</code> : créé automatiquement au premier lancement</li>
     </ul>
@@ -3484,13 +3744,14 @@ npx playwright install chromium</pre>
       <li>Une plateforme au choix (chacune se connecte toute seule si besoin)</li>
       <li><em>Générer le rapport</em>, à tout moment, pour visualiser les résultats</li>
     </ol>
+    </details>
   </div>
 </div>
 
 <!-- Modale Historique des passages -->
 <div class="modal-overlay" id="modal-passages">
-  <div class="modal" style="max-width:760px">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+  <div class="modal" style="max-width:760px" role="dialog" aria-modal="true" aria-label="Historique des lancements">
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2>Historique des lancements</h2>
     <p class="modal-intro">Ce que chaque passage a réellement produit, mesuré sur <code>Suivi.csv</code>.</p>
     <div id="passages-liste" style="margin-top:20px"></div>
@@ -3500,7 +3761,7 @@ npx playwright install chromium</pre>
 <!-- Modale Planification -->
 <div class="modal-overlay" id="modal-aide">
   <div class="modal aide" role="dialog" aria-modal="true" aria-labelledby="aide-titre">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2 id="aide-titre"></h2>
     <div id="aide-contenu"></div>
   </div>
@@ -3508,7 +3769,7 @@ npx playwright install chromium</pre>
 
 <div class="modal-overlay" id="modal-regles">
   <div class="modal assist" role="dialog" aria-modal="true" aria-labelledby="assist-titre">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2 id="assist-titre">Générer mes règles</h2>
     <p class="modal-intro">L'IA lit ton CV, puis le questionnaire reprend ce qu'un CV ne dit jamais : ce que tu refuses, ce que tu vises, ce qui doit peser le plus. Compte une dizaine de minutes : c'est ce temps-là qui décide de la qualité de tous les scores à venir.</p>
 
@@ -3529,8 +3790,8 @@ npx playwright install chromium</pre>
 </div>
 
 <div class="modal-overlay" id="modal-planif">
-  <div class="modal planif" >
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+  <div class="modal planif" role="dialog" aria-modal="true" aria-labelledby="planif-titre">
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <h2 id="planif-titre">Programmer un lancement</h2>
     <p class="modal-intro">Windows lancera le robot tout seul, même si le launcher est fermé.</p>
 
@@ -3548,13 +3809,13 @@ npx playwright install chromium</pre>
     </div>
 
     <div class="planif-champ">
-      <label>Quels jours ?</label>
+      <label id="planif-l-jours">Quels jours ?</label>
       <div class="planif-raccourcis">
         <button type="button" data-preset="TOUS">Tous les jours</button>
         <button type="button" data-preset="SEMAINE">Semaine</button>
         <button type="button" data-preset="WEEKEND">Week-end</button>
       </div>
-      <div class="planif-jours" id="planif-jours">
+      <div class="planif-jours" id="planif-jours" role="group" aria-labelledby="planif-l-jours">
         <button type="button" data-jour="LUN">L</button>
         <button type="button" data-jour="MAR">M</button>
         <button type="button" data-jour="MER">M</button>
@@ -3575,7 +3836,7 @@ npx playwright install chromium</pre>
       <span class="aide" id="planif-mail-aide"></span>
     </div>
 
-    <p class="planif-msg" id="planif-msg"></p>
+    <p class="planif-msg" id="planif-msg" role="status"></p>
 
     <div class="planif-actions">
       <button class="btn-planif-supprimer" id="planif-supprimer" style="display:none">Supprimer la planification</button>
@@ -3586,8 +3847,8 @@ npx playwright install chromium</pre>
 
 <!-- Modale Réglages -->
 <div class="modal-overlay" id="modal-config">
-  <div class="modal reglages">
-    <button class="modal-close" data-close>${ICON_CLOSE}</button>
+  <div class="modal reglages" role="dialog" aria-modal="true" aria-label="Réglages">
+    <button class="modal-close" data-close aria-label="Fermer">${ICON_CLOSE}</button>
     <div class="reglages-tete">
       <h2>Réglages</h2>
       <p class="modal-intro">Tout ce qui est sensible reste sur ton ordinateur, dans <code>config.json</code>. Vider un champ l'efface, sauf les seuils, les plafonds et les noms de fichiers, qui gardent leur valeur.</p>
@@ -3624,9 +3885,9 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-large data-pf data-chip="Règles" data-etat-champ="#regles-textarea" style="--hue:#C9A2FF;--hue-fort:#7C4DCC">
-            <div class="config-section-title"><span class="pf-pastille">Rg</span>Tes règles de matching (Regles.txt) <span class="badge-usage">Utilisé par : le scoring IA</span></div>
+            <div class="config-section-title"><span class="pf-pastille">Rg</span>Tes règles de notation <span class="badge-usage">Utilisé par : la note de chaque offre</span></div>
             <p class="config-desc">Le texte que l'IA suit pour comparer chaque offre à ton profil : ton barème sur 100 points et ton CV en texte brut.</p>
-            <textarea id="regles-textarea" class="regles-textarea" placeholder="Colle ici tes règles de matching et ton CV en texte..."></textarea>
+            <textarea id="regles-textarea" class="regles-textarea" aria-label="Tes règles de notation" placeholder="Colle ici tes règles de notation et ton CV en texte..."></textarea>
             <div class="fichier-actions">
               <span class="fichier-status" id="regles-status"></span>
               <span class="fichier-status" id="prompt-status"></span>
@@ -3669,11 +3930,11 @@ npx playwright install chromium</pre>
         <div class="config-panel" data-panel="comptes">
           <div class="config-section info">
             <div class="config-section-title">Un compte, plusieurs plateformes</div>
-            <p class="config-desc">Chaque compte n'est saisi qu'une seule fois ici. Le badge vert indique quels robots l'utilisent. Tout reste en local sur ton ordinateur.</p>
+            <p class="config-desc"><strong>Remplis seulement les comptes des sites que tu utilises.</strong> Le badge vert dit quels robots s'en servent. Tout reste sur ton ordinateur.</p>
           </div>
 
           <div class="config-section" data-pf data-chip="LinkedIn" style="--hue:#6CA8FF;--hue-fort:#0A66C2">
-            <div class="config-section-title"><span class="pf-pastille">in</span>Compte LinkedIn <span class="badge-requis">Requis</span> <span class="badge-usage">Utilisé par : LinkedIn, WTTJ, Le Hibou, Kicklox, HelloWork, Les Jeudis, Meteojob</span></div>
+            <div class="config-section-title"><span class="pf-pastille">in</span>Compte LinkedIn <span class="badge-usage">Utilisé par : LinkedIn, WTTJ, Le Hibou, Kicklox, HelloWork, Les Jeudis, Meteojob</span></div>
             <p class="config-desc">Sert à la candidature simplifiée LinkedIn, et de porte d'entrée pour WTTJ, Le Hibou, Kicklox, HelloWork, Les Jeudis et Meteojob (connexion via LinkedIn).</p>
             <div class="config-grid2">
               <label>Adresse e-mail<input type="email" name="linkedin.email" placeholder="ton@email.com"><span class="aide">Celle avec laquelle tu te connectes à LinkedIn.</span></label>
@@ -3682,7 +3943,7 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-pf data-chip="FreeWork" style="--hue:#FF8A6B;--hue-fort:#C94C2A">
-            <div class="config-section-title"><span class="pf-pastille">FW</span>Compte FreeWork <span class="badge-requis">Requis</span> <span class="badge-usage">Utilisé par : FreeWork</span></div>
+            <div class="config-section-title"><span class="pf-pastille">FW</span>Compte FreeWork <span class="badge-usage">Utilisé par : FreeWork</span></div>
             <p class="config-desc">Exactement les mêmes identifiants que sur <a href="https://www.free-work.com" target="_blank" rel="noopener">free-work.com</a>.</p>
             <div class="config-grid2">
               <label>Adresse e-mail<input type="email" name="freework.email" placeholder="ton@email.com"><span class="aide">Le compte que tu utilises sur free-work.com.</span></label>
@@ -3691,7 +3952,7 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-pf data-chip="Freelance.com" style="--hue:#5AC8FA;--hue-fort:#0B6FA4">
-            <div class="config-section-title"><span class="pf-pastille">f.</span>Compte Freelance.com <span class="badge-requis">Requis</span> <span class="badge-usage">Utilisé par : Freelance.com</span></div>
+            <div class="config-section-title"><span class="pf-pastille">f.</span>Compte Freelance.com <span class="badge-usage">Utilisé par : Freelance.com</span></div>
             <p class="config-desc">Les identifiants de <a href="https://plateforme.freelance.com/connexion" target="_blank" rel="noopener">plateforme.freelance.com</a>. Le CV utilisé pour postuler est celui déjà déposé sur ton profil du site, pas celui d'APOST.</p>
             <div class="config-grid2">
               <label>Adresse e-mail<input type="email" name="freelancecom.email" placeholder="ton@email.com"><span class="aide">Le compte que tu utilises sur plateforme.freelance.com.</span></label>
@@ -3700,7 +3961,7 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-pf data-chip="Apec" style="--hue:#8E96D6;--hue-fort:#232558">
-            <div class="config-section-title"><span class="pf-pastille">Ap</span>Compte Apec <span class="badge-requis">Requis</span> <span class="badge-usage">Utilisé par : Apec</span></div>
+            <div class="config-section-title"><span class="pf-pastille">Ap</span>Compte Apec <span class="badge-usage">Utilisé par : Apec</span></div>
             <p class="config-desc">Les identifiants de ton espace candidat sur <a href="https://www.apec.fr" target="_blank" rel="noopener">apec.fr</a>. Le robot se connecte par le bouton « Mon espace », comme toi.</p>
             <div class="config-grid2">
               <label>Adresse e-mail<input type="email" name="apec.identifiant" placeholder="ton@email.com"><span class="aide">Celle avec laquelle tu te connectes à l'Apec.</span></label>
@@ -3736,7 +3997,7 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-pf data-chip="France Travail" style="--hue:#8A97FF;--hue-fort:#4F5BD5">
-            <div class="config-section-title"><span class="pf-pastille">FT</span>Compte France Travail <span class="badge-requis">Requis</span> <span class="badge-usage">Utilisé par : France Travail</span></div>
+            <div class="config-section-title"><span class="pf-pastille">FT</span>Compte France Travail <span class="badge-usage">Utilisé par : France Travail</span></div>
             <p class="config-desc">Ton <strong>identifiant</strong> est ton numéro France Travail à 11 chiffres (reçu à l'inscription, présent sur tous les courriers). À la connexion, le code de sécurité envoyé par e-mail est lu automatiquement grâce au compte Gmail ci-dessous.</p>
             <div class="config-grid2">
               <label>Identifiant<input type="text" name="francetravail.identifiant" placeholder="10123456789"><span class="aide">Ton numéro France Travail à 11 chiffres. Il figure en haut de tous leurs courriers.</span></label>
@@ -3771,9 +4032,11 @@ npx playwright install chromium</pre>
           </div>
 
           <div class="config-section" data-min="1" data-pf style="--hue:#7DA0FF;--hue-fort:#3B5BDB">
-            <div class="config-section-title"><span class="pf-pastille">IA</span>Clés IA <span class="badge-usage">Utilisé par : scoring, lettres, utilitaires</span></div>
+            <div class="config-section-title"><span class="pf-pastille">IA</span>Clés IA <span class="badge-usage">Utilisé par : notes, lettres, utilitaires</span></div>
             <label>Clé Mistral<input type="password" name="ia.mistralApiKey" data-secret><span class="aide">Essayée en premier. Gratuite.</span></label>
             <p class="config-hint">Créée en 30 secondes sur <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai/api-keys</a> via "Create new key".</p>
+            <details class="cles-secours" id="cles-secours">
+            <summary>Ajouter une autre clé (Groq, Gemini, OpenRouter, Z.ai, SiliconFlow)</summary>
             <label>Clé Groq<input type="password" name="ia.groqApiKey" data-secret placeholder="gsk_..."><span class="aide">Sert de secours quand Mistral atteint sa limite du jour. Commence par <code>gsk_</code>. Gratuite.</span></label>
             <p class="config-hint">Gratuit. Direction <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>, connexion via Google ou GitHub, puis "Create API Key". Elle commence par <code>gsk_</code>.</p>
             <label>Clé Gemini<input type="password" name="ia.geminiApiKey" data-secret placeholder="AIza..."><span class="aide">Troisième secours. Gratuite, sans carte bancaire.</span></label>
@@ -3784,6 +4047,7 @@ npx playwright install chromium</pre>
             <p class="config-hint">Sur <a href="https://z.ai" target="_blank" rel="noopener">z.ai</a>, crée un compte puis une clé dans "API Keys".</p>
             <label>Clé SiliconFlow<input type="password" name="ia.siliconflowApiKey" data-secret placeholder="sk-..."><span class="aide">Dernier secours (petits modèles Qwen gratuits). Sans carte. Hébergé en Chine.</span></label>
             <p class="config-hint">Sur <a href="https://cloud.siliconflow.com" target="_blank" rel="noopener">cloud.siliconflow.com</a>, crée un compte puis une clé dans "API Keys".</p>
+            </details>
           </div>
 
           <div class="config-section" data-optionnel data-pf data-chip="2Captcha" style="--hue:#FFC46B;--hue-fort:#A16600">
@@ -3804,23 +4068,20 @@ npx playwright install chromium</pre>
 
         <!-- ===== 4. PLATEFORMES & SEUILS ===== -->
         <div class="config-panel" data-panel="plateformes">
-          <div class="config-section info">
-            <div class="config-section-title">Le principe des seuils</div>
+          <details class="config-section info">
+            <summary class="config-section-title">Comment marchent les recherches, les seuils et ton compte sur chaque site</summary>
             <p class="config-desc" style="margin-bottom:2px">Chaque plateforme accepte <strong>jusqu'à trois recherches</strong>. Une seule est nécessaire ; les deux autres évitent d'avoir à changer le lien quand tu veux suivre plusieurs angles en même temps (un autre métier, une autre région, une autre fourchette de salaire). <strong>Le robot les parcourt toutes dans le même passage</strong> et ne traite qu'une fois une offre présente dans plusieurs recherches.</p>
             <p class="config-desc">Chaque offre reçoit un <strong>score de 0 à 100</strong> selon tes règles. Au-dessus du seuil de la plateforme, le robot postule (ou génère une lettre pour les plateformes en veille). En dessous, l'offre est juste enregistrée dans le suivi. <strong>Recommandation générale : 70.</strong></p>
-          </div>
-
-          <div class="config-section info">
             <div class="config-section-title">Un compte à jour sur chaque site</div>
             <p class="config-desc">Le robot ne remplace pas ton profil, il s'en sert. Sur presque toutes ces plateformes, la candidature part avec le <strong>CV et les informations enregistrés sur ton compte du site</strong>, pas seulement avec ce qui est réglé ici. Crée le compte, dépose ton CV, renseigne le profil au maximum : compétences, expériences, disponibilité, prétentions. C'est ce qui décide de la qualité de la candidature envoyée, et ce qui évite au robot de buter sur un champ obligatoire resté vide.</p>
-          </div>
+          </details>
 
           <div class="config-section" data-pf style="--hue:#FF8A6B;--hue-fort:#C94C2A">
             <div class="config-section-title"><span class="pf-pastille">FW</span>FreeWork <span class="badge-usage">Compte : FreeWork</span></div>
             <p class="config-desc">Sur <a href="https://www.free-work.com/fr/tech-it/jobs" target="_blank" rel="noopener">free-work.com, rubrique Emplois</a>, applique tes filtres puis copie l'URL complète de la page de résultats.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte free-work.com nécessaire.</strong> Le robot postule en ton nom : un profil complet, un CV à jour, ton TJM et ta disponibilité renseignés donnent des candidatures nettement plus solides.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="freework.jobsUrl" placeholder="https://www.free-work.com/fr/tech-it/jobs?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="freework.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="freework.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="freework.scoreThresholdLettre" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="freework.scoreThresholdLettre" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
           </div>
 
           <div class="config-section" data-pf style="--hue:#6CA8FF;--hue-fort:#0A66C2">
@@ -3830,7 +4091,7 @@ npx playwright install chromium</pre>
             <div class="config-grid2">
               <label>Métier à rechercher<span class="oblig">obligatoire</span><input type="text" name="linkedin.motsCles" placeholder="assistant administratif"><span class="aide">Ce que tu taperais dans la recherche d'emploi LinkedIn.</span></label>
               <label>Lieu<span class="facult">facultatif</span><input type="text" name="linkedin.lieu" data-opt placeholder="Lyon"><span class="aide">Ville ou région.</span></label>
-              <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="linkedin.scoreThresholdCandidature" placeholder="80"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 80.</span></label>
+              <label>Note minimum pour postuler<input type="number" min="0" max="100" name="linkedin.scoreThresholdCandidature" placeholder="80"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 80.</span></label>
               <label>Candidatures maximum par jour<input type="number" min="1" max="50" name="linkedin.maxCandidaturesParJour" placeholder="25"><span class="aide">Au-delà de 25 par jour, LinkedIn peut restreindre le compte. Ne monte pas plus haut.</span></label>
             </div>
 ${blocCvGenere('linkedin')}
@@ -3841,7 +4102,7 @@ ${blocCvGenere('linkedin')}
             <p class="config-desc">Sur <a href="https://fr.indeed.com" target="_blank" rel="noopener">fr.indeed.com</a>, applique tes filtres puis copie l'URL complète des résultats. Le robot postule via Indeed Apply.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Indeed nécessaire.</strong> Indeed Apply envoie le CV déposé sur ton compte et préremplit ses questions depuis ton profil : garde les deux à jour.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="indeed.jobsUrl" placeholder="https://fr.indeed.com/jobs?q=...&l=..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="indeed.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="indeed.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="indeed.scoreThresholdLettre" placeholder="85"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 85.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="indeed.scoreThresholdLettre" placeholder="85"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 85.</span></label>
 ${blocCvGenere('indeed')}
           </div>
 
@@ -3850,7 +4111,7 @@ ${blocCvGenere('indeed')}
             <p class="config-desc">Sur <a href="https://candidat.francetravail.fr/offres/recherche" target="_blank" rel="noopener">francetravail.fr, Rechercher un emploi</a>, applique tes filtres puis copie l'URL. Les candidatures "site externe" sont marquées dans le CSV pour que tu postules à la main.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Espace candidat France Travail nécessaire.</strong> Ton profil et le CV qui y est enregistré accompagnent chaque candidature : complète-les avant de lancer.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="francetravail.jobsUrl" placeholder="https://candidat.francetravail.fr/offres/recherche?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="francetravail.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="francetravail.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="francetravail.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="francetravail.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
 ${blocCvGenere('francetravail')}
           </div>
 
@@ -3859,7 +4120,7 @@ ${blocCvGenere('francetravail')}
             <p class="config-desc">Sur <a href="https://www.lasecurecrute.fr/recherche" target="_blank" rel="noopener">lasecurecrute.fr, Rechercher</a>, applique tes filtres puis copie l'URL. La candidature se fait par formulaire, sans compte. Les offres sans bouton Postuler sont marquées "à faire manuellement".</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Aucun compte à créer ici.</strong> Le formulaire est rempli à partir de ton CV et de tes règles : ce sont eux qu'il faut soigner pour cette plateforme.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="lasecu.jobsUrl" placeholder="https://www.lasecurecrute.fr/recherche?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="lasecu.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="lasecu.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="lasecu.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="lasecu.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
 ${blocCvGenere('lasecu')}
           </div>
 
@@ -3868,7 +4129,7 @@ ${blocCvGenere('lasecu')}
             <p class="config-desc">Sur <a href="https://www.lehibou.com/recherche/annonces" target="_blank" rel="noopener">lehibou.com, Rechercher</a>, applique tes filtres (TJM, titre, lieu, télétravail...) puis copie l'URL. Lettre et questions de présélection remplies par l'IA.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Le Hibou nécessaire</strong> (créé via LinkedIn). Le client consulte ton profil freelance : TJM, compétences et missions renseignés pèsent autant que la lettre.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="lehibou.jobsUrl" placeholder="https://www.lehibou.com/recherche/annonces?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="lehibou.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="lehibou.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="lehibou.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="lehibou.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
           </div>
 
           <div class="config-section" data-pf style="--hue:#8E96D6;--hue-fort:#232558">
@@ -3876,7 +4137,7 @@ ${blocCvGenere('lasecu')}
             <p class="config-desc">Sur <a href="https://www.apec.fr/candidat/recherche-emploi.html/emploi" target="_blank" rel="noopener">apec.fr, Rechercher une offre</a>, applique tes filtres (métier, lieu, salaire...) puis copie l'URL. Le robot postule <strong>depuis l'Apec</strong> avec ton CV et un message de 500 caractères maximum. Les offres qui renvoient vers le site de l'entreprise sont notées « à faire à la main » dans le suivi.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Espace candidat Apec nécessaire.</strong> Le robot joint en priorité le CV déposé sur ton compte : dépose-le et complète ton profil, sinon la candidature part plus pauvre.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="apec.jobsUrl" placeholder="https://www.apec.fr/candidat/recherche-emploi.html/emploi?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="apec.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="apec.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="apec.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="apec.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
 ${blocCvGenere('apec')}
             <p class="config-hint">Les cookies non essentiels sont refusés à chaque passage. Si l'Apec met ses conditions générales à jour, le robot s'arrête : c'est à toi de les accepter.</p>
           </div>
@@ -3886,7 +4147,7 @@ ${blocCvGenere('apec')}
             <p class="config-desc">Sur <a href="https://app.kicklox.com/missions" target="_blank" rel="noopener">app.kicklox.com, page Offres</a>, applique tes filtres (catégorie, compétences, localisation, type de contrat...) puis copie l'URL. Le robot parcourt toutes les pages de résultats, analyse chaque mission, puis remplit la candidature : CV joint, tarif, cases à cocher et message (limité à 500 caractères par le site).</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Kicklox nécessaire</strong> (créé via LinkedIn). La fenêtre de candidature se préremplit depuis ton profil : CV, TJM et compétences complétés évitent les champs laissés vides.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="kicklox.jobsUrl" placeholder="https://app.kicklox.com/missions?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="kicklox.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="kicklox.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="kicklox.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="kicklox.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
             <label>TJM proposé<input type="number" min="0" step="10" name="kicklox.tjmPropose" data-opt placeholder="600"><span class="aide">Vide = le robot garde le tarif prérempli par Kicklox ; sinon il propose le haut de la fourchette de l'annonce.</span></label>
 ${blocCvGenere('kicklox')}
             <p class="config-hint">Le bouton rouge « Masquer cette offre » n'est jamais cliqué. Une mission déjà traitée n'est jamais reprise, et celles qui n'ont plus de bouton Postuler sont notées « Déjà postulé » dans le suivi.</p>
@@ -3897,7 +4158,7 @@ ${blocCvGenere('kicklox')}
             <p class="config-desc">Sur <a href="https://plateforme.freelance.com/freelance/missions/search" target="_blank" rel="noopener">plateforme.freelance.com, Recherche de missions</a>, applique tes filtres (mot-clé, secteur, télétravail, TJM) puis copie l'URL complète de la page de résultats.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Freelance.com nécessaire.</strong> C'est le CV de ton profil qui part, pas celui d'APOST : tiens-le à jour, avec ton TJM et tes compétences.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="freelancecom.jobsUrl" placeholder="https://plateforme.freelance.com/freelance/missions/search?q=..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="freelancecom.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="freelancecom.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="freelancecom.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="freelancecom.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
             <div class="config-grid2">
               <label>TJM proposé<input type="number" min="0" step="10" name="freelancecom.tjmPropose" data-opt placeholder="600"><span class="aide">Le tarif inscrit sur chaque candidature. Vide = le robot garde celui de ton profil Freelance.com.</span></label>
               <label>Date de disponibilité<input type="text" name="freelancecom.disponibilite" data-opt placeholder="JJ/MM/AAAA"><span class="aide">Vide = la date du jour où le robot postule, autrement dit « dès que possible ».</span></label>
@@ -3930,7 +4191,7 @@ ${blocCvGenere('kicklox')}
             <p class="config-desc">Sur <a href="https://www.hellowork.com/fr-fr/emploi/recherche.html" target="_blank" rel="noopener">hellowork.com, Rechercher</a>, applique tes filtres (contrat, secteur, lieu...) puis copie l'URL. Connexion automatique via ton compte LinkedIn. CV uploadé et lettre de motivation rédigée par l'IA.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte HelloWork nécessaire</strong> (créé via LinkedIn). Complète le profil et dépose un CV : le formulaire de candidature s'appuie dessus.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="hellowork.jobsUrl" placeholder="https://www.hellowork.com/fr-fr/emploi/recherche.html?k=..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="hellowork.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="hellowork.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="hellowork.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="hellowork.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
 ${blocCvGenere('hellowork')}
           </div>
 
@@ -3939,7 +4200,7 @@ ${blocCvGenere('hellowork')}
             <p class="config-desc">Sur <a href="https://lesjeudis.com/jobs" target="_blank" rel="noopener">lesjeudis.com, Offres d'emploi</a>, applique tes filtres (métier, lieu, contrat, télétravail...) puis copie l'URL. Connexion via LinkedIn. Sur les offres marquées <strong>« Application rapide »</strong>, le robot remplit l'assistant en trois étapes et joint ton CV avec une lettre de motivation générée en PDF.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Les Jeudis nécessaire</strong> (créé via LinkedIn). L'assistant préremplit tes coordonnées depuis le compte : prénom, nom, e-mail et téléphone doivent y être justes.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="lesjeudis.jobsUrl" placeholder="https://lesjeudis.com/jobs?search=..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="lesjeudis.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="lesjeudis.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="lesjeudis.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="lesjeudis.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
             <p class="config-hint">Les offres marquées « Postuler » renvoient vers le site du recruteur : comme sur Welcome To The Jungle, elles sont quand même analysées et notées, la lettre est écrite et gardée dans le suivi, et la candidature est marquée « à faire à la main ».</p>
           </div>
 
@@ -3948,7 +4209,7 @@ ${blocCvGenere('hellowork')}
             <p class="config-desc">Sur <a href="https://www.meteojob.com/jobs/search" target="_blank" rel="noopener">meteojob.com, Offres d'emploi</a>, applique tes filtres (métier, lieu, contrat, télétravail...) puis copie l'URL. Connexion via LinkedIn. Sur les annonces marquées <strong>« Candidature facile »</strong>, le robot joint le CV de ton compte et écrit un <strong>message au recruteur propre à l'annonce</strong>, puis envoie.</p>
             <p class="config-compte"><i class="fa-solid fa-user-check" aria-hidden="true"></i><span><strong>Compte Meteojob nécessaire</strong> (créé via LinkedIn). La candidature joint le CV déposé sur ton compte : dépose-le et complète ton profil avant de lancer.</span></p>
             <div class="urls-recherche"><label>Recherche n°1<span class="oblig">obligatoire</span><input type="text" name="meteojob.jobsUrl" placeholder="https://www.meteojob.com/jobs/search?..."><span class="aide">Fais ta recherche sur le site avec tes filtres, puis copie l'adresse complète depuis la barre du navigateur.</span></label><label>Recherche n°2<span class="facult">facultatif</span><input type="text" name="meteojob.jobsUrl2" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label><label>Recherche n°3<span class="facult">facultatif</span><input type="text" name="meteojob.jobsUrl3" data-opt placeholder="Une autre recherche à parcourir dans le même passage"></label></div>
-            <label>Seuil de correspondance (match) pour candidature<input type="number" min="0" max="100" name="meteojob.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
+            <label>Note minimum pour postuler<input type="number" min="0" max="100" name="meteojob.scoreThresholdCandidature" placeholder="70"><span class="aide">Le robot postule à partir de ce score sur 100. En dessous, l'offre est seulement enregistrée. Conseillé : 70.</span></label>
 ${blocCvGenere('meteojob')}
             <p class="config-hint">Les autres annonces renvoient vers le site du recruteur : elles sont quand même analysées et notées, le message est gardé dans le suivi, et la candidature est marquée « à faire à la main ». Meteojob protège sa connexion et son envoi par un contrôle anti-robot invisible : s'il demande une action, le robot te laisse la main dans la fenêtre ouverte.</p>
           </div>
@@ -3962,13 +4223,17 @@ ${blocCvGenere('meteojob')}
       </div><!-- /reglages-contenu -->
     </div><!-- /reglages-corps interne -->
 
-    <div class="reglages-pied">
-      <span class="config-status" id="config-status"></span>
-      <button type="submit" class="btn-primary">Enregistrer</button>
+    <div class="reglages-pied" id="reglages-pied">
+      <span class="config-status" id="config-status" role="status"></span>
+      <button type="button" class="btn-secondary" id="btn-suite-guide" hidden></button>
+      <button type="button" class="btn-secondary" id="btn-abandonner">Abandonner</button>
+      <button type="submit" class="btn-primary" id="btn-garder">Enregistrer</button>
     </div>
     </form>
   </div>
 </div>
+
+<div class="avis" id="avis" role="status"></div>
 
 <script type="module">
 ${JS}

@@ -11,7 +11,7 @@
 <script>try{if(sessionStorage.getItem('apostSeen'))document.documentElement.className+=' no-entrance';else sessionStorage.setItem('apostSeen','1');}catch(e){}</script>
 <link rel="stylesheet" href="/assets/ui/app-shell.css?v=4">
 <link rel="stylesheet" href="/assets/ui/transitions.css?v=4">
-<script src="/assets/ui/app-shell.js?v=7" defer></script>
+<script src="/assets/ui/app-shell.js?v=8" defer></script>
 <!-- Catalogue de modeles de CV, partage avec les robots (config/cv-cible.js) :
      le CV telecharge ici et celui qu'un robot joint a une candidature sortent
      du meme moteur. Pas de `defer` : le script principal l'utilise au chargement. -->
@@ -606,7 +606,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-pen-nib"></i></div>
         <div><div class="panel-title">Lettre de motivation</div><div class="panel-desc">Humaine, aérée : interdit : "fort intérêt", "profil hybride", "approche pragmatique"</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('ldm')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('ldm')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <div class="field"><label>URL ou texte de l'offre</label><textarea id="ldm-offre" placeholder="Colle l'URL de l'offre ou son texte complet ici…"></textarea></div>
@@ -635,7 +635,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-bullseye"></i></div>
         <div><div class="panel-title">Analyse ATS</div><div class="panel-desc">Analyse ton CV enregistré et te donne un score ATS + comment l'augmenter</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('ats')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('ats')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p style="color:var(--muted);font-size:14px;margin:-4px 0 0">Aucune offre à coller : l'IA lit ton CV (depuis <strong>Regles.txt</strong>) et le note comme le ferait un logiciel de tri, pour le poste visé.</p>
@@ -656,7 +656,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-flag"></i></div>
         <div><div class="panel-title">Offre et entreprise</div><div class="panel-desc">Red flags de l'offre, profil de la boîte, avis salariés et temps de trajet, en une seule analyse</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('redflags')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('redflags')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p class="panel-intro">Colle l'offre, c'est tout. L'entreprise, le lieu et le contexte sont déduits du texte, et les avis salariés sont lus sur Google Maps.</p>
@@ -691,7 +691,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-scale-balanced"></i></div>
         <div><div class="panel-title">Comparer des offres</div><div class="panel-desc">Colle deux URLs d'offres : l'IA les lit et te dit laquelle prioriser</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('comparaison')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('comparaison')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p style="color:var(--muted);font-size:14px;margin:-4px 0 0">Colle l'<strong>URL</strong> de chaque offre : elle est lue automatiquement. Si un site bloque la lecture, colle le texte de l'offre à la place.</p>
@@ -714,7 +714,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-reply"></i></div>
         <div><div class="panel-title">Réponse auto au recruteur</div><div class="panel-desc">Un vrai mail de réponse, écrit depuis ton CV : à relire, à copier, à envoyer</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('reponse')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('reponse')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p class="panel-intro">Colle le mail reçu : l'IA écrit <strong>la réponse complète</strong>, en prose et à la première personne, à partir de ton CV (<strong>Regles.txt</strong>). Elle répond à tout ce que le recruteur demande <strong>sans recopier ses questions</strong> et sans liste à puces : ça se lit comme un mail que tu aurais écrit toi-même. <strong>Rien n'est envoyé</strong> : tu relis, tu ajustes, tu copies dans ta boîte mail.</p>
@@ -772,7 +772,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-microphone"></i></div>
         <div><div class="panel-title">Préparation entretien</div><div class="panel-desc">Questions probables, pièges, réponses STAR taillées pour ton CV</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('entretien')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('entretien')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <div class="field"><label>URL ou texte de l'offre</label><textarea id="entretien-offre" placeholder="Colle l'URL de l'offre ou son texte complet ici…"></textarea></div>
@@ -793,7 +793,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-comments"></i></div>
         <div><div class="panel-title">Simulation d'entretien</div><div class="panel-desc">L'IA joue le recruteur et te parle à voix haute : réponds, elle analyse ta réponse</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('simu')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('simu')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <div class="field"><label>Offre visée (optionnel)</label><textarea id="simu-offre" placeholder="Colle l'offre pour des questions ciblées, ou laisse vide pour un entretien généraliste…" style="min-height:70px"></textarea></div>
@@ -827,7 +827,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-file-lines"></i></div>
         <div><div class="panel-title">Adapter mon CV</div><div class="panel-desc">Réécrit ton CV pour coller à une offre, sur une seule page A4 : compétences réordonnées, mots-clés ATS</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('cv')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('cv')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p class="panel-intro">L'IA part de ton CV (<strong>Regles.txt</strong>) et le <strong>réaligne</strong> sur l'offre : elle réordonne, reformule et reprend le vocabulaire de l'annonce, <strong>sans jamais inventer</strong> une compétence ou une expérience absente. Le CV rendu <strong>tient sur une seule page A4</strong> : toutes tes expériences sont gardées, mais écrites serré, et la mise en page se resserre d'elle-même si besoin.</p>
@@ -854,7 +854,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-globe"></i></div>
         <div><div class="panel-title">Générer un portfolio</div><div class="panel-desc">Une page web élégante de ton parcours, générée localement et téléchargeable</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('portfolio')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('portfolio')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p style="color:var(--muted);font-size:14px;margin:-4px 0 0">Génère une page <strong>portfolio.html</strong> à partir de ton CV, <strong>prévisualise-la, édite-la</strong>, puis télécharge-la.</p>
@@ -893,7 +893,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
         <div class="panel-emoji timbre"><i class="fa-solid fa-envelope"></i></div>
         <div><div class="panel-title">Candidature spontanée</div><div class="panel-desc">L'IA trouve des entreprises cibles avec les vrais e-mails RH, rédige et envoie</div></div>
       </div>
-      <button class="panel-close" onclick="togglePanel('spontanee')"><i class="fa-solid fa-xmark"></i></button>
+      <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('spontanee')"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="panel-body">
       <p style="color:var(--muted);font-size:14px;margin:-4px 0 0">L'IA analyse ton CV et suggère des entreprises qui recrutent ton profil. Les adresses, elle ne les invente pas : APOST va les <strong>lire sur le site de chaque entreprise</strong> (pages contact, carrières, mentions légales) et t'indique la page exacte où chacune a été trouvée. Puis l'IA rédige un e-mail personnalisé. Tu valides avant chaque envoi.</p>
@@ -1149,6 +1149,12 @@ async function exportPdfDoc(bouton, titre, texte, sousTitre) {
 }
 
 // ── UI ────────────────────────────────────────────────────────────────────────
+// Le libelle etait pose a cote du champ sans lui etre relie : un lecteur d'ecran
+// n'annoncait rien, et cliquer sur le libelle ne menait pas au champ.
+document.querySelectorAll('.field > label').forEach(l => {
+  const champs = l.parentElement.querySelectorAll('input, textarea, select');
+  if (champs.length === 1 && champs[0].id && !l.htmlFor) l.htmlFor = champs[0].id;
+});
 function togglePanel(id) {
   const wasActive = document.getElementById('panel-'+id).classList.contains('active');
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
