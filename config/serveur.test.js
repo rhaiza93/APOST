@@ -92,6 +92,21 @@ async function test(nom, f) {
       assert.strictEqual((await lire('/api/manuelles?limite=10')).total, j.stats.nbAMain, 'accueil et page : le meme total');
     });
 
+    await test('un suivi occupe n\'est jamais annonce comme vide', async () => {
+      // Un dossier a la place du fichier : illisible partout, sans dependre d'un verrou Windows.
+      const suivi = path.join(a.racine, 'output/Suivi.csv');
+      const notes = async () => Object.entries((await lire('/api/etats')).etats).filter(([, e]) => e.genre !== 'ancien').map(([id]) => id).join();
+      const avant = await notes(); assert.ok(avant);
+      fs.renameSync(suivi, suivi + '.cote'); fs.mkdirSync(suivi);
+      try {
+        const j = await lire('/api/csv-apercu');
+        assert.ok(j.erreur && j.nbEnvoyees === undefined, JSON.stringify(j));
+        assert.ok((await lire('/api/demarrage')).etapes.find((e) => e.cle === 'lancement').fait, 'le guide ne redemande pas le premier lancement');
+        assert.strictEqual(await notes(), avant, 'les etats notes par les robots restent');
+      } finally { fs.rmdirSync(suivi); fs.renameSync(suivi + '.cote', suivi); }
+      assert.ok((await lire('/api/csv-apercu')).nbEnvoyees > 0);
+    });
+
     // ── Lancer et planifier ──
     await test('le robot demande est celui qui part, rien d\'autre', async () => {
       const avant = a.appels().length;

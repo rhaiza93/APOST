@@ -1208,6 +1208,7 @@ function ouvrirMail(id) {
   }
 
   document.getElementById('rep-texte').value = '';
+  document.getElementById('rep-generer').disabled = false;
   majEtatReponse('');
   document.getElementById('overlay-mail').classList.add('on');
 }
@@ -1224,7 +1225,10 @@ function majEtatReponse(texte, ko) {
 }
 
 async function genererReponse() {
-  if (!mailOuvert) return;
+  const m = mailOuvert;
+  if (!m) return;
+  // Un autre mail ouvert pendant la redaction recevait ce brouillon, pret a copier.
+  const affiche = () => !!mailOuvert && mailOuvert.id === m.id;
   const btn = document.getElementById('rep-generer');
   const zone = document.getElementById('rep-texte');
   btn.disabled = true;
@@ -1239,7 +1243,6 @@ async function genererReponse() {
     if (!regles) throw new Error('Tes règles de candidature sont vides : remplis-les dans les Réglages.');
     const moi = donnees.identite || {};
 
-    const m = mailOuvert;
     const prompt = 'Rédige la réponse à ce mail de recruteur, en français, prête à envoyer.\n\n'
       + 'QUI SIGNE CE MAIL :\n'
       + (moi.nom ? 'Nom et prénom : ' + moi.nom + '\n' : '')
@@ -1269,6 +1272,7 @@ async function genererReponse() {
     });
     const d = await r.json();
     if (!r.ok || !d.texte) throw new Error(d.erreur || 'HTTP ' + r.status);
+    if (!affiche()) return;
 
     zone.value = String(d.texte).trim();
     // Les modeles laissent parfois un champ a completer : envoye tel quel, le
@@ -1284,9 +1288,10 @@ async function genererReponse() {
       : 'Brouillon écrit. Relis-le avant de l\'envoyer.',
       !!trous || !!nomAbsent);
   } catch (e) {
-    majEtatReponse(e.message || 'L\'IA n\'a pas répondu.', true);
+    if (affiche()) majEtatReponse(e.message || 'L\'IA n\'a pas répondu.', true);
+  } finally {
+    if (affiche()) btn.disabled = false;
   }
-  btn.disabled = false;
 }
 
 async function copierReponse() {

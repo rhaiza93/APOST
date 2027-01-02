@@ -3092,7 +3092,10 @@ async function confirmerEnvoi(idx, btn) {
   const email = (document.getElementById('spont-email-' + idx).value || '').trim();
   const objet = document.getElementById('spont-objet-' + idx).value.trim();
   const corps = document.getElementById('spont-corps-' + idx).value.trim();
+  // Pris avant l'envoi : une recherche relancee pendant l'attente refait la liste,
+  // et le meme numero designait alors une autre entreprise, marquee « Envoyé » a tort.
   const sendStatus = document.getElementById('spont-sendstatus-' + idx);
+  const cardStatus = document.getElementById('spont-cardstatus-' + idx), b = document.getElementById('spont-btn-' + idx);
 
   if (!objet || !corps) { sendStatus.textContent = 'Objet et corps requis.'; return; }
   if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { sendStatus.textContent = 'Adresse invalide.'; return; }
@@ -3126,8 +3129,7 @@ async function confirmerEnvoi(idx, btn) {
   // Le contrôle de bounce ci-dessous reste le filet en cas de boîte fermée.
   sendStatus.style.color = 'var(--green)';
   sendStatus.textContent = '✓ Envoyé à ' + email + (res.pieceJointe ? ' avec ' + res.pieceJointe : '');
-  document.getElementById('spont-cardstatus-' + idx).textContent = '';
-  const b = document.getElementById('spont-btn-' + idx);
+  cardStatus.textContent = '';
   b.textContent = '✓ Envoyé'; b.disabled = true; b.style.opacity = '0.5';
 
   // Contrôle de bounce en arrière-plan (non bloquant) : si par exception

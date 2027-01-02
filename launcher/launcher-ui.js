@@ -2632,7 +2632,7 @@ async function chargerReglages() {
 
   const csvInfo = await fetch('/api/csv-apercu').then(function (r) { return r.json(); }).catch(function () { return { existe: false }; });
   document.getElementById('csv-status').textContent = csvInfo.existe
-    ? csvInfo.nbOffres + ' offre(s) déjà enregistrée(s)' : 'Pas encore créé';
+    ? csvInfo.nbOffres + ' offre(s) déjà enregistrée(s)' : csvInfo.erreur || 'Pas encore créé';
 }
 
 // Ouverture, eventuellement sur un onglet precis : c'est ce qu'appelle la

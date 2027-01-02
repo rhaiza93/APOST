@@ -1,4 +1,5 @@
 'use strict';
+const { OCCUPE } = require('./fichiers');
 // Lecture de Suivi.csv : separateur « ; », champs entre guillemets, qui peuvent
 // contenir des retours a la ligne (justification, lettre). Decouper sur « \n »
 // comptait chaque ligne de lettre comme une offre de plus : 18 645 « offres »
@@ -45,7 +46,13 @@ function lireSuivi(chemin) {
   const s = require('fs').statSync(chemin, { bigint: true });
   const version = s.mtimeNs + '|' + s.size, deja = _lus.get(chemin);
   if (deja && deja.version === version) return deja.lignes;
-  const lignes = analyserCsv(require('fs').readFileSync(chemin, 'utf-8'));
+  let texte;
+  try { texte = require('fs').readFileSync(chemin, 'utf-8'); } catch (e) {
+    // Affiche tel quel par les pages : une phrase, pas « EBUSY » et un chemin du PC.
+    if (!OCCUPE.test(e.code)) throw e;
+    throw Object.assign(new Error('Suivi.csv est occupé : ferme-le s\'il est ouvert dans Excel, puis réessaie.'), { code: e.code });
+  }
+  const lignes = analyserCsv(texte);
   _lus.clear(); _lus.set(chemin, { version, lignes });
   return lignes;
 }

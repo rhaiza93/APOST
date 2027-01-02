@@ -71,6 +71,12 @@ const verrouille = (f, faire) => { fs.chmodSync(f, 0o444); try { return faire();
     console.error = () => {};
     try { t('fichier abime : copie gardee avant la valeur par defaut', lireJson(j, null) === null && fs.readFileSync(j + '.illisible', 'utf-8').includes('"x"')); } finally { console.error = dire; }
     t('fichier absent : valeur par defaut', lireJson(path.join(d, 'absent.json'), 7) === 7);
+    // Tenu par un autre programme : rendre une liste vide la ferait enregistrer par-dessus.
+    const occupe = path.join(d, 'occupe.json'), lire = fs.readFileSync;
+    fs.writeFileSync(occupe, '{"faites":[1,2]}');
+    const tenir = (fois, fn) => { fs.readFileSync = (...a) => { if (a[0] === occupe && fois-- > 0) throw Object.assign(new Error('occupe'), { code: 'EBUSY' }); return lire(...a); }; try { return fn(); } catch (e) { return e.message; } finally { fs.readFileSync = lire; } };
+    t('fichier occupe un instant : lu quand meme', tenir(2, () => lireJson(occupe, {}).faites.length) === 2);
+    t('fichier occupe longtemps : refus, jamais une liste vide', /occupé par un autre programme/.test(tenir(99, () => lireJson(occupe, {}))));
 
     const fsync = fs.fsyncSync; let forces = 0;
     fs.fsyncSync = (x) => { forces++; return fsync(x); };
@@ -303,6 +309,12 @@ const verrouille = (f, faire) => { fs.chmodSync(f, 0o444); try { return faire();
     t('fichier inchange : meme lecture', lireSuivi(f) === un);
     fs.appendFileSync(f, 'Apec;2;d;y\n');
     t('fichier modifie : relu', lireSuivi(f).length === 3);
+    fs.appendFileSync(f, 'Apec;3;d;z\n');
+    const lire = fs.readFileSync; let dit = '';
+    fs.readFileSync = () => { throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' }); };
+    try { lireSuivi(f); } catch (e) { dit = e.message; } finally { fs.readFileSync = lire; }
+    t('suivi occupe : une phrase, pas un code', /^Suivi\.csv est occupé/.test(dit), dit);
+    t('suivi libere : relu en entier', lireSuivi(f).length === 4);
   }
 
   for (const d of dossiers) fs.rmSync(d, { recursive: true, force: true });

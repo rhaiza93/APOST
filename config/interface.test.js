@@ -8,7 +8,7 @@ const { PIEGE } = require('./qa/donnees');
 const page = (f) => fs.readFileSync(path.join(__dirname, '..', 'launcher', f), 'utf8').replace(/\r\n/g, '\n');
 // Une fonction de la page, de son nom jusqu'a l'accolade en colonne 0.
 const fonction = (t, nom) => {
-  const m = t.match(new RegExp('^function ' + nom + '\\((?:.*\\}$|[\\s\\S]*?^\\})', 'm'));
+  const m = t.match(new RegExp('^(?:async )?function ' + nom + '\\((?:.*\\}$|[\\s\\S]*?^\\})', 'm'));
   assert.ok(m, 'fonction introuvable : ' + nom);
   return m[0];
 };
@@ -71,4 +71,31 @@ test('le chat et la correction d\'une reponse s\'affichent', () => {
   assert.strictEqual(vm.runInContext('_sources.has("12|an")', coach), true);
   assert.strictEqual(coach.retourIA({ reponse: '40 personnes' }), 'ok');
 });
-console.log('interface : ' + n + ' reussis.');
+
+// Une reponse met quelques secondes a venir. Si l'ecran a change entre-temps,
+// elle ne doit pas atterrir chez un autre recruteur.
+const attente = () => { let rendre; const p = new Promise((r) => { rendre = r; }); return { p, rendre: (j) => rendre({ ok: true, json: async () => j }) }; };
+const ecran = () => { let els = {}; return { getElementById: (id) => els[id] || (els[id] = { value: 'x', style: {} }), refaire: () => { els = {}; } }; };
+(async () => {
+  for (const [ensuite, attendu] of [['B', ''], ['A', 'Pour A']]) {
+    const ia = attente(), document = ecran();
+    const p = vm.createContext({ document, mailOuvert: { id: 'A' }, majEtatReponse() {}, fetch: async (u) => (u === '/api/regles' ? { ok: true, json: async () => ({ contenu: 'moi' }) } : ia.p) });
+    vm.runInContext(fonction(entretiens, 'genererReponse'), p);
+    const fini = p.genererReponse();
+    p.mailOuvert = { id: ensuite }; document.getElementById('rep-texte').value = '';   // ce que fait ouvrirMail
+    ia.rendre({ texte: 'Pour A' }); await fini;
+    test('brouillon du mail A, mail ' + ensuite + ' affiche', () => assert.strictEqual(document.getElementById('rep-texte').value, attendu));
+  }
+  const envoi = attente(), document = ecran();
+  const p = vm.createContext({ document, window: { _spontEntreprises: [{ nom: 'A' }] }, setTimeout() {}, fetch: () => envoi.p });
+  vm.runInContext(fonction(utils, 'confirmerEnvoi'), p);
+  document.getElementById('spont-email-0').value = 'rh@a.example';
+  const bouton = document.getElementById('spont-btn-0'), fini = p.confirmerEnvoi(0, {});
+  document.refaire();   // recherche relancee pendant l'envoi : le numero 0 est une autre entreprise
+  envoi.rendre({ ok: true, pieceJointe: 'cv.pdf' }); await fini;
+  test('seule l\'entreprise qui a recu le mail est marquee', () => {
+    assert.strictEqual(bouton.disabled, true);
+    assert.strictEqual(document.getElementById('spont-btn-0').disabled, undefined);
+  });
+  console.log('interface : ' + n + ' reussis.');
+})();

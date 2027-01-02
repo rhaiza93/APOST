@@ -1052,8 +1052,8 @@ fetch('/api/candidatures?limite=20000').then(lireReponse).then(function (j) {
       + '<div class="stat-v">' + ech(dateLisible(s.derniere) || 'aucune') + '</div></div>';
   afficher();
 }).catch(function (e) {
-  DONNEES.erreur = e.message === 'Failed to fetch' ? 'APOST est arrêté : relance lancer-launcher.bat, puis recharge cette page.'
-    : /EBUSY|EPERM|EACCES/.test(e.message) ? 'Ferme Suivi.csv s\'il est ouvert dans Excel, puis recharge cette page.' : e.message;
+  DONNEES.erreur = e.message === 'Failed to fetch' ? 'APOST est arrêté : relance lancer-launcher.bat, puis recharge cette page.' : e.message;
+  document.querySelectorAll('.tab-n').forEach(function (n) { n.textContent = '?'; });
   afficher();
 });
 </script>

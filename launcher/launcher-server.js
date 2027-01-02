@@ -548,7 +548,9 @@ function lireEtats() {
   const cfg = lireConfig();
   const chemin = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
   if (!fs.existsSync(chemin)) return sortie;
-  const lignes = lireSuivi(chemin);
+  let lignes;
+  // Le suivi ne sert qu'a completer : occupe, il effacait aussi les « En panne ».
+  try { lignes = lireSuivi(chemin); } catch (e) { return sortie; }
   const tete = (lignes[0] || []).map(function (h) { return h.trim(); });
   const iS = tete.indexOf('Source'), iD = tete.indexOf('date_scrap');
   const vues = {};
@@ -1493,7 +1495,8 @@ const server = http.createServer(async (req, res) => {
         const s = lireStatsCsv(chemin);
         return envoyerJson(res, 200, { existe: true, nbOffres: s.nbOffres, nbEnvoyees: s.nbEnvoyees, derniere: s.derniere });
       } catch (e) {
-        return envoyerJson(res, 200, { existe: true, nbOffres: 0, nbEnvoyees: 0 });
+        // Un suivi occupe n'est pas un suivi vide : l'accueil annoncait « 0 candidatures ».
+        return envoyerJson(res, 200, { existe: false, erreur: e.message });
       }
     }
 
@@ -2184,14 +2187,14 @@ Consignes de redaction :
       const pretes = plateformes.filter((p) => p.prete);
       const choisies = plateformes.filter((p) => p.choisie);
 
-      let offresAnalysees = 0;
+      let offresAnalysees = 0, suiviOccupe = '';
       try {
         const csv = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
         if (fs.existsSync(csv)) {
           // Par ligne de suivi et non par ligne de texte : chaque lettre en compte vingt.
           offresAnalysees = lireStatsCsv(csv).nbOffres;
         }
-      } catch (e) { /* pas encore de suivi */ }
+      } catch (e) { suiviOccupe = e.message; }
 
       const etapes = [
         {
@@ -2232,8 +2235,8 @@ Consignes de redaction :
         },
         {
           cle: 'lancement', titre: 'Lance ton premier robot',
-          fait: offresAnalysees > 0,
-          detail: offresAnalysees
+          fait: offresAnalysees > 0 || !!suiviOccupe,
+          detail: suiviOccupe ? suiviOccupe : offresAnalysees
             ? offresAnalysees + (offresAnalysees > 1 ? ' offres déjà analysées.' : ' offre déjà analysée.')
             : "Rien n'a encore tourné. Clique sur la tuile d'une plateforme prête : une fenêtre s'ouvre et tu suis tout en direct.",
         },

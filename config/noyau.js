@@ -1175,9 +1175,8 @@ function creerLimiteur(maxConcurrent, delaiApresMs = 0) {
 let _aLaMain = null;
 function faiteALaMain(lien) {
   if (!_aLaMain) {
-    _aLaMain = new Set();
     const j = lireJson(path.join(__dirname, '..', 'output', 'manuelles-faites.json'), {});
-    for (const f of (j && Array.isArray(j.faites) ? j.faites : [])) if (f && f.lien) _aLaMain.add(String(f.lien).trim());
+    _aLaMain = new Set((j && Array.isArray(j.faites) ? j.faites : []).filter((f) => f && f.lien).map((f) => String(f.lien).trim()));
   }
   return _aLaMain.has(String(lien).trim());
 }

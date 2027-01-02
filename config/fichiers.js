@@ -7,6 +7,8 @@ const path = require('path');
 
 // Pause sans rendre la main : uniquement entre deux essais d'un fichier occupe.
 const patienter = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+// Antivirus, sauvegarde ou remplacement en cours : libre en quelques dizaines de ms.
+const OCCUPE = /^(EPERM|EBUSY|EACCES)$/;
 
 // fsync : sans lui, une coupure de courant laissait le bon nom sur un fichier
 // vide, Windows ecrivant le contenu plus tard.
@@ -24,8 +26,7 @@ function ecrireFichier(chemin, contenu) {
   try { ecrireEtForcer(tmp, contenu); } catch (e) { effacer(); throw e; }
   for (let essai = 0; ; essai++) {
     try { fs.renameSync(tmp, chemin); return; } catch (e) {
-      // Antivirus ou lecture en cours : le fichier se libere en quelques dizaines de ms.
-      if (essai < 4 && /^(EPERM|EBUSY|EACCES)$/.test(e.code)) { patienter(40 * (essai + 1)); continue; }
+      if (essai < 4 && OCCUPE.test(e.code)) { patienter(40 * (essai + 1)); continue; }
       // Toujours tenu par un autre programme : on ecrit dessus plutot que perdre.
       try { ecrireEtForcer(chemin, contenu); } finally { effacer(); }
       return;
@@ -33,11 +34,19 @@ function ecrireFichier(chemin, contenu) {
   }
 }
 
-// Lit un JSON. Absent : la valeur par defaut. Abime : il est d'abord copie a
-// cote, car l'enregistrement suivant l'ecraserait par une liste vide.
+// Lit un JSON. Absent : la valeur par defaut. Occupe : on reessaie, puis on
+// refuse. Abime : il est d'abord copie a cote. Rendre la valeur par defaut dans
+// ces deux cas ferait ecraser le contenu par une liste vide au prochain
+// enregistrement.
 function lireJson(chemin, defaut) {
   let texte;
-  try { texte = fs.readFileSync(chemin, 'utf-8'); } catch (e) { return defaut; }
+  for (let essai = 0; texte === undefined; essai++) {
+    try { texte = fs.readFileSync(chemin, 'utf-8'); } catch (e) {
+      if (!OCCUPE.test(e.code)) return defaut;
+      if (essai >= 5) throw new Error(path.basename(chemin) + ' est occupé par un autre programme. Réessaie dans un instant.');
+      patienter(50 * (essai + 1));
+    }
+  }
   try { return JSON.parse(texte.replace(/^\uFEFF/, '')); } catch (e) {
     const copie = chemin + '.illisible';
     try {
@@ -50,4 +59,4 @@ function lireJson(chemin, defaut) {
   }
 }
 
-module.exports = { ecrireFichier, lireJson, patienter, forcer };
+module.exports = { ecrireFichier, lireJson, patienter, forcer, OCCUPE };

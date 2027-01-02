@@ -2,9 +2,10 @@ const fs = require('fs');
 const path = require('path');
 const { chargerConfig, ROOT } = require('../config/config-loader');
 const noyau = require('../config/noyau');
+const { lireSuivi } = require('../config/csv');
 // Meme journal que les robots : ce script est lance depuis le meme launcher,
 // et deux formats de sortie dans la meme fenetre se relisent mal.
-const { log, logOk } = noyau.creerJournal('Rapport');
+const { log, logOk, logErr } = noyau.creerJournal('Rapport');
 
 const CONFIG = chargerConfig();
 
@@ -12,35 +13,13 @@ const CSV_PATH = path.join(ROOT, CONFIG.fichiers.csv || 'output/Suivi.csv');
 const OUTPUT_PATH = path.join(ROOT, CONFIG.fichiers.rapportHtml || 'output/rapport.html');
 const CSV_HEADERS = ['Source', 'ID_offre', 'Lien offre', 'date_scrap', 'TJM', 'lieu', 'duree', 'nom', 'Employeur', 'score', 'justification', 'lettre_motivation', 'etat_traitement', 'candidature'];
 
-// --- Parseur CSV complet (gère les champs multi-lignes entre guillemets) ---
-function parseCsvContent(content) {
-  const rows = [];
-  let row = [];
-  let field = '';
-  let dansGuillemets = false;
-  for (let i = 0; i < content.length; i++) {
-    const c = content[i];
-    if (dansGuillemets) {
-      if (c === '"' && content[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') { dansGuillemets = false; }
-      else { field += c; }
-    } else if (c === '"') { dansGuillemets = true; }
-    else if (c === ';') { row.push(field); field = ''; }
-    else if (c === '\r') { /* ignoré */ }
-    else if (c === '\n') { row.push(field); field = ''; rows.push(row); row = []; }
-    else { field += c; }
-  }
-  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
-  return rows;
-}
-
 if (!fs.existsSync(CSV_PATH)) {
   log('Pas encore de suivi : lance un robot, le rapport se remplira avec ses premières offres.');
   process.exit(0);
 }
 
-const contenu = fs.readFileSync(CSV_PATH, 'utf-8').replace(/^\uFEFF/, '');
-const lignes = parseCsvContent(contenu);
+let lignes;
+try { lignes = lireSuivi(CSV_PATH); } catch (e) { logErr(e.message); process.exit(1); }
 // Meme regle que l'accueil : selon le robot, un envoi s'ecrit « Envoyée », « Oui » ou « E-mail envoyé ».
 const estEnvoyee = (v) => /^(oui|envoy)/i.test(String(v || '').trim()) || /e-mail envoy/i.test(v || '');
 let offres = [];

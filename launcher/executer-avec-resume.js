@@ -101,11 +101,13 @@ enfant.on('close', async (code) => {
 
   const P = path.join(ROOT, 'output', 'executions.json');
   const { ecrireFichier, lireJson } = require('../config/fichiers');
-  let hist = lireJson(P, []);
-  if (!Array.isArray(hist)) hist = [];
-  hist.push(entree);
-  fs.mkdirSync(path.dirname(P), { recursive: true });
-  ecrireFichier(P, JSON.stringify(hist.slice(-200), null, 2));
+  try {
+    let hist = lireJson(P, []);
+    if (!Array.isArray(hist)) hist = [];
+    hist.push(entree);
+    fs.mkdirSync(path.dirname(P), { recursive: true });
+    ecrireFichier(P, JSON.stringify(hist.slice(-200), null, 2));
+  } catch (e) { console.error('  Historique des passages non mis à jour : ' + e.message); }   // la notification part quand meme
 
   // Le bilan a l'ecran est celui du robot lui-meme (config/cli.js).
   let config = {};
