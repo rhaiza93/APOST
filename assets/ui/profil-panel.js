@@ -132,6 +132,9 @@
   @media (prefers-reduced-motion: reduce) { .profilpan * { transition-duration: .01ms !important; } }
   `;
 
+  // Lue par l'IA dans le CV : « site.fr » ouvrait une page d'APOST, et rien
+  // d'autre qu'une adresse web ne doit devenir un lien.
+  function adresseWeb(u) { return /^https?:\/\//i.test(u) ? u : 'https://' + u; }
   function ech(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -179,8 +182,8 @@
       + '<div class="pp-meta">'
         + (p.localisation ? '<span class="pp-lien"><i class="fa-solid fa-location-dot"></i>' + ech(p.localisation) + '</span>' : '')
         + (p.email ? '<a class="pp-lien" href="mailto:' + ech(p.email) + '"><i class="fa-regular fa-envelope"></i>' + ech(p.email) + '</a>' : '')
-        + (p.linkedin ? '<a class="pp-lien" href="' + ech(p.linkedin) + '" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>' + ech(p.linkedin.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '')
-        + (p.site ? '<a class="pp-lien" href="' + ech(p.site) + '" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i>' + ech(p.site.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '')
+        + (p.linkedin ? '<a class="pp-lien" href="' + ech(adresseWeb(p.linkedin)) + '" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin"></i>' + ech(p.linkedin.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '')
+        + (p.site ? '<a class="pp-lien" href="' + ech(adresseWeb(p.site)) + '" target="_blank" rel="noopener"><i class="fa-solid fa-globe"></i>' + ech(p.site.replace(/^https?:\/\/(www\.)?/, '')) + '</a>' : '')
       + '</div>'
       + (p.badges && p.badges.length
           ? '<div class="pp-faits">' + p.badges.map(function (b) { return '<span class="pp-fait">' + ech(b) + '</span>'; }).join('') + '</div>'

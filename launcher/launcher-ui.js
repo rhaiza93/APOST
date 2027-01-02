@@ -1062,6 +1062,7 @@ const CSS = `
 
   .fichier-actions { display: flex; align-items: center; justify-content: flex-end; gap: 13px; flex-wrap: wrap; }
   .fichier-status, .config-status { font-size: 12px; color: var(--green-fg); }
+  .refus { color: var(--red-fg); }
   .btn-secondary {
     background: var(--surface-2); color: var(--ink); border: none; border-radius: var(--r-pill);
     padding: 9px 16px; font-weight: 500; font-size: 13px; cursor: pointer;
@@ -1141,6 +1142,7 @@ const CSS = `
     display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 8px; border: none; border-radius: 6px;
     background: none; color: var(--muted); font: 500 13.5px/1.3 var(--sans); text-align: left; cursor: pointer;
   }
+  .pli-info[hidden] { display: none; }
   a.pli-info { text-decoration: none; }
   .pli-info:hover { color: var(--ink); background: var(--surface-2); }
   .etat-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; background: var(--line-strong); }
@@ -1577,7 +1579,9 @@ majEtatsPlateformes();
 const champRecherche = document.getElementById('recherche-plateformes');
 if (champRecherche) {
   champRecherche.addEventListener('input', function () {
-    const q = champRecherche.value.trim().toLowerCase();
+    const simple = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, ''); };
+    const q = simple(champRecherche.value.trim());
+    let total = 0;
     [['tuiles-auto', 'tete-auto'], ['tuiles-veille', 'tete-veille']].forEach(function (paire) {
       const grille = document.getElementById(paire[0]);
       const tete = document.getElementById(paire[1]);
@@ -1586,13 +1590,17 @@ if (champRecherche) {
       grille.querySelectorAll('.tuile').forEach(function (t) {
         const titre = (t.querySelector('h3') || {}).textContent || '';
         const texte = (t.querySelector('p') || {}).textContent || '';
-        const garde = !q || (titre + ' ' + texte).toLowerCase().indexOf(q) >= 0;
+        const garde = !q || simple(titre + ' ' + texte).indexOf(q) >= 0;
         t.style.display = garde ? '' : 'none';
         if (garde) visibles++;
       });
       grille.style.display = visibles ? '' : 'none';
       if (tete) tete.style.display = visibles ? '' : 'none';
+      total += visibles;
     });
+    const rien = document.getElementById('recherche-vide');
+    rien.hidden = total > 0;
+    rien.textContent = total ? '' : 'Aucune plateforme pour « ' + champRecherche.value.trim() + ' ».';
   });
 }
 
@@ -1820,6 +1828,10 @@ function obliterer(date) {
     // Candidatures parties : compte reel du CSV, toutes plateformes confondues
     const kpiEnv = document.getElementById('kpi-envoyees');
     if (kpiEnv && typeof info.nbEnvoyees === 'number') animerNombre(kpiEnv, info.nbEnvoyees);
+  } else if (info.erreur) {
+    document.getElementById('kpi-envoyees').textContent = '?';
+    nEl.textContent = '';
+    lEl.textContent = info.erreur;
   } else {
     document.getElementById('kpi-envoyees').textContent = '0';
     nEl.textContent = '';
@@ -2131,10 +2143,12 @@ document.addEventListener('keydown', function (e) {
 // Un enregistrement refuse ne doit jamais s'afficher « Enregistré ».
 async function enregistrer(adresse, corps, statusEl) {
   statusEl.textContent = 'Enregistrement...';
+  statusEl.classList.remove('refus');
   try {
     const r = await fetch(adresse, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
     if (!r.ok) throw new Error((await r.json().catch(function () { return {}; })).erreur || 'erreur ' + r.status);
   } catch (e) {
+    statusEl.classList.add('refus');
     statusEl.textContent = 'Non enregistré : ' + (e.message === 'Failed to fetch' ? 'APOST est arrêté, relance-le.' : e.message);
     return false;
   }
@@ -2394,7 +2408,9 @@ document.getElementById('form-config').addEventListener('submit', async function
     activerOngletReglages(fautif.closest('.config-panel').dataset.panel);
     const carte = fautif.closest('[data-pf]');
     if (carte && !fautif.getClientRects().length) montrerCarte(fautif.closest('.config-panel'), nomDeCarte(carte));
-    document.getElementById('config-status').textContent = 'Non enregistré : une valeur est hors limites.';
+    const refus = document.getElementById('config-status');
+    refus.classList.add('refus');
+    refus.textContent = 'Non enregistré : corrige le champ signalé.';
     setTimeout(function () { fautif.focus(); fautif.reportValidity(); }, 60);
     return;
   }
@@ -3384,6 +3400,7 @@ function chargerHtml() {
         <span class="groupe-sub">Ils notent l’offre et préparent la lettre, c’est toi qui postules.</span>
       </div>
       <div class="tuiles" id="tuiles-veille"></div>
+      <p class="groupe-sub" id="recherche-vide" role="status" hidden></p>
 
       <footer class="footer">Chaque script s'ouvre dans une fenêtre de terminal : laisse-la ouverte pour suivre l'avancement en direct.</footer>
     </main>

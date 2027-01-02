@@ -1137,7 +1137,7 @@ function vEntretien(d) {
 function retourIA(r) {
   // Les chiffres que le candidat a donnés lui-même ne sont pas suspects.
   const avant = _sources;
-  if (avant) _sources = new Set([...avant, ...nombres(r.reponse)]);
+  if (avant) _sources = new Set([...avant, ...CHIFFRES.sources(r.reponse)]);
   const html = retourIAHtml(r);
   _sources = avant;
   return html;
@@ -1227,7 +1227,7 @@ const SUGGESTIONS = [
 function vChat(d) {
   const msgs = tab(d.chat);
   // Les chiffres que le candidat a écrits lui-même ne sont pas suspects.
-  msgs.forEach((m) => { if (m.role === 'moi') nombres(m.texte).forEach((n) => _sources.add(n)); });
+  msgs.forEach((m) => { if (m.role === 'moi') CHIFFRES.sources(m.texte).forEach((n) => _sources.add(n)); });
   const fil = msgs.map((m) => '<div class="bulle-chat ' + (m.role === 'moi' ? 'moi">' + esc(m.texte) : 'ia">' + ev(m.texte)) + '</div>').join('')
     + (S.chatCharge === d.id ? '<div class="bulle-chat ia"><i class="fa-solid fa-spinner fa-spin"></i> Je réfléchis…</div>' : '')
     + (S.chatErreur ? '<div class="erreur">' + esc(S.chatErreur) + '</div>' : '');

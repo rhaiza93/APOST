@@ -1275,9 +1275,13 @@ function getBlockType(titre) {
 }
 
 // Échappe le HTML puis applique le formatage inline (gras / italique / code).
+// Guillemets compris : ces textes remplissent aussi des attributs. Un champ que
+// l'IA a oublie donne une case vide, pas une page en erreur.
 function escapeHtml(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
+// Adresse donnee par l'IA ou lue sur un site : web uniquement, jamais « javascript: ».
+function lienWeb(u) { return /^https?:\/\//i.test(String(u || '').trim()) ? String(u).trim() : ''; }
 function inline(s) {
   return escapeHtml(s)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
@@ -1934,7 +1938,7 @@ function renderTrajet(t, domicile) {
   const mode = (nom, emoji, data) => data ? `
     <div class="trajet-mode">
       <div class="trajet-mode-nom">${emoji} ${nom}</div>
-      <div class="trajet-mode-temps"><span class="creux">${data.creux} min</span><span class="pointe">${data.pointe} min</span></div>
+      <div class="trajet-mode-temps"><span class="creux">${escapeHtml(data.creux)} min</span><span class="pointe">${escapeHtml(data.pointe)} min</span></div>
       <div class="trajet-mode-temps"><span class="trajet-mode-label">heure creuse</span><span class="trajet-mode-label">heure de pointe</span></div>
     </div>` : '';
 
@@ -1943,7 +1947,7 @@ function renderTrajet(t, domicile) {
       <div class="trajet-verdict-ico">${ico}</div>
       <div>
         <div class="trajet-verdict-txt">${verdict} · ${refPointe} min en pointe</div>
-        <div class="trajet-verdict-sub">${escPf(domicile)} → ${escPf(t.lieuPoste || 'lieu du poste')}${t.distanceKm ? ' · ~' + t.distanceKm + ' km' : ''}</div>
+        <div class="trajet-verdict-sub">${escPf(domicile)} → ${escPf(t.lieuPoste || 'lieu du poste')}${t.distanceKm ? ' · ~' + escapeHtml(t.distanceKm) + ' km' : ''}</div>
       </div>
     </div>
     <div class="trajet-modes">
@@ -2591,7 +2595,7 @@ function buildCvHtml(d, inf, templateId) {
 }
 
 // ── Générateur de portfolio ───────────────────────────────────────────────────
-function escPf(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+const escPf = escapeHtml;
 function buildPortfolioHtml(d, accent, lien) {
   const c = d.contact || {};
   const initiales = (d.nom || '?').trim().split(/\s+/).map(w => w.charAt(0)).slice(0, 2).join('').toUpperCase();
@@ -2605,7 +2609,7 @@ function buildPortfolioHtml(d, accent, lien) {
     + '<div class="tl-sub">' + escPf(e.entreprise) + (e.lieu ? ' · ' + escPf(e.lieu) : '') + '</div>'
     + '<ul>' + (e.points || []).map(p => '<li>' + escPf(p) + '</li>').join('') + '</ul></div>').join('');
   const projets = (d.projets || []).map(p => {
-    const t = p.lien ? '<a href="' + escPf(p.lien) + '" target="_blank" rel="noopener">' + escPf(p.nom) + ' ↗</a>' : escPf(p.nom);
+    const t = lienWeb(p.lien) ? '<a href="' + escPf(p.lien) + '" target="_blank" rel="noopener">' + escPf(p.nom) + ' ↗</a>' : escPf(p.nom);
     return '<div class="proj reveal"><h4>' + t + '</h4><p>' + escPf(p.desc) + '</p></div>';
   }).join('');
   const certifs = (d.certifications || []).map(x => '<li class="reveal">' + escPf(x) + '</li>').join('');
@@ -2867,14 +2871,14 @@ Renvoie un tableau d'objets :
       const badge = trouvees.length
         ? `<span style="color:var(--green-fg);font-size:11px;font-weight:700">● ${trouvees.length} adresse(s) lue(s) sur leur site</span>`
         : '<span style="color:var(--muted2);font-size:11px;font-weight:700">○ Aucune adresse publique</span>';
-      const lienCarrieres = e.siteCarrieres
+      const lienCarrieres = lienWeb(e.siteCarrieres)
         ? `<a href="${escapeHtml(e.siteCarrieres)}" target="_blank" rel="noopener" style="color:var(--accent);font-size:12px;text-decoration:none">Page carrières ↗</a>`
         : '';
       // La provenance est le coeur du dispositif : chaque adresse est
       // accompagnee de la page ou elle a ete lue, verifiable d'un clic.
       const source = trouvees.length
-        ? `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0;font-style:italic">Adresse lue sur <a href="${escapeHtml(trouvees[0].source)}" target="_blank" rel="noopener" style="color:var(--accent)">${escapeHtml(trouvees[0].source)} ↗</a></p>`
-        : `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0">Aucune adresse sur leur site : ils recrutent via un formulaire. ${e.siteLu ? `<a href="${escapeHtml(e.siteLu)}" target="_blank" rel="noopener" style="color:var(--accent)">Ouvrir le site ↗</a>` : escapeHtml(e.rechercheErreur || '')}</p>`;
+        ? `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0;font-style:italic">Adresse lue sur <a href="${escapeHtml(lienWeb(trouvees[0].source))}" target="_blank" rel="noopener" style="color:var(--accent)">${escapeHtml(trouvees[0].source)} ↗</a></p>`
+        : `<p style="color:var(--muted2);font-size:11px;margin:6px 0 0">Aucune adresse sur leur site : ils recrutent via un formulaire. ${lienWeb(e.siteLu) ? `<a href="${escapeHtml(e.siteLu)}" target="_blank" rel="noopener" style="color:var(--accent)">Ouvrir le site ↗</a>` : escapeHtml(e.rechercheErreur || '')}</p>`;
       html += `
       <div style="background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:12px;padding:16px" id="spont-card-${i}">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
@@ -3095,7 +3099,7 @@ async function confirmerEnvoi(idx, btn) {
   try {
     res = await fetch('/api/envoyer-email', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ destinataire: email, objet, corps, entreprise: e.nom }),
+      body: JSON.stringify({ destinataire: email, objet, corps, entreprise: e.nom, cvObligatoire: true }),
     }).then(r => r.json());
   } catch (err) {
     sendStatus.style.color = 'var(--red)';
@@ -3115,7 +3119,7 @@ async function confirmerEnvoi(idx, btn) {
   // sur le site de l'entreprise (ou saisie à la main), pas produite par l'IA.
   // Le contrôle de bounce ci-dessous reste le filet en cas de boîte fermée.
   sendStatus.style.color = 'var(--green)';
-  sendStatus.textContent = '✓ Envoyé à ' + email;
+  sendStatus.textContent = '✓ Envoyé à ' + email + (res.pieceJointe ? ' avec ' + res.pieceJointe : '');
   const b = document.getElementById('spont-btn-' + idx);
   b.textContent = '✓ Envoyé'; b.disabled = true; b.style.opacity = '0.5';
 

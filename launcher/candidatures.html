@@ -224,6 +224,7 @@ h1 em { color: var(--accent); font-style: normal; }
   transition: background var(--dur) var(--ease), transform 100ms ease-out;
 }
 .btn:hover { background: var(--line); }
+.btn.suite { align-self: center; margin: 18px auto 0; }
 .btn:active { transform: scale(.97); }
 .btn.bleu { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn.bleu:hover { background: var(--accent-hover); }
@@ -531,14 +532,16 @@ function carte(o, envoyee, i) {
     + '</article>';
 }
 
+// « neoflore » trouve « Néoflore ».
+function simple(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function filtrerTexte(items) {
   if (!FILTRE) return items;
-  const q = FILTRE.toLowerCase();
+  const q = simple(FILTRE);
   return items.filter(function (o) {
     // La region s'ajoute au texte cherche : taper « bretagne » trouve aussi
     // les offres a « Rennes 35000 ».
-    return (o.nom + ' ' + o.employeur + ' ' + o.lieu + ' ' + o.source + ' ' + labelRegion(regionDe(o)))
-      .toLowerCase().indexOf(q) >= 0;
+    return simple(o.nom + ' ' + o.employeur + ' ' + o.lieu + ' ' + o.source + ' ' + labelRegion(regionDe(o)))
+      .indexOf(q) >= 0;
   });
 }
 // ── Filtres : trois axes qui se combinent ─────────────────────────────────
@@ -849,10 +852,20 @@ document.addEventListener('click', function (e) {
   majFiltres();
 });
 
+// Cartes dessinees d'un coup ; la recherche et les filtres portent sur tout.
+const PAR_LOT = 200;
+let MONTREES = PAR_LOT;
+
 function afficher() {
   const liste = document.getElementById('liste');
   const tous = DONNEES[VUE] || [];
-  const items = filtrer(tous);
+  if (DONNEES.erreur) {
+    liste.innerHTML = '<p class="vide"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'
+      + '<strong>Suivi illisible</strong>' + ech(DONNEES.erreur) + '</p>';
+    return;
+  }
+  const trouvees = filtrer(tous);
+  const items = trouvees.slice(0, MONTREES);
   majFiltres();
   document.getElementById('note-rel').hidden = VUE !== 'relances' || !tous.length;
 
@@ -898,6 +911,11 @@ function afficher() {
   liste.innerHTML = items.map(function (o, i) { return carte(o, VUE === 'envoyees', i); }).join('');
   liste.classList.toggle('entre', ANIME);
   ANIME = false;
+  if (trouvees.length > items.length) {
+    const reste = trouvees.length - items.length;
+    liste.insertAdjacentHTML('beforeend', '<button class="btn suite" type="button">Afficher la suite (' + reste + (reste > 1 ? ' offres' : ' offre') + ')</button>');
+    liste.querySelector('.suite').addEventListener('click', function () { MONTREES += PAR_LOT; afficher(); });
+  }
 
   liste.querySelectorAll('[data-i]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -963,8 +981,7 @@ function afficher() {
 }
 
 // Ce qui reste VRAIMENT a faire : les offres cochees n'y comptent plus. On
-// ajuste le total du serveur plutot que de recompter : la page ne charge que
-// les 200 premieres offres, le total, lui, porte sur tout le suivi.
+// ajuste le total du serveur plutot que de recompter.
 let NB_REL = 0;
 function majCompteurRel(delta) {
   NB_REL = Math.max(0, NB_REL + delta);
@@ -983,6 +1000,7 @@ document.querySelectorAll('.tab').forEach(function (t) {
     document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
     t.classList.add('on');
     VUE = t.getAttribute('data-vue');
+    MONTREES = PAR_LOT;
     ANIME = true;     // autre liste : elle a droit a son entree
     viderFiltres();   // sinon on change d'onglet et la liste arrive deja filtree
     MENU_OUVERT = '';
@@ -991,10 +1009,16 @@ document.querySelectorAll('.tab').forEach(function (t) {
 });
 document.getElementById('rech').addEventListener('input', function (e) {
   FILTRE = e.target.value.trim();
+  MONTREES = PAR_LOT;
   afficher();
 });
 
-fetch('/api/relances').then(function (r) { return r.json(); }).then(function (j) {
+// Un suivi illisible arrive avec « erreur » et des listes vides : sans ce test,
+// la page affirmait « aucune candidature envoyee ».
+function lireReponse(r) {
+  return r.json().then(function (j) { if (j.erreur) throw new Error(j.erreur); return j; });
+}
+fetch('/api/relances?limite=5000').then(lireReponse).then(function (j) {
   DONNEES.relances = j.offres || [];
   majCompteurRel(j.total || 0);
   // Sans lecture recente des mails, une reponse recue peut manquer : on le dit.
@@ -1005,7 +1029,7 @@ fetch('/api/relances').then(function (r) { return r.json(); }).then(function (j)
       : 'Tes mails n\'ont jamais été lus par APOST : vérifie ta boîte avant de relancer.');
   if (VUE === 'relances') afficher();
 }).catch(function () {});
-fetch('/api/candidatures?limite=200').then(function (r) { return r.json(); }).then(function (j) {
+fetch('/api/candidatures?limite=5000').then(lireReponse).then(function (j) {
   DONNEES = Object.assign(j, { relances: DONNEES.relances });
   const s = j.stats || {};
   const nE = s.nbEnvoyees || 0, nM = s.nbAMain || 0;
@@ -1020,9 +1044,8 @@ fetch('/api/candidatures?limite=200').then(function (r) { return r.json(); }).th
       + '<div class="stat-v">' + ech(dateLisible(s.derniere) || '—') + '</div></div>';
   afficher();
 }).catch(function (e) {
-  document.getElementById('liste').innerHTML =
-    '<p class="vide"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>'
-    + '<strong>Suivi illisible</strong>' + ech(e.message) + '</p>';
+  DONNEES.erreur = e.message;
+  afficher();
 });
 </script>
 </body>

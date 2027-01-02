@@ -282,9 +282,9 @@ function lireCorpsJson(req) {
     req.on('end', () => {
       try {
         const data = Buffer.concat(morceaux).toString('utf-8');
-        resolve(data ? JSON.parse(data) : {});
+        resolve((data && JSON.parse(data)) || {});
       } catch (e) {
-        reject(e);
+        reject(Object.assign(new Error('Demande illisible.'), { statut: 400 }));
       }
     });
     req.on('error', reject);
@@ -647,7 +647,7 @@ function lireCandidatures(limite) {
     derniere: envoyees.reduce(function (m, o) { const d = dateTriable(o.date); return d > m ? d : m; }, ''),
   };
 
-  const n = limite === Infinity ? Infinity : Math.min(Math.max(limite || 60, 1), 500);
+  const n = limite === Infinity ? Infinity : Math.min(Math.max(limite || 60, 1), 5000);
   const nettoyer = function (o) { delete o._rang; return o; };
   return {
     envoyees: envoyees.slice(0, n).map(nettoyer),
@@ -1335,7 +1335,8 @@ const server = http.createServer(async (req, res) => {
       const prefixe = url.pathname.startsWith('/assets/ui/') ? '/assets/ui/'
         : url.pathname.startsWith('/vendor/fa/') ? '/vendor/fa/' : '/vendor/inter/';
       const base = MONTAGES[prefixe];
-      const relatif = decodeURIComponent(url.pathname.slice(prefixe.length));
+      let relatif = '';
+      try { relatif = decodeURIComponent(url.pathname.slice(prefixe.length)); } catch (e) { /* adresse mal formee : introuvable */ }
       const chemin = path.normalize(path.join(base, relatif));
       const ext = path.extname(chemin).toLowerCase();
       // Le séparateur final compte : sans lui, « startsWith(assets/ui) » laisse
@@ -1387,7 +1388,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && url.pathname === '/api/lancer') {
       const { script, cv, cvModele } = await lireCorpsJson(req);
-      const info = SCRIPTS[script];
+      const info = Object.hasOwn(SCRIPTS, script) && SCRIPTS[script];
       if (!info) return envoyerJson(res, 400, { erreur: `Script inconnu : ${script}` });
       // Valeurs prises dans des listes fermees : rien de libre n'atteint le terminal.
       const envRobot = {};
@@ -1465,6 +1466,7 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && url.pathname === '/api/regles') {
       const { contenu } = await lireCorpsJson(req);
+      if (typeof contenu !== 'string') return envoyerJson(res, 400, { erreur: 'Règles manquantes.' });
       noyau.ecrireFichier(path.join(ROOT, 'config', 'Regles.txt'), contenu || '');
       return envoyerJson(res, 200, { ok: true });
     }
@@ -1500,7 +1502,7 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/relances' && req.method === 'GET') {
       try {
         const r = lireRelances();
-        const limite = Math.min(Math.max(parseInt(url.searchParams.get('limite'), 10) || 200, 1), 500);
+        const limite = Math.min(Math.max(parseInt(url.searchParams.get('limite'), 10) || 200, 1), 5000);
         return envoyerJson(res, 200, { offres: r.offres.slice(0, limite), total: r.offres.length, derniereAnalyse: r.derniereAnalyse });
       } catch (e) { return envoyerJson(res, 200, { offres: [], total: 0, erreur: e.message }); }
     }
@@ -1979,7 +1981,7 @@ Consignes de redaction :
 
 
     if (req.method === 'POST' && url.pathname === '/api/envoyer-email') {
-      const { destinataire, objet, corps, entreprise, sansPieceJointe } = await lireCorpsJson(req);
+      const { destinataire, objet, corps, entreprise, sansPieceJointe, cvObligatoire } = await lireCorpsJson(req);
       if (!destinataire || !objet || !corps) return envoyerJson(res, 400, { erreur: 'Champs manquants (destinataire, objet, corps).' });
 
       const config = lireConfig();
@@ -2000,6 +2002,11 @@ Consignes de redaction :
       const attachments = [];
       if (!sansPieceJointe && fs.existsSync(cvPdfPath)) {
         attachments.push({ filename: path.basename(cvPdfPath), path: cvPdfPath });
+      }
+      // Une candidature spontanee sans CV partait quand meme, et la page affichait
+      // « Envoyé » en vert : on s'arrete avant, rien ne se rattrape apres.
+      if (cvObligatoire && !attachments.length) {
+        return envoyerJson(res, 400, { erreur: 'Rien n’est parti : ton CV est introuvable. Dépose-le dans les Réglages (« Ton CV »), puis renvoie.' });
       }
 
       try {
@@ -2088,7 +2095,8 @@ Consignes de redaction :
     // n'est pas collee. Cet appel repond a « qu'est-ce que je fais maintenant ».
     if (req.method === 'GET' && url.pathname === '/api/demarrage') {
       let cfg = {};
-      try { cfg = lireConfig(); } catch (e) { cfg = {}; }
+      // Reglages abimes : le guide ferait tout ressaisir en annoncant « aucune cle ».
+      try { cfg = lireConfig(); } catch (e) { return envoyerJson(res, 200, { erreur: e.message }); }
       const valeur = (chemin) => {
         const parts = String(chemin).split('.');
         let v = cfg;
@@ -2167,7 +2175,7 @@ Consignes de redaction :
         const csv = path.join(ROOT, (cfg.fichiers && cfg.fichiers.csv) || 'output/Suivi.csv');
         if (fs.existsSync(csv)) {
           // Par ligne de suivi et non par ligne de texte : chaque lettre en compte vingt.
-          offresAnalysees = Math.max(0, lireSuivi(csv).length - 1);
+          offresAnalysees = lireStatsCsv(csv).nbOffres;
         }
       } catch (e) { /* pas encore de suivi */ }
 
@@ -2188,7 +2196,7 @@ Consignes de redaction :
           cle: 'regles', titre: 'Écris tes règles de scoring',
           fait: reglesCar > 400 && !reglesExemple,
           detail: reglesExemple ? "Le fichier livré en exemple est encore en place : il ne parle pas de toi."
-            : reglesCar > 400 ? Math.round(reglesCar / 1000) + ' 000 caractères environ.'
+            : reglesCar > 400 ? reglesCar.toLocaleString('fr-FR') + ' caractères.'
             : reglesCar ? 'Le fichier existe mais reste très court.'
             : "Aucune règle. L'assistant les écrit à partir de ton CV et d'un questionnaire.",
         },
@@ -2244,7 +2252,7 @@ Consignes de redaction :
             reponses: d.reponses || [], aConfirmer: d.aConfirmer || [],
             derniereAnalyse: d.derniereAnalyse || null,
           });
-        } catch (e) { return envoyerJson(res, 200, { reponses: [], aConfirmer: [], derniereAnalyse: null }); }
+        } catch (e) { return envoyerJson(res, 500, { erreur: 'reponses.json est illisible (' + e.message + ')' }); }
       }
       if (req.method === 'POST') {
         // { id, action: 'confirmer' | 'rejeter', type? }
@@ -2288,19 +2296,24 @@ Consignes de redaction :
       if (req.method === 'POST') {
         // { script, heure: 'HH:MM', jours: 'TOUS'|'SEMAINE', actif: bool }
         const { script, heure, jours, actif, prevenir } = await lireCorpsJson(req);
-        if (!SCRIPTS[script]) return envoyerJson(res, 400, { erreur: 'Script inconnu.' });
+        if (!Object.hasOwn(SCRIPTS, script)) return envoyerJson(res, 400, { erreur: 'Script inconnu.' });
 
         const nomTache = 'APOST_' + script;
         const wrapper = path.join(__dirname, 'run-planifie.bat');
 
         try {
           if (!actif) {
-            await new Promise(r => exec('schtasks /Delete /TN "' + nomTache + '" /F', () => r()));
+            const lancer = (cmd) => new Promise((ok) => exec(cmd, (err) => ok(!err)));
+            // Tache absente : rien a retirer. Encore la apres un refus : le robot
+            // partirait tout seul alors que l'ecran le dit arrete.
+            if (!await lancer('schtasks /Delete /TN "' + nomTache + '" /F') && await lancer('schtasks /Query /TN "' + nomTache + '"')) {
+              return envoyerJson(res, 500, { erreur: 'Windows a refusé de retirer la tâche « ' + nomTache + ' ». Retire-la dans le Planificateur de tâches.' });
+            }
             modifierConfig((config) => { if (config.planifications) delete config.planifications[script]; });
             return envoyerJson(res, 200, { ok: true, supprimee: true });
           }
 
-          if (!/^\d{2}:\d{2}$/.test(heure || '')) return envoyerJson(res, 400, { erreur: 'Heure attendue au format HH:MM.' });
+          if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(heure || '')) return envoyerJson(res, 400, { erreur: 'Heure attendue au format HH:MM.' });
           if (process.platform !== 'win32') {
             return envoyerJson(res, 400, { erreur: 'La planification automatique ne fonctionne que sous Windows.' });
           }
@@ -2691,7 +2704,7 @@ Consignes de redaction :
     // on garde le serveur debout.
     cli.ligne('err', 'Erreur sur ' + req.method + ' ' + req.url.split('?')[0] + ' : ' + err.message, console.error);
     if (res.headersSent) { try { res.end(); } catch (e) { /* socket déjà close */ } }
-    else envoyerJson(res, 500, { erreur: err.message });
+    else envoyerJson(res, err.statut || 500, { erreur: err.message });
   }
 });
 

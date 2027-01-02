@@ -677,10 +677,13 @@ let type       = 'visio';
 let statut     = 'attente';
 let filtre     = 'tous';
 let recherche  = '';
+// « neoflore » trouve « Néoflore ».
+function simple(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 
 function esc(s) {
   return String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 // Tant que la lecture n'a pas abouti, on s'interdit d'ecrire : repartir d'une
@@ -775,7 +778,7 @@ function afficher() {
       + (k === 'tous' ? 'Tous' : STATUTS[k]) + '<span class="n">' + compte[k] + '</span></button>')
     .join('');
 
-  const q = recherche.trim().toLowerCase();
+  const q = simple(recherche.trim());
   const visibles = entretiens
     .filter(e => filtre === 'tous' || (e.statut || 'attente') === filtre)
     .filter(e => {
@@ -783,7 +786,7 @@ function afficher() {
       // Recherche sur tous les champs texte pertinents
       const foin = [e.entreprise, e.poste, e.interlocuteur, e.notes,
                     e.avantages, e.inconvenients, e.salaire, e.lien]
-        .map(x => String(x || '').toLowerCase()).join(' ');
+        .map(simple).join(' ');
       return foin.includes(q);
     })
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -916,7 +919,10 @@ function modifier(id) {
   document.getElementById('overlay').classList.add('on');
 }
 
+// Un double clic ajoutait deux fois le meme entretien.
+let enregistrementEnCours = false;
 async function enregistrer() {
+  if (enregistrementEnCours) return;
   const v = id => document.getElementById('f-' + id).value.trim();
   if (!v('entreprise')) {
     const champ = document.getElementById('f-entreprise');
@@ -945,7 +951,10 @@ async function enregistrer() {
     donnees.id = 'e' + Date.now();
     entretiens.push(donnees);
   }
-  if (!await persister()) {
+  enregistrementEnCours = true;
+  const garde = await persister();
+  enregistrementEnCours = false;
+  if (!garde) {
     entretiens = avant;   // la fiche reste ouverte : rien n'est perdu
     return;
   }
@@ -984,8 +993,15 @@ function setVue(v) {
 
 async function chargerMails() {
   try {
-    mails = await fetch('/api/reponses').then(r => r.json());
-  } catch (e) { mails = { reponses: [], aConfirmer: [] }; }
+    const r = await fetch('/api/reponses');
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erreur);
+    mails = d;
+    effacerEchec('lecture-mails');
+  } catch (e) {
+    mails = { reponses: [], aConfirmer: [] };
+    signalerEchec('Impossible de lire tes retours mail : ' + (/fetch/i.test(e.message) ? 'APOST est arrêté, relance-le.' : e.message), 'lecture-mails');
+  }
   afficherMails();
 }
 
@@ -1027,16 +1043,16 @@ function afficherMails() {
   const chips = ['<button class="chip-mail' + (filtreMailType === 'tous' ? ' on' : '') + '" '
       + 'onclick="setFiltreMail(\'tous\')">Tous · ' + toutes.length + '</button>']
     .concat(Object.keys(parType).map(t =>
-      '<button class="chip-mail ' + t + (filtreMailType === t ? ' on' : '') + '" '
-        + 'onclick="setFiltreMail(\'' + t + '\')">' + (TYPES_MAIL[t] || t) + ' · ' + parType[t] + '</button>'))
+      '<button class="chip-mail ' + esc(t) + (filtreMailType === t ? ' on' : '') + '" '
+        + 'onclick="setFiltreMail(' + escJs(t) + ')">' + esc(TYPES_MAIL[t] || t) + ' · ' + parType[t] + '</button>'))
     .join('');
 
   // Application des filtres (type + recherche texte)
-  const q = rechercheMail.trim().toLowerCase();
+  const q = simple(rechercheMail.trim());
   const liste = toutes.filter(m => {
     if (filtreMailType !== 'tous' && m.type !== filtreMailType) return false;
     if (q) {
-      const foin = [m.employeur, m.poste, m.sujet, m.resume].map(x => String(x || '').toLowerCase()).join(' ');
+      const foin = [m.employeur, m.poste, m.sujet, m.resume].map(simple).join(' ');
       if (!foin.includes(q)) return false;
     }
     return true;
@@ -1076,16 +1092,16 @@ function carteMail(m, aConfirmer) {
   const classes = 'mail ouvrable' + (aConfirmer ? ' attente' : '');
   return '<div class="' + classes + '" tabindex="0" role="button"'
     + ' aria-label="Lire le mail de ' + esc(m.employeur) + '"'
-    + ' onclick="ouvrirMail(\'' + escAttr(m.id) + '\')"'
-    + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ouvrirMail(\'' + escAttr(m.id) + '\');}">'
+    + ' onclick="ouvrirMail(' + escJs(m.id) + ')"'
+    + ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();ouvrirMail(' + escJs(m.id) + ');}">'
     + '<div class="mail-tete">'
       + (m.expediteur
           ? '<label class="mail-sel" onclick="event.stopPropagation()" title="Sélectionner pour relance">'
-            + '<input type="checkbox" value="' + escAttr(m.id) + '" onchange="majSelectionRelance()">'
+            + '<input type="checkbox" value="' + esc(m.id) + '" onchange="majSelectionRelance()">'
             + '</label>'
           : '')
       + '<span class="mail-entreprise">' + esc(m.employeur) + '</span>'
-      + '<span class="type-tag ' + m.type + '">' + (TYPES_MAIL[m.type] || m.type) + '</span>'
+      + '<span class="type-tag ' + esc(m.type) + '">' + esc(TYPES_MAIL[m.type] || m.type) + '</span>'
       + '<span class="mail-date">' + d + '</span>'
       + '<span class="mail-lire"><i class="fa-regular fa-envelope-open"></i> Lire</span>'
     + '</div>'
@@ -1100,19 +1116,21 @@ function carteMail(m, aConfirmer) {
           + '<span class="choix-label">De quoi s\'agit-il ?</span>'
           + Object.keys(TYPES_MAIL).map(t =>
               '<button class="' + (t === m.type ? 'suggere' : '') + '"'
-                + ' onclick="' + stop + 'confirmerMail(\'' + escAttr(m.id) + '\', \'' + t + '\')">'
+                + ' onclick="' + stop + 'confirmerMail(' + escJs(m.id) + ', \'' + t + '\')">'
                 + TYPES_MAIL[t] + '</button>').join('')
-          + '<button class="rejeter" onclick="' + stop + 'rejeterMail(\'' + escAttr(m.id) + '\')">Sans rapport</button>'
+          + '<button class="rejeter" onclick="' + stop + 'rejeterMail(' + escJs(m.id) + ')">Sans rapport</button>'
           + '</div>'
         : '')
   + '</div>';
 }
 
 // ══════════ Lecture d'un mail et brouillon de reponse ══════════
-// Les identifiants de message contiennent < > et des apostrophes : sans
-// echappement ils cassent l'attribut onclick qui les transporte.
-function escAttr(s) {
-  return esc(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// Un texte pose dans un onclick. L'expediteur choisit l'identifiant de son
+// mail : le navigateur decode &#39; AVANT de lire le script, une apostrophe
+// echappee suffisait donc a faire executer du code. JSON.stringify fournit les
+// guillemets, ne pas en remettre autour.
+function escJs(s) {
+  return esc(JSON.stringify(String(s == null ? '' : s)));
 }
 
 let mailOuvert = null;
@@ -1323,7 +1341,7 @@ async function preparerRelances() {
     + '<div class="rel-item-tete"><b>' + esc(r.mail.employeur) + '</b>'
     + '<span>' + esc(r.mail.expediteur) + '</span>'
     + (r.mail.poste ? '<span>· ' + esc(r.mail.poste) + '</span>' : '') + '</div>'
-    + '<input class="rel-objet" id="rel-objet-' + i + '" value="' + escAttr(r.objet) + '" aria-label="Objet">'
+    + '<input class="rel-objet" id="rel-objet-' + i + '" value="' + esc(r.objet) + '" aria-label="Objet">'
     + '<textarea class="rel-corps" id="rel-corps-' + i + '" aria-label="Message">' + esc(r.corps) + '</textarea>'
     + '<div class="rel-etat" id="rel-etat-' + i + '"></div>'
     + '</div>').join('');
