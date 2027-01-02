@@ -1233,8 +1233,10 @@ const CSS = `
 
   @media (min-height: 980px) and (min-width: 1200px) {
     .pli { min-height: 250px; } .pli-txt { padding-left: 40px; }
+    .guide-banniere:not([hidden]) ~ .pli { min-height: 208px; }
     .affranchi .timbre { width: 142px; height: 174px; } .cachet { width: 270px; height: 160px; right: 142px; top: 32px; }
     .groupe-tete { margin-top: 32px; margin-bottom: 14px; }
+    .guide-banniere:not([hidden]) ~ .groupe-tete { margin-top: 26px; }
     .tuile { min-height: 86px; padding-left: 18px; padding-right: 16px; }
     .tuile h3 { font-size: 16.5px; } .tuile-etat { font-size: 13.5px; }
     .mono-badge.timbre { width: 44px; height: 50px; } .tuile { grid-template-columns: 44px minmax(0, 1fr) auto; }
@@ -1255,12 +1257,47 @@ const CSS = `
     .tuile { min-height: 58px; padding-top: 7px; padding-bottom: 7px; }
     .footer { display: none; }
   }
+  /* Ecran court (portable a 125 %) : l'accueil tient sans defiler, et le bouton
+     principal d'une fenetre ne passe plus sous le bord. */
+  @media (max-height: 790px) and (min-width: 861px) {
+    .topbar { padding-top: 12px; }
+    main { padding-top: 12px; padding-bottom: 6px; }
+    .pli { min-height: 164px; }
+    .groupe-tete { margin: 10px 2px 5px; }
+    .tuiles { gap: 8px; }
+    .tuile { min-height: 52px; padding-top: 4px; padding-bottom: 4px; }
+    .modal { padding: 22px 28px; }
+    .planif-avert { margin: 12px 0 14px; padding: 10px 14px; }
+    .planif-champ { margin-bottom: 12px; }
+    .planif-actions { margin-top: 10px; }
+    .choix-cv-corps { margin-top: 12px; }
+    .choix-pied { margin-top: 8px; }
+  }
+  /* Guide affiche : une rangee de plus au-dessus de l'enveloppe, le reste se serre. */
+  @media (max-height: 1100px) and (min-width: 861px) {
+    .guide-banniere { padding: 11px 18px; margin-bottom: 12px; }
+    .guide-b-jauge { display: none; }
+  }
+  @media (max-height: 979px) and (min-width: 861px) {
+    .guide-banniere:not([hidden]) ~ .pli { min-height: 164px; }
+    .guide-banniere:not([hidden]) ~ .pli .pli-txt { padding-top: 8px; padding-bottom: 8px; }
+    .guide-banniere:not([hidden]) ~ .pli .pli-sous { margin-top: 4px; }
+    .guide-banniere:not([hidden]) ~ .pli .pli-actions { margin-top: 8px; row-gap: 4px; }
+    .guide-banniere:not([hidden]) ~ .groupe-tete { margin: 8px 2px 4px; }
+  }
+  @media (max-height: 900px) and (min-width: 861px) {
+    .guide-banniere:not([hidden]) ~ .tuiles .tuile { min-height: 48px; padding-top: 3px; padding-bottom: 3px; }
+  }
+  /* A 1280 px, « La Sécu Recrute » passait sur deux lignes. */
+  @media (min-width: 1121px) and (max-width: 1340px) { .tuile { padding-left: 11px; padding-right: 10px; column-gap: 9px; } .tuile h3 { font-size: 14px; } }
   /* Panneau profil ouvert sur un portable : le registre n'a plus que 870 px. */
   @media (min-width: 1481px) and (max-width: 1700px) {
     body.a-profil .pli h1 { font-size: 29px; }
     body.a-profil .affranchi { flex-basis: 320px; }
+    @media (min-height: 980px) { body.a-profil .affranchi { flex-basis: 400px; } }
     body.a-profil .tuile { padding-left: 11px; padding-right: 10px; column-gap: 9px; }
     body.a-profil .tuile h3 { font-size: 14px; }
+    body.a-profil .tuile-etat { font-size: 12px; }
     body.a-profil .btn-lancer { padding: 0 10px; }
     body.a-profil .btn-planif { min-width: 28px; padding: 0 5px; }
     body.a-profil .tuile-pied { gap: 2px; }

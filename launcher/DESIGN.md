@@ -60,7 +60,7 @@ L’écran montre l’utile, `log/` garde tout. Signes admis : `√ × ! ·`. Ap
 - Inter pour lire ; Archivo élargi pour la marque et les h1 seulement.
 - Ce qui vient de la poste : le pli de l'accueil (liseré, timbre, cachet daté du dernier
   envoi), la dentelure des pictogrammes, le score en cachet, un liseré de 5 px en haut des pages.
-- L'accueil et « Mon profil » ne défilent pas (vérifié de 1536×730 à 1920×1080). Le profil
+- L'accueil et « Mon profil » ne défilent pas (vérifié de 1280×720 à 1920×1080, avec et sans le guide de démarrage). Le profil
   ouvre une rubrique à la fois et se resserre par paliers.
 - Pas de titre bicolore, pas de capitales espacées, pas de dégradé décoratif.
 - Tout mouvement s'arrête avec `prefers-reduced-motion`.

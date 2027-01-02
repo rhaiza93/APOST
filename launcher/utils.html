@@ -323,6 +323,7 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 
 /* ── Résultats stylisés ── */
 .result { display: none; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: var(--r-md); overflow: visible; margin-top: 4px; }
+.result input, .result select, .result textarea { font-family: inherit; }
 .result.visible { display: flex; animation: slideIn 200ms var(--ease); }
 
 .result-block { padding: 18px 22px; border-bottom: 1px solid var(--border); }
@@ -527,7 +528,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <span class="famille-num">1</span>
       <div>
         <h2>Étudier une offre</h2>
-        <p>Avant de postuler : est&#8209;ce que ce poste vaut le coup&nbsp;?</p>
+        <p>Avant de postuler : ce poste vaut&#8209;il le coup&nbsp;?</p>
       </div>
     </div>
     <div class="outils">
@@ -579,7 +580,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
       <span class="famille-num">3</span>
       <div>
         <h2>Décrocher et réussir l'entretien</h2>
-        <p>Répondre au recruteur, puis s'entraîner avant le jour J.</p>
+        <p>Répondre au recruteur, puis s'entraîner.</p>
       </div>
     </div>
     <div class="outils">
@@ -604,7 +605,7 @@ mark.douteux { background: #FFE8A3; color: inherit; border-radius: 3px; padding:
     <div class="panel-header">
       <div class="panel-header-left">
         <div class="panel-emoji timbre"><i class="fa-solid fa-pen-nib"></i></div>
-        <div><div class="panel-title">Lettre de motivation</div><div class="panel-desc">Humaine, aérée : interdit : "fort intérêt", "profil hybride", "approche pragmatique"</div></div>
+        <div><div class="panel-title">Lettre de motivation</div><div class="panel-desc">Humaine et aérée, sans « fort intérêt » ni « profil hybride »</div></div>
       </div>
       <button class="panel-close" aria-label="Fermer l'outil" onclick="togglePanel('ldm')"><i class="fa-solid fa-xmark"></i></button>
     </div>
@@ -1117,7 +1118,7 @@ function nettoyerCrochets(texte, e, idc) {
   }
   t = t
     .replace(/ {2,}/g, ' ')
-    .replace(/ ([,.;:!?])/g, '$1')  // recolle la ponctuation
+    .replace(/ ([,.])/g, '$1')  // recolle la ponctuation ; « : ; ! ? » gardent leur espace en francais
     .replace(/,\s*,/g, ',')
     .replace(/\s+\./g, '.')
     .replace(/\n{3,}/g, '\n\n')
@@ -2003,7 +2004,7 @@ async function util_comparaison() {
     if (c) blocs.push(`### Offre C\n${c}`);
     const offresTxt = blocs.join('\n\n');
     const prompt = `Tu es conseiller carrière. Voici le profil du candidat :\n\n${partieCv(regles)}\n\n---\nVoici ${c ? 3 : 2} offres à comparer (contenu brut des annonces) :\n\n${offresTxt}\n\n---\nProduis, en français :\n\n## Tableau comparatif\n| Offre | Poste | TJM/Salaire | Compatibilité CV | Intérêt | Difficulté | Priorité |\n|-------|-------|-------------|------------------|---------|------------|----------|\nRemplis une ligne par offre (A, B${c ? ', C' : ''}). Estime la compatibilité en % avec le CV ci-dessus.\n\n## Analyse par offre\nPour chaque offre : 1 phrase point fort, 1 phrase point faible.\n\n## Recommandation finale\nLaquelle prioriser et pourquoi ? Laquelle éviter ?`;
-    setSt('comparaison', '⚖️ Analyse en cours…', 'loading');
+    setSt('comparaison', 'Analyse en cours…', 'loading');
     const res = await appelIA(prompt);
     const el = document.getElementById('comp-result');
     el.innerHTML = renderBlocs(res); el.classList.add('visible');
@@ -2624,7 +2625,7 @@ function buildPortfolioHtml(d, accent, lien) {
   const secteurs = chip(d.secteurs, 'ghost');
   const liens = [];
   if (c.email) liens.push('<a class="cta" href="mailto:' + escPf(c.email) + '">✉️ Me contacter</a>');
-  if (lien) liens.push('<a class="cta ghost" href="' + escPf(lien) + '" target="_blank" rel="noopener">🔗 ' + escPf(lien.replace(/^https?:\/\//, '')) + '</a>');
+  if (lien) liens.push('<a class="cta ghost" href="' + escPf(lien) + '" target="_blank" rel="noopener">' + escPf(lien.replace(/^https?:\/\//, '')) + '</a>');
   if (c.linkedin) liens.push('<a class="cta ghost" href="' + escPf(/^http/.test(c.linkedin) ? c.linkedin : 'https://' + c.linkedin) + '" target="_blank" rel="noopener">in LinkedIn</a>');
   if (c.github) liens.push('<a class="cta ghost" href="' + escPf(/^http/.test(c.github) ? c.github : 'https://' + c.github) + '" target="_blank" rel="noopener">GitHub</a>');
 
@@ -3125,6 +3126,7 @@ async function confirmerEnvoi(idx, btn) {
   // Le contrôle de bounce ci-dessous reste le filet en cas de boîte fermée.
   sendStatus.style.color = 'var(--green)';
   sendStatus.textContent = '✓ Envoyé à ' + email + (res.pieceJointe ? ' avec ' + res.pieceJointe : '');
+  document.getElementById('spont-cardstatus-' + idx).textContent = '';
   const b = document.getElementById('spont-btn-' + idx);
   b.textContent = '✓ Envoyé'; b.disabled = true; b.style.opacity = '0.5';
 

@@ -49,7 +49,7 @@
 body { font-family: var(--sans); font-variant-numeric: tabular-nums; }
 ::selection { background: #CFE5FF; color: var(--ink); }
 input, textarea { caret-color: var(--accent); }
-a { text-underline-offset: 3px; }
+:where(a) { color: var(--accent-fg); text-underline-offset: 3px; }
 :where(a, button, input, textarea, select, summary, [tabindex]):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 ::placeholder { color: var(--muted-2); opacity: 1; }
 ::-webkit-scrollbar-thumb { background: var(--line-strong); }
